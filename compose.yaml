@@ -1,0 +1,21 @@
+# Servicios para desarrollar en localhost. No se usa en la versión publicada.
+services:
+  db:
+    image: postgres:17
+    environment:
+      # Claves solo para desarrollo: la base escucha únicamente en esta computadora.
+      POSTGRES_USER: noon
+      POSTGRES_PASSWORD: noon
+      POSTGRES_DB: noon_kitchen
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U noon -d noon_kitchen"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run --parallel \"/^(lint|format:check|typecheck|test)$/\""
+    "check": "pnpm run --parallel \"/^(lint|format:check|typecheck|test)$/\"",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
