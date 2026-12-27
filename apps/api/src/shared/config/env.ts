@@ -2,7 +2,8 @@ import { z } from "zod";
 
 const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  PORT: z.coerce.number().int().positive().default(3000),
+  // Nombre propio y no PORT: la web y la API corren juntas, y con PORT podrían pelear por el mismo puerto.
+  API_PORT: z.coerce.number().int().positive().default(3000),
 });
 
 /** Configuración de la aplicación, ya validada. */

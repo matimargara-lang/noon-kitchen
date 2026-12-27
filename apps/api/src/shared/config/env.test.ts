@@ -4,7 +4,7 @@ import { readEnv } from "./env.js";
 const DATABASE_URL = "postgresql://noon:secreto@localhost:5432/noon_kitchen";
 
 it("usa el puerto 3000 si no se indica otro", () => {
-  expect(readEnv({ DATABASE_URL })).toEqual({ DATABASE_URL, PORT: 3000 });
+  expect(readEnv({ DATABASE_URL })).toEqual({ DATABASE_URL, API_PORT: 3000 });
 });
 
 it("no arranca sin la dirección de la base y dice cuál falta", () => {

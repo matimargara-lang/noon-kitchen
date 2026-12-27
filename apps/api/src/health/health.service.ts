@@ -1,12 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
+import type { HealthStatus } from "@noon-kitchen/contracts";
 import { sql } from "drizzle-orm";
 import { DATABASE, type Database } from "../shared/database/index.js";
-
-/** Estado de la aplicación, para saber si está funcionando. */
-export interface HealthStatus {
-  status: "ok" | "database_down";
-  name: string;
-}
 
 @Injectable()
 export class HealthService {
