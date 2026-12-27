@@ -1,3 +1,10 @@
 packages:
   - apps/*
   - packages/*
+
+# Dependencias que piden ejecutar código propio al instalarse. Vienen de Testcontainers
+# y funcionan sin ese paso, así que no se les permite.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
