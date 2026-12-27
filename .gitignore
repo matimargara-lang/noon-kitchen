@@ -19,10 +19,9 @@ test-results/
 .vercel/
 
 # Configuración personal
-.claude/settings.local.json
 .DS_Store
 Thumbs.db
 *.log
 
-#skills
-.claude
+# Configuración y skills de Claude
+.claude/

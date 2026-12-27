@@ -79,7 +79,7 @@ Aplicación web para Noon Kitchen, un local de comidas preparadas en una zona de
 - Propuestas aprobadas después de la entrevista (RN-18 a RN-24).
 - Segunda ronda de preguntas a Martín, con respuestas simuladas (RN-26 a RN-32).
 - `docs/historial.md`: versiones de este documento y preguntas resueltas.
-- `docs/estandares.md`: estándares de código, que controla la skill `/revisar`.
+- `docs/estandares.md`: estándares de código.
 
 ---
 
