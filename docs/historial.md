@@ -1,0 +1,50 @@
+# Noon Kitchen — Historial
+
+Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para programar.
+
+## Versiones de la ERS
+
+| Versión | Fecha | Cambios |
+| --- | --- | --- |
+| 1.4 | 27/12/2026 | Empieza la fase 1. Un repositorio con varios paquetes (D-20). |
+| 1.3 | 26/12/2026 | Volumen adaptado a los planes gratis (D-19): de 120 a 60 viandas por día y de 12 a 4 pedidos por turno. |
+| 1.2 | 26/12/2026 | Modo demo (RF-80 a RF-85, RNF-08) y publicación con planes gratis: D-17 reemplaza a D-15. |
+| 1.1 | 26/12/2026 | Se trabaja en localhost, con Vercel opcional: D-15 y D-16 reemplazan a D-13 y D-12. |
+| 1.0 | 26/12/2026 | Pantallas, servicios, consumo, fases, riesgos y hosting. Se suman RF-05 y RF-38. |
+| 0.5 | 26/12/2026 | Modelo de datos, estados y tablas de cada módulo. |
+| 0.4 | 26/12/2026 | Arquitectura, stack y decisiones técnicas (D-09 a D-12). Se abre P-13. |
+| 0.3 | 26/12/2026 | Se resuelven P-01 a P-12 con respuestas simuladas del cliente. |
+| 0.2 | 26/12/2026 | Primera carga con lo relevado en la entrevista. |
+| 0.1 | 26/12/2026 | Plantilla. |
+
+## Preguntas resueltas
+
+| Id | Pregunta | Respuesta | Quedó en |
+| --- | --- | --- | --- |
+| P-01 | ¿Desde cuándo se reserva la semana siguiente? | Desde que se publica el menú. | RN-26 |
+| P-02 | ¿Lo guardado para el mostrador se libera para la web? | No, nunca. | RN-27 |
+| P-03 | ¿Hay un máximo de viandas por pedido? | Sí, 10. | RN-28 |
+| P-04 | ¿Cuánto se guardan las viandas mientras se paga? | 10 minutos. | RN-29, RF-27 |
+| P-05 | ¿Cuándo se manda el recordatorio? | 60 minutos antes del turno. | Parámetros (9) |
+| P-06 | ¿Qué otros reportes hacen falta? | Ventas por período y viandas sobrantes. | RF-72, RF-73 |
+| P-07 | ¿Quién paga la diferencia al cambiar de plato? | El local, si es más caro; si es más barato, se devuelve. | RN-30 |
+| P-08 | ¿Quién marca un pedido como listo? | La cocina; el cliente lo ve en la web. | RN-31, RF-52 |
+| P-09 | ¿Cómo se redondea el 30 %? | Hacia arriba. | RN-18 |
+| P-10 | ¿La tarjeta se procesa por Mercado Pago? | Sí. | RN-06, D-08 |
+| P-11 | ¿Qué pasa si el local no abre un día con reservas? | Reembolso total y aviso por email. | RN-32, RF-37, RF-62 |
+| P-12 | ¿Qué rendimiento, disponibilidad y accesibilidad se esperan? | Se fijaron tres métricas. | RNF-05 a RNF-07 |
+| P-13 | ¿Dónde se hospeda la aplicación? | En Vercel, con la base en Neon. | D-17 |
+
+## Decisiones reemplazadas
+
+| Id | Decisión | Por qué se dejó | Reemplazada por |
+| --- | --- | --- | --- |
+| D-12 | Tareas programadas con pg-boss. | Necesita un servidor siempre encendido, y Vercel no lo ofrece. | D-16 |
+| D-13 | Hosting en Railway. | El proyecto se muestra en localhost; si se publica, va en Vercel. | D-15 |
+| D-15 | Solo localhost, con Vercel opcional. | Un link que se puede probar es más útil en el portafolio. | D-17 |
+
+## Riesgos que ya no aplican
+
+| Id | Riesgo | Motivo |
+| --- | --- | --- |
+| R-07 | El costo de Railway supera lo incluido en el plan. | No se usa Railway (D-15). |

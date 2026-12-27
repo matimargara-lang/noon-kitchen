@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Compilados
+dist/
+coverage/
+*.tsbuildinfo
+
+# Resultados de Playwright
+playwright-report/
+test-results/
+
+# Variables de entorno: nunca se suben, salvo el ejemplo
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Configuración personal
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log
