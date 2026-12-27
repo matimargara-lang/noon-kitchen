@@ -8,18 +8,25 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "pnpm build:contracts && pnpm -r --parallel dev",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "build:contracts": "pnpm --filter @noon-kitchen/contracts build",
+    "check": "pnpm build:contracts && pnpm run \"/^check:/\"",
+    "check:lint": "eslint .",
+    "check:format": "prettier --check .",
+    "check:types": "pnpm -r typecheck",
+    "check:tests": "pnpm -r test",
     "lint": "eslint .",
+    "test": "pnpm build:contracts && pnpm -r test",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "pnpm run --parallel \"/^(lint|format:check|typecheck|test)$/\""
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"

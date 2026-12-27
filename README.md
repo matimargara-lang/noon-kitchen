@@ -1,0 +1,77 @@
+# Noon Kitchen
+
+[![CI](https://github.com/matimargara-lang/noon-kitchen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matimargara-lang/noon-kitchen/actions/workflows/ci.yml)
+
+Aplicación web para reservar y pagar viandas que se retiran en el local.
+
+Es un proyecto de aprendizaje y portafolio: el local y su dueño son ficticios.
+
+## El problema
+
+Noon Kitchen vende comida preparada en una zona de oficinas. Al mediodía se arman filas, a veces se vende comida que ya estaba reservada, y se tira la que nadie pasa a buscar.
+
+La aplicación permitirá elegir los platos y un turno de retiro, y pagar por adelantado. La web y el mostrador compartirán el mismo stock.
+
+## Estado
+
+En desarrollo. Está lista la base técnica: la web, la API y la base de datos conectadas, el control de permisos por rol y los controles automáticos. **Todavía no se puede reservar**: lo que sigue son las cuentas y el menú.
+
+El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
+
+## Cómo probarlo
+
+Hace falta [Node.js](https://nodejs.org) 24.15 o una versión 24 más nueva, [pnpm](https://pnpm.io/installation) 12 y [Docker](https://www.docker.com/products/docker-desktop/) abierto.
+
+```sh
+git clone https://github.com/matimargara-lang/noon-kitchen.git
+cd noon-kitchen
+pnpm install
+cp .env.example .env
+pnpm db:up
+pnpm dev
+```
+
+Abrí <http://localhost:5173>. Tiene que decir «Todo funciona.». Si dice que no pudo conectarse, esperá unos segundos a que arranque la API y recargá.
+
+| Comando                       | Qué hace                                                 |
+| ----------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                    | Levanta la web y la API, y las actualiza con cada cambio |
+| `pnpm check`                  | Corre los controles: ESLint, formato, tipos y tests      |
+| `pnpm build`                  | Compila todo                                             |
+| `pnpm db:up` / `pnpm db:down` | Prende o apaga la base, sin perder los datos             |
+
+Los tests de la API crean su propia base temporal con Docker, así que no tocan los datos de desarrollo.
+
+## Cómo está armado
+
+| Carpeta              | Contenido                                         |
+| -------------------- | ------------------------------------------------- |
+| `apps/web`           | La web: React, Vite y Tailwind CSS                |
+| `apps/api`           | La API: NestJS, Drizzle y PostgreSQL              |
+| `packages/contracts` | Lo que comparten: validaciones y límites, con Zod |
+
+La API es un **monolito modular**: una sola aplicación, dividida en módulos que solo se usan entre sí por su entrada pública. Las flechas son las únicas dependencias permitidas, y ESLint rechaza las demás.
+
+```mermaid
+flowchart LR
+  orders --> catalog
+  orders --> payments
+  orders --> notifications
+  reports --> orders
+  reports --> catalog
+  identity
+```
+
+## Algunas decisiones
+
+- **Monolito modular y no microservicios.** El stock, el turno y el pedido tienen que guardarse juntos o no guardarse. Con una sola base alcanza una transacción.
+- **Rutas cerradas por defecto.** Si alguien olvida indicar quién puede usar una ruta de la API, no entra nadie. Un olvido se nota enseguida en lugar de abrir un hueco de seguridad.
+- **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que van a evitar vender dos veces la misma vianda.
+
+Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.md#8-decisiones).
+
+## Documentación
+
+- [ERS](docs/ers.md): qué tiene que hacer la aplicación y con qué reglas.
+- [Historial](docs/historial.md): cómo cambió ese documento.
+- [Estándares de código](docs/estandares.md).

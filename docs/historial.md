@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.5 | 27/12/2026 | Permisos por rol en la API: rutas cerradas por defecto (D-21). |
 | 1.4 | 27/12/2026 | Empieza la fase 1. Un repositorio con varios paquetes (D-20). |
 | 1.3 | 26/12/2026 | Volumen adaptado a los planes gratis (D-19): de 120 a 60 viandas por día y de 12 a 4 pedidos por turno. |
 | 1.2 | 26/12/2026 | Modo demo (RF-80 a RF-85, RNF-08) y publicación con planes gratis: D-17 reemplaza a D-15. |
