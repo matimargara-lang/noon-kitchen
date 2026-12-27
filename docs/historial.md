@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.8 | 27/12/2026 | Registro y sesiones en la API, con cookie `HttpOnly` (D-23). Se abre P-15. |
 | 1.7 | 27/12/2026 | El primer administrador se crea con un comando (D-22). |
 | 1.6 | 27/12/2026 | Termina la fase 1 y empieza la 2. |
 | 1.5 | 27/12/2026 | Permisos por rol en la API: rutas cerradas por defecto (D-21). |

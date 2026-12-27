@@ -1,10 +1,9 @@
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import { afterAll, expect, it } from "vitest";
 import { readEnv } from "../../../shared/config/env.js";
 import { createDatabase } from "../../../shared/database/index.js";
-import { credentials, sessions, users, verifications } from "./accounts.schema.js";
+import { credentials, users } from "./accounts.schema.js";
+import { createAuth } from "../auth/auth.js";
 import { createAdmin, EmailTakenError } from "./create-admin.js";
 
 const database = createDatabase(readEnv().DATABASE_URL);
@@ -14,16 +13,7 @@ afterAll(async () => {
 });
 
 it("crea una cuenta de administrador con la que Better Auth deja entrar", async () => {
-  const auth = betterAuth({
-    baseURL: "http://localhost:3000",
-    secret: "clave-solo-para-este-test-0123456789",
-    database: drizzleAdapter(database, {
-      provider: "pg",
-      schema: { user: users, session: sessions, account: credentials, verification: verifications },
-    }),
-    advanced: { database: { generateId: "uuid" } },
-    emailAndPassword: { enabled: true },
-  });
+  const auth = createAuth(database, readEnv());
 
   await createAdmin(database, {
     name: "Martín Sosa",

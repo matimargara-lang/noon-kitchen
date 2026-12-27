@@ -3,6 +3,7 @@ import { roleSchema, type Role } from "@noon-kitchen/contracts";
 import { Controller, Get, type INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { DatabaseModule } from "../../../shared/database/index.js";
 import { AllowRoles, Public } from "../../../shared/auth/index.js";
 import { IdentityModule } from "../index.js";
 import { SESSION_READER, type SessionReader } from "./session-reader.js";
@@ -46,7 +47,7 @@ let url: string;
 
 beforeAll(async () => {
   const testingModule = await Test.createTestingModule({
-    imports: [IdentityModule],
+    imports: [DatabaseModule, IdentityModule],
     controllers: [ExampleController],
   })
     .overrideProvider(SESSION_READER)
