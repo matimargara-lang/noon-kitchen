@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.5 (27/12/2026) · **App:** — · **Sigue:** fase 1 (Base del proyecto).
+**Versión:** 1.6 (27/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -204,7 +204,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | --- | --- | --- | --- | --- |
 | RF-01 | Crear una cuenta de cliente. | RN-19 | Pendiente (fase 2) | — |
 | RF-02 | Iniciar y cerrar sesión. | RN-19 | Pendiente (fase 2) | — |
-| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | En curso (fase 1): la API ya lo controla; falta la sesión (fase 2) | `access.guard` |
+| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | En curso (fase 2): la API ya lo controla; falta la sesión | `access.guard` |
 | RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Pendiente (fase 2) | — |
 | RF-05 | Recuperar la contraseña por email. | RN-19 | Pendiente (fase 2) | — |
 
@@ -684,8 +684,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 
 | Fase | Qué incluye | Terminada cuando | Estado |
 | --- | --- | --- | --- |
-| 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | En curso |
-| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Pendiente |
+| 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | Hecho |
+| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | En curso |
 | 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | Pendiente |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Pendiente |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Pendiente |
