@@ -1,7 +1,9 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
 import type { HealthStatus } from "@noon-kitchen/contracts";
+import { Public } from "../shared/auth/index.js";
 import { HealthService } from "./health.service.js";
 
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}
