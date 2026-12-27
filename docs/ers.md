@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.6 (27/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.7 (27/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -716,6 +716,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara `@nestjs/schedule` cada minuto; publicada, GitHub Actions llama cada 10 minutos a una ruta protegida con una clave, solo en el horario del local. Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
 - **D-20 — Un repositorio con varios paquetes.** `apps/api` (NestJS), `apps/web` (React) y `packages/contracts` (lo que usan los dos: validaciones y límites), con los workspaces de pnpm. Alternativas: un solo paquete, que mezcla las dependencias del servidor y del navegador; o dos repositorios, que obligan a publicar lo compartido y a coordinar versiones. Motivo: cada regla compartida se cambia en un solo lugar y en el mismo commit. · D-09, RN-28
 - **D-21 — Rutas cerradas por defecto.** Un control único revisa todas las rutas de la API: la que no dice quién puede usarla queda cerrada, incluso para el administrador. El control vive en `identity`; las marcas (`@Public`, `@AllowRoles`), en `shared`, para que ningún módulo dependa de `identity`. Alternativa: proteger cada ruta a mano. Motivo: si alguien se olvida, la ruta falla cerrada y se nota, en lugar de quedar abierta sin que nadie lo sepa. · RF-03, RNF-03
+- **D-22 — El primer administrador se crea con un comando.** `pnpm admin:create` escribe directo en la base, y ninguna ruta de la API permite crear ese rol. Alternativas: que lo sea la primera persona que se registra, o una página oculta. Motivo: en las dos podría quedarse con el rol alguien ajeno al local; el comando exige tener acceso a la base. · RF-03, RF-04
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

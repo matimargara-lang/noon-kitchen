@@ -20,7 +20,10 @@
     "test": "pnpm build:contracts && pnpm -r test",
     "format": "prettier --write .",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:generate": "pnpm build:contracts && pnpm -C apps/api db:generate",
+    "db:migrate": "pnpm build:contracts && pnpm -C apps/api db:migrate",
+    "admin:create": "pnpm -C apps/api admin:create"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

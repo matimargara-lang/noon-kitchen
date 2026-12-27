@@ -28,6 +28,7 @@ cd noon-kitchen
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -39,6 +40,8 @@ Abrí <http://localhost:5173>. Tiene que decir «Todo funciona.». Si dice que n
 | `pnpm check`                  | Corre los controles: ESLint, formato, tipos y tests      |
 | `pnpm build`                  | Compila todo                                             |
 | `pnpm db:up` / `pnpm db:down` | Prende o apaga la base, sin perder los datos             |
+| `pnpm db:migrate`             | Crea o actualiza las tablas                              |
+| `pnpm admin:create`           | Crea una cuenta de administrador                         |
 
 Los tests de la API crean su propia base temporal con Docker, así que no tocan los datos de desarrollo.
 

@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.7 | 27/12/2026 | El primer administrador se crea con un comando (D-22). |
 | 1.6 | 27/12/2026 | Termina la fase 1 y empieza la 2. |
 | 1.5 | 27/12/2026 | Permisos por rol en la API: rutas cerradas por defecto (D-21). |
 | 1.4 | 27/12/2026 | Empieza la fase 1. Un repositorio con varios paquetes (D-20). |
