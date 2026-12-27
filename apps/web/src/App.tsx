@@ -1,12 +1,27 @@
-import { MAX_MEALS_PER_ORDER } from "@noon-kitchen/contracts";
-import { HealthMessage } from "./health/HealthMessage.js";
+import { Link, Route, Routes } from "react-router";
+import { HomePage } from "./home/HomePage.js";
+import { SessionMenu } from "./session/SessionMenu.js";
+import { SignInPage } from "./session/SignInPage.js";
+import { SignUpPage } from "./session/SignUpPage.js";
+import { NotFoundPage } from "./ui/NotFoundPage.js";
 
 export function App() {
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-semibold">Noon Kitchen</h1>
-      <p className="mt-2">Reservá hasta {MAX_MEALS_PER_ORDER} viandas por pedido.</p>
-      <HealthMessage />
-    </main>
+    <div className="mx-auto max-w-3xl px-5">
+      <header className="flex min-h-16 items-center justify-between gap-4 py-2">
+        <Link to="/" className="min-h-11 shrink-0 content-center text-lg font-bold">
+          Noon Kitchen
+        </Link>
+        <SessionMenu />
+      </header>
+      <main className="py-6">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/ingresar" element={<SignInPage />} />
+          <Route path="/crear-cuenta" element={<SignUpPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </div>
   );
 }
