@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.12 | 28/12/2026 | Menú semanal en la API, con precio y stock por día (D-26). Se abre P-16. |
 | 1.11 | 28/12/2026 | Pantalla de platos para el administrador (RF-10). |
 | 1.10 | 28/12/2026 | Platos en la API, con los alérgenos siempre declarados (D-25). |
 | 1.9 | 27/12/2026 | Pantallas para crear una cuenta e iniciar sesión, con React Router (D-24). |

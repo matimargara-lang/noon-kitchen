@@ -1,65 +1,17 @@
-import "reflect-metadata";
 import type { Dish, Tag } from "@noon-kitchen/contracts";
-import type { INestApplication } from "@nestjs/common";
-import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { AppModule } from "../src/app.module.js";
-import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
-import { DATABASE, type Database } from "../src/shared/database/index.js";
+import { startTestApp, type TestApp } from "./test-app.js";
 
-const WEB_URL = "http://localhost:5173";
-const PASSWORD = "contraseña-de-prueba";
-
-let app: INestApplication;
-let url: string;
+let app: TestApp;
+let request: TestApp["request"];
 let adminCookie: string;
-let customerCookie: string;
 let glutenId: string;
 let milkId: string;
 let vegetarianId: string;
 
-interface RequestOptions {
-  method?: string;
-  body?: object;
-  cookie?: string;
-  origin?: string;
-}
-
-function request(path: string, options: RequestOptions = {}): Promise<Response> {
-  const { method = "GET", body, cookie = "", origin = WEB_URL } = options;
-  return fetch(`${url}/${path}`, {
-    method,
-    headers: { "content-type": "application/json", origin, cookie },
-    body: body && JSON.stringify(body),
-  });
-}
-
-function cookieOf(response: Response): string {
-  return response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
-}
-
 beforeAll(async () => {
-  const testingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  app = testingModule.createNestApplication();
-  app.setGlobalPrefix("api");
-  app.enableShutdownHooks();
-  await app.listen(0);
-  url = `${await app.getUrl()}/api`;
-
-  const email = "admin.platos@ejemplo.com";
-  await createAdmin(app.get<Database>(DATABASE), { name: "Martín", email, password: PASSWORD });
-  adminCookie = cookieOf(
-    await request("auth/sign-in/email", { method: "POST", body: { email, password: PASSWORD } }),
-  );
-  customerCookie = cookieOf(
-    await request("auth/sign-up/email", {
-      method: "POST",
-      body: { name: "Ana", email: "ana.platos@ejemplo.com", password: PASSWORD },
-    }),
-  );
+  app = await startTestApp("platos");
+  ({ request, adminCookie } = app);
 
   const response = await request("dishes/tags", { cookie: adminCookie });
   const tags = (await response.json()) as Tag[];
@@ -176,7 +128,7 @@ it("no deja crear platos a un cliente ni a quien no inició sesión", async () =
   const asCustomer = await request("dishes", {
     method: "POST",
     body: SALAD,
-    cookie: customerCookie,
+    cookie: app.customerCookie,
   });
   const asVisitor = await request("dishes", { method: "POST", body: SALAD });
 

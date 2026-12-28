@@ -12,3 +12,13 @@ export {
 export { healthStatusSchema, type HealthStatus } from "./health.js";
 export { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
 export { ROLES, roleSchema, type Role } from "./role.js";
+export {
+  menuInputSchema,
+  menuItemInputSchema,
+  priceSchema,
+  weeklyMenuSchema,
+  type MenuInput,
+  type MenuItemInput,
+  type WeeklyMenu,
+} from "./menu.js";
+export { addDays, getServiceDays, mondaySchema } from "./week.js";

@@ -1,0 +1,121 @@
+import type { WeeklyMenu } from "@noon-kitchen/contracts";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { startTestApp, type TestApp } from "./test-app.js";
+
+let app: TestApp;
+let saladId: string;
+let pieId: string;
+
+beforeAll(async () => {
+  app = await startTestApp("menus");
+  saladId = await createDish("Ensalada");
+  pieId = await createDish("Tarta");
+});
+
+afterAll(async () => {
+  await app.close();
+});
+
+async function createDish(name: string): Promise<string> {
+  const response = await app.request("dishes", {
+    method: "POST",
+    body: { name, description: "Casera.", allergens: { kind: "none" }, dietTagIds: [] },
+    cookie: app.adminCookie,
+  });
+  return ((await response.json()) as { id: string }).id;
+}
+
+function saveDraft(monday: string, items: object[]): Promise<Response> {
+  return app.request(`menus/${monday}`, {
+    method: "PUT",
+    body: { items },
+    cookie: app.adminCookie,
+  });
+}
+
+function publish(monday: string): Promise<Response> {
+  return app.request(`menus/${monday}/publish`, { method: "POST", cookie: app.adminCookie });
+}
+
+async function findMenu(monday: string): Promise<WeeklyMenu> {
+  const response = await app.request(`menus/${monday}`, { cookie: app.adminCookie });
+  return (await response.json()) as WeeklyMenu;
+}
+
+it("guarda un borrador con un precio y un stock para cada día", async () => {
+  await saveDraft("2027-01-04", [
+    { date: "2027-01-04", dishId: saladId, price: "8000", stock: 20 },
+    { date: "2027-01-05", dishId: saladId, price: "8500.50", stock: 15 },
+  ]);
+
+  expect(await findMenu("2027-01-04")).toMatchObject({
+    monday: "2027-01-04",
+    publishedAt: null,
+    items: [
+      { date: "2027-01-04", dishId: saladId, price: "8000.00", stock: 20 },
+      { date: "2027-01-05", dishId: saladId, price: "8500.50", stock: 15 },
+    ],
+  });
+});
+
+it("reemplaza el borrador al guardarlo de nuevo", async () => {
+  await saveDraft("2027-01-11", [
+    { date: "2027-01-11", dishId: saladId, price: "8000", stock: 20 },
+  ]);
+  await saveDraft("2027-01-11", [{ date: "2027-01-12", dishId: pieId, price: "7000", stock: 5 }]);
+
+  const { items } = await findMenu("2027-01-11");
+  expect(items).toHaveLength(1);
+  expect(items[0]).toMatchObject({ date: "2027-01-12", dishId: pieId });
+});
+
+it("no cambia un menú después de publicarlo", async () => {
+  await saveDraft("2027-01-18", [
+    { date: "2027-01-18", dishId: saladId, price: "8000", stock: 20 },
+  ]);
+
+  expect((await publish("2027-01-18")).status).toBe(204);
+  expect((await saveDraft("2027-01-18", [])).status).toBe(409);
+  expect((await publish("2027-01-18")).status).toBe(409);
+
+  const menu = await findMenu("2027-01-18");
+  expect(menu.publishedAt).not.toBeNull();
+  expect(menu.items).toHaveLength(1);
+});
+
+it("no publica un menú vacío", async () => {
+  expect((await publish("2027-01-25")).status).toBe(409);
+});
+
+it("no publica un plato que se dio de baja después de guardar el borrador", async () => {
+  const soupId = await createDish("Sopa");
+  await saveDraft("2027-02-01", [{ date: "2027-02-01", dishId: soupId, price: "6000", stock: 8 }]);
+  await app.request(`dishes/${soupId}/active`, {
+    method: "PUT",
+    body: { isActive: false },
+    cookie: app.adminCookie,
+  });
+
+  const response = await publish("2027-02-01");
+
+  expect(response.status).toBe(409);
+  expect(await response.text()).toContain("«Sopa» está dado de baja");
+});
+
+it("rechaza un día que no es de esa semana, como un sábado", async () => {
+  const response = await saveDraft("2027-02-08", [
+    { date: "2027-02-13", dishId: saladId, price: "8000", stock: 20 },
+  ]);
+
+  expect(response.status).toBe(400);
+});
+
+it("rechaza una semana que no empieza un lunes", async () => {
+  expect((await saveDraft("2027-02-09", [])).status).toBe(400);
+});
+
+it("solo deja entrar al administrador", async () => {
+  const response = await app.request("menus/2027-01-04", { cookie: app.customerCookie });
+
+  expect(response.status).toBe(403);
+});
