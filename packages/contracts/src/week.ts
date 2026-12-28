@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const SERVICE_DAYS = 5;
 const MONDAY = 1;
+const FRIDAY = 5;
 const DAYS_IN_WEEK = 7;
 const SHOP_TIME_ZONE = "America/Argentina/Buenos_Aires";
 
@@ -9,6 +10,12 @@ const SHOP_TIME_ZONE = "America/Argentina/Buenos_Aires";
 export const mondaySchema = z.iso
   .date("Escribí una fecha válida.")
   .refine((date) => toUtcDate(date).getUTCDay() === MONDAY, "La semana empieza un lunes.");
+
+/** Día en que el local puede atender: de lunes a viernes (RN-01). */
+export const serviceDateSchema = z.iso.date("Elegí una fecha válida.").refine((date) => {
+  const weekday = toUtcDate(date).getUTCDay();
+  return weekday >= MONDAY && weekday <= FRIDAY;
+}, "Los sábados y domingos el local ya está cerrado.");
 
 /** Días en que se vende esa semana, de lunes a viernes (RN-01). */
 export function getServiceDays(monday: string): string[] {

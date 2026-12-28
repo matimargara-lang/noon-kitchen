@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.14 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.15 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -219,7 +219,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35 | En curso (fase 2): listo, salvo controlar RN-34 y RN-35, que llega con las reservas (fase 3) | `menus` |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | En curso (fase 2): listo, salvo controlar RN-34 y RN-35, que llega con las reservas (fase 3) | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
-| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Pendiente (fase 2) | — |
+| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
 | RF-15 | El administrador configura los turnos y su cupo. | RN-04 | Pendiente (fase 3) | — |
 | RF-16 | Ver el menú de cada día publicado, con lo que queda disponible para reservar. | RN-01, RN-18, RN-27 | Pendiente (fase 2) | — |
 | RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Pendiente (fase 2) | — |
@@ -639,7 +639,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/cocina` | Producción por plato y turno, y pedidos listos | Cocina | RF-50, RF-51, RF-52 | Pendiente |
 | `/admin/menu` | Menú semanal, precios, stock y platos no disponibles | Administrador | RF-11, RF-12, RF-34 | En curso: falta RF-34 (fase 5) |
 | `/admin/platos` | Platos y etiquetas | Administrador | RF-10 | Hecho |
-| `/admin/calendario` | Feriados y días sin atención | Administrador | RF-14, RF-37 | Pendiente |
+| `/admin/calendario` | Feriados y días sin atención | Administrador | RF-14, RF-37 | En curso: falta RF-37 (fase 5) |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
 | `/admin/usuarios` | Cuentas de mostrador y cocina | Administrador | RF-04 | Pendiente |
 | `/admin/configuracion` | Turnos, cupo y porcentaje del mostrador | Administrador | RF-13, RF-15 | Pendiente |
@@ -725,6 +725,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-25 — Los alérgenos se declaran siempre.** Al cargar un plato se marcan los que tiene o se elige «No contiene alérgenos»; sin una de las dos, no se guarda. Alternativas: aceptar la lista vacía, o mostrarle al cliente «sin información». Motivo: una lista vacía no distingue «no tiene» de «me olvidé», y el dato es de salud. «Sin gluten» no es una etiqueta: se deduce de que el plato no contiene gluten, para que no puedan contradecirse. · RF-10, RF-17, R-05
 - **D-26 — El precio y el stock son de cada día.** Viven en el plato del día y no en el plato. Alternativa: un precio único por plato. Motivo: subir un precio no puede cambiar una semana ya publicada. Los precios viajan como texto y se guardan como `numeric`, porque un `number` de JavaScript no es exacto con decimales; la librería de cálculo se elige cuando haya que sumar (fase 3). · RF-11, RF-12
 - **D-27 — `catalog` lleva la cuenta de viandas tomadas.** `orders` le avisa cada vez que toma o devuelve una, en la misma transacción que guarda el pedido. Alternativas: que `catalog` use a `orders` (dependencia circular) o que lea su tabla (la misma dependencia, escondida). Motivo: los módulos siguen dependiendo en un solo sentido. Se programa en la fase 3. · RN-34, RN-35
+- **D-28 — Los días cerrados son una lista aparte, y mandan sobre el menú.** Un feriado y un cierre decidido por Martín son lo mismo: una fecha con un motivo. Cerrar un día no borra sus platos: se ocultan, y vuelven si se reabre. Alternativa: una marca en el menú de la semana. Motivo: permite cargar el año entero antes de que existan los menús. · RF-14, RN-03
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

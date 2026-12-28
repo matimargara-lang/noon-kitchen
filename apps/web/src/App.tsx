@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from "react-router";
+import { CalendarPage } from "./calendar/CalendarPage.js";
 import { DishesPage } from "./dishes/DishesPage.js";
 import { HomePage } from "./home/HomePage.js";
 import { MenuPage } from "./menu/MenuPage.js";
@@ -35,6 +36,14 @@ export function App() {
             element={
               <RequireRole role="admin">
                 <MenuPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/calendario"
+            element={
+              <RequireRole role="admin">
+                <CalendarPage />
               </RequireRole>
             }
           />

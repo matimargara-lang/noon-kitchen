@@ -29,6 +29,13 @@
       "when": 1798490956826,
       "tag": "0003_menu",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798491769929,
+      "tag": "0004_dias_cerrados",
+      "breakpoints": true
     }
   ]
 }

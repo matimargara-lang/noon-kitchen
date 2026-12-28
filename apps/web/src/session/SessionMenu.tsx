@@ -41,6 +41,9 @@ export function SessionMenu() {
           <Link to="/admin/platos" className={ACTION_STYLE}>
             Platos
           </Link>
+          <Link to="/admin/calendario" className={ACTION_STYLE}>
+            Calendario
+          </Link>
         </>
       )}
       <span className="max-w-40 truncate">{session.user.name}</span>

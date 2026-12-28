@@ -1,5 +1,11 @@
 export { newAccountSchema, type NewAccount } from "./account.js";
 export {
+  closedDayInputSchema,
+  closedDaySchema,
+  type ClosedDay,
+  type ClosedDayInput,
+} from "./closed-day.js";
+export {
   dishActivationSchema,
   dishInputSchema,
   dishSchema,
@@ -21,4 +27,11 @@ export {
   type MenuItemInput,
   type WeeklyMenu,
 } from "./menu.js";
-export { addDays, getMondayOf, getServiceDays, getShopDate, mondaySchema } from "./week.js";
+export {
+  addDays,
+  getMondayOf,
+  getServiceDays,
+  getShopDate,
+  mondaySchema,
+  serviceDateSchema,
+} from "./week.js";

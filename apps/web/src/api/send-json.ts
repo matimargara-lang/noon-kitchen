@@ -17,7 +17,7 @@ export class UserError extends Error {
 }
 
 interface SendOptions {
-  method: "POST" | "PUT";
+  method: "POST" | "PUT" | "DELETE";
   path: string;
   body?: object;
   /** Mensajes propios de este pedido, según el código de la respuesta. */

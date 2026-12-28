@@ -20,3 +20,16 @@ export function formatLongDate(date: string): string {
 export function formatShortDate(date: string): string {
   return SHORT_DATE.format(new Date(`${date}T00:00:00Z`));
 }
+
+const FULL_DATE = new Intl.DateTimeFormat("es-AR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** `"2027-01-04"` → «lunes, 4 de enero de 2027». */
+export function formatFullDate(date: string): string {
+  return FULL_DATE.format(new Date(`${date}T00:00:00Z`));
+}

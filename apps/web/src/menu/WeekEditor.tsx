@@ -26,7 +26,7 @@ interface WeekEditorProps {
 
 /** Edita una semana. Los cambios se guardan todos juntos. */
 export function WeekEditor({ week, onSaved }: WeekEditorProps) {
-  const { menu, previousMenu, dishes } = week;
+  const { menu, previousMenu, dishes, closedDays } = week;
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => toDraft(menu));
   const [hasChanges, setHasChanges] = useState(false);
@@ -91,6 +91,7 @@ export function WeekEditor({ week, onSaved }: WeekEditorProps) {
           date={date}
           items={draft.filter((item) => item.date === date)}
           dishes={dishes}
+          closedReason={closedDays.find((day) => day.date === date)?.reason ?? null}
           errors={errors}
           onAdd={(dishId) =>
             changeDraft([
