@@ -1,11 +1,8 @@
 import type { Dish, DishInput, Tag } from "@noon-kitchen/contracts";
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { asc, eq, inArray } from "drizzle-orm";
-import { DATABASE, type Database } from "../../../shared/database/index.js";
+import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
 import { dishes, dishTags, tags } from "./dishes.schema.js";
-
-/** Lo que se puede hacer adentro de una transacción. */
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 @Injectable()
 export class DishesService {

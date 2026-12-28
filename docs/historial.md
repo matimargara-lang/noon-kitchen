@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.13 | 28/12/2026 | Cambios en un menú publicado (RN-33 a RN-35). Se resuelve P-16. |
 | 1.12 | 28/12/2026 | Menú semanal en la API, con precio y stock por día (D-26). Se abre P-16. |
 | 1.11 | 28/12/2026 | Pantalla de platos para el administrador (RF-10). |
 | 1.10 | 28/12/2026 | Platos en la API, con los alérgenos siempre declarados (D-25). |
@@ -42,6 +43,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | P-11 | ¿Qué pasa si el local no abre un día con reservas? | Reembolso total y aviso por email. | RN-32, RF-37, RF-62 |
 | P-12 | ¿Qué rendimiento, disponibilidad y accesibilidad se esperan? | Se fijaron tres métricas. | RNF-05 a RNF-07 |
 | P-13 | ¿Dónde se hospeda la aplicación? | En Vercel, con la base en Neon. | D-17 |
+| P-16 | ¿Qué se puede cambiar de un menú ya publicado? | Todo, sin tocar lo que ya se reservó. | RN-33, RN-34, RN-35 |
 
 ## Decisiones reemplazadas
 

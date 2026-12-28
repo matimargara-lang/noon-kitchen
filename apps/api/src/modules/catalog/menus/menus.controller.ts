@@ -23,11 +23,11 @@ export class MenusController {
 
   @Put()
   @HttpCode(NO_CONTENT)
-  async saveDraft(
+  async save(
     @Param("monday", { schema: mondaySchema }) monday: string,
     @Body({ schema: menuInputSchema }) input: MenuInput,
   ): Promise<void> {
-    await this.menusService.saveDraft(monday, input);
+    await this.menusService.save(monday, input);
   }
 
   @Post("publish")

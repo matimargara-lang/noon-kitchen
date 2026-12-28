@@ -7,6 +7,9 @@ export const DATABASE = Symbol("DATABASE");
 /** Conexión compartida. Cada módulo la usa solo para leer y escribir sus propias tablas. */
 export type Database = NodePgDatabase & { $client: Pool };
 
+/** Lo que se puede hacer adentro de una transacción. */
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
 const CONNECTION_TIMEOUT_MS = 5_000;
 
 /** Abre un grupo de conexiones que se reutilizan entre pedidos. */

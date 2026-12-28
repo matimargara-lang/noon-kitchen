@@ -25,7 +25,7 @@ async function createDish(name: string): Promise<string> {
   return ((await response.json()) as { id: string }).id;
 }
 
-function saveDraft(monday: string, items: object[]): Promise<Response> {
+function saveMenu(monday: string, items: object[]): Promise<Response> {
   return app.request(`menus/${monday}`, {
     method: "PUT",
     body: { items },
@@ -43,7 +43,7 @@ async function findMenu(monday: string): Promise<WeeklyMenu> {
 }
 
 it("guarda un borrador con un precio y un stock para cada día", async () => {
-  await saveDraft("2027-01-04", [
+  await saveMenu("2027-01-04", [
     { date: "2027-01-04", dishId: saladId, price: "8000", stock: 20 },
     { date: "2027-01-05", dishId: saladId, price: "8500.50", stock: 15 },
   ]);
@@ -58,29 +58,59 @@ it("guarda un borrador con un precio y un stock para cada día", async () => {
   });
 });
 
-it("reemplaza el borrador al guardarlo de nuevo", async () => {
-  await saveDraft("2027-01-11", [
-    { date: "2027-01-11", dishId: saladId, price: "8000", stock: 20 },
-  ]);
-  await saveDraft("2027-01-11", [{ date: "2027-01-12", dishId: pieId, price: "7000", stock: 5 }]);
+it("saca del borrador lo que ya no está al guardarlo de nuevo", async () => {
+  await saveMenu("2027-01-11", [{ date: "2027-01-11", dishId: saladId, price: "8000", stock: 20 }]);
+  await saveMenu("2027-01-11", [{ date: "2027-01-12", dishId: pieId, price: "7000", stock: 5 }]);
 
   const { items } = await findMenu("2027-01-11");
   expect(items).toHaveLength(1);
   expect(items[0]).toMatchObject({ date: "2027-01-12", dishId: pieId });
 });
 
-it("no cambia un menú después de publicarlo", async () => {
-  await saveDraft("2027-01-18", [
-    { date: "2027-01-18", dishId: saladId, price: "8000", stock: 20 },
-  ]);
-
+it("cambia el precio y el stock de un menú publicado sin reemplazar sus platos", async () => {
+  await saveMenu("2027-01-18", [{ date: "2027-01-18", dishId: saladId, price: "800", stock: 20 }]);
   expect((await publish("2027-01-18")).status).toBe(204);
-  expect((await saveDraft("2027-01-18", [])).status).toBe(409);
-  expect((await publish("2027-01-18")).status).toBe(409);
+  const [before] = (await findMenu("2027-01-18")).items;
+
+  await saveMenu("2027-01-18", [
+    { date: "2027-01-18", dishId: saladId, price: "8000", stock: 30 },
+    { date: "2027-01-19", dishId: pieId, price: "7000", stock: 5 },
+  ]);
 
   const menu = await findMenu("2027-01-18");
   expect(menu.publishedAt).not.toBeNull();
-  expect(menu.items).toHaveLength(1);
+  expect(menu.items).toHaveLength(2);
+  expect(menu.items[0]).toEqual({ ...before, price: "8000.00", stock: 30 });
+});
+
+it("no deja sin platos un menú publicado, ni lo publica dos veces", async () => {
+  await saveMenu("2027-02-15", [{ date: "2027-02-15", dishId: pieId, price: "7000", stock: 5 }]);
+  await publish("2027-02-15");
+
+  expect((await saveMenu("2027-02-15", [])).status).toBe(409);
+  expect((await publish("2027-02-15")).status).toBe(409);
+  expect((await findMenu("2027-02-15")).items).toHaveLength(1);
+});
+
+it("deja corregir un menú publicado que tiene un plato dado de baja, pero no sumarlo a otro", async () => {
+  const stewId = await createDish("Guiso");
+  await saveMenu("2027-02-22", [{ date: "2027-02-22", dishId: stewId, price: "900", stock: 5 }]);
+  await publish("2027-02-22");
+  await app.request(`dishes/${stewId}/active`, {
+    method: "PUT",
+    body: { isActive: false },
+    cookie: app.adminCookie,
+  });
+
+  const fixed = await saveMenu("2027-02-22", [
+    { date: "2027-02-22", dishId: stewId, price: "9000", stock: 5 },
+  ]);
+  const added = await saveMenu("2027-03-01", [
+    { date: "2027-03-01", dishId: stewId, price: "9000", stock: 5 },
+  ]);
+
+  expect(fixed.status).toBe(204);
+  expect(added.status).toBe(400);
 });
 
 it("no publica un menú vacío", async () => {
@@ -89,7 +119,7 @@ it("no publica un menú vacío", async () => {
 
 it("no publica un plato que se dio de baja después de guardar el borrador", async () => {
   const soupId = await createDish("Sopa");
-  await saveDraft("2027-02-01", [{ date: "2027-02-01", dishId: soupId, price: "6000", stock: 8 }]);
+  await saveMenu("2027-02-01", [{ date: "2027-02-01", dishId: soupId, price: "6000", stock: 8 }]);
   await app.request(`dishes/${soupId}/active`, {
     method: "PUT",
     body: { isActive: false },
@@ -103,7 +133,7 @@ it("no publica un plato que se dio de baja después de guardar el borrador", asy
 });
 
 it("rechaza un día que no es de esa semana, como un sábado", async () => {
-  const response = await saveDraft("2027-02-08", [
+  const response = await saveMenu("2027-02-08", [
     { date: "2027-02-13", dishId: saladId, price: "8000", stock: 20 },
   ]);
 
@@ -111,7 +141,7 @@ it("rechaza un día que no es de esa semana, como un sábado", async () => {
 });
 
 it("rechaza una semana que no empieza un lunes", async () => {
-  expect((await saveDraft("2027-02-09", [])).status).toBe(400);
+  expect((await saveMenu("2027-02-09", [])).status).toBe(400);
 });
 
 it("solo deja entrar al administrador", async () => {

@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.12 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.13 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -191,6 +191,9 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RN-30 | Si el cliente acepta otro plato porque falló el local, no paga la diferencia si es más caro y se le devuelve si es más barato. | Segunda ronda (simulada) |
 | RN-31 | La cocina marca cada pedido como listo. El cliente lo ve en la web, sin recibir un email. | Segunda ronda (simulada) |
 | RN-32 | Si el local no abre un día con reservas pagadas, se reembolsan todas y se avisa por email. | Segunda ronda (simulada) |
+| RN-33 | El precio de un plato publicado se puede cambiar. Los pedidos ya hechos conservan el que tenían. | Decisión del proyecto |
+| RN-34 | El stock de un plato publicado se puede subir siempre, y bajar solo hasta lo que ya se reservó y se vendió. | Decisión del proyecto |
+| RN-35 | Un plato publicado se puede sacar del menú si no tiene pedidos. Si tiene, se deja de ofrecer y los pedidos existentes se cumplen. | Decisión del proyecto |
 
 ---
 
@@ -213,8 +216,8 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Hecho | `dishes`, `read-dish-form` |
-| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26 | En curso (fase 2): listo en la API; falta la pantalla | `menus` |
-| RF-12 | El administrador define el stock de cada plato por día. | RN-17 | En curso (fase 2): listo en la API; falta la pantalla | `menus` |
+| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35 | En curso (fase 2): listo en la API; faltan la pantalla y, con las reservas (fase 3), controlar RN-34 y RN-35 | `menus` |
+| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | En curso (fase 2): listo en la API; faltan la pantalla y, con las reservas (fase 3), controlar RN-34 y RN-35 | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Pendiente (fase 2) | — |
 | RF-15 | El administrador configura los turnos y su cupo. | RN-04 | Pendiente (fase 3) | — |
@@ -763,13 +766,12 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 
 ### Preguntas abiertas
 
-Las resueltas (P-01 a P-13) están en `docs/historial.md`.
+Las resueltas (P-01 a P-13, P-16) están en `docs/historial.md`.
 
 | Id | Pregunta | Para cuándo |
 | --- | --- | --- |
 | P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Antes de publicar (fase 3) |
 | P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? Better Auth los cuenta en memoria, y en Vercel cada instancia tiene la suya. | Antes de publicar (fase 3) |
-| P-16 | ¿Qué se puede cambiar de un menú ya publicado? Por ahora, nada. | Antes de cerrar la fase 2 |
 
 ---
 
