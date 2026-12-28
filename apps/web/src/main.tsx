@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import { App } from "./App.js";
 import { SessionProvider } from "./session/SessionProvider.js";
 import "./index.css";
@@ -10,12 +11,12 @@ if (!root) {
   throw new Error("Falta el elemento #root en index.html.");
 }
 
+const router = createBrowserRouter([{ path: "*", element: <App /> }]);
+
 createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
-      <SessionProvider>
-        <App />
-      </SessionProvider>
-    </BrowserRouter>
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>
   </StrictMode>,
 );

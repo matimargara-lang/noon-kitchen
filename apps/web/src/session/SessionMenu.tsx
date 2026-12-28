@@ -34,9 +34,14 @@ export function SessionMenu() {
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4">
       {session.user.role === "admin" && (
-        <Link to="/admin/platos" className={ACTION_STYLE}>
-          Platos
-        </Link>
+        <>
+          <Link to="/admin/menu" className={ACTION_STYLE}>
+            Menú
+          </Link>
+          <Link to="/admin/platos" className={ACTION_STYLE}>
+            Platos
+          </Link>
+        </>
       )}
       <span className="max-w-40 truncate">{session.user.name}</span>
       <button type="button" onClick={() => void handleSignOut()} className={ACTION_STYLE}>

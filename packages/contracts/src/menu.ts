@@ -8,7 +8,7 @@ const MAX_STOCK = 500;
  */
 export const priceSchema = z
   .string()
-  .regex(/^\d{1,8}(\.\d{1,2})?$/, "Escribí un precio válido, por ejemplo 8000.50.")
+  .regex(/^\d{1,8}(\.\d{1,2})?$/, "Escribí un precio válido, por ejemplo 8000 u 8000,50.")
   .refine((price) => /[1-9]/.test(price), "El precio tiene que ser mayor que cero.");
 
 /** Un plato ofrecido en un día, con su precio y su stock de ese día. */

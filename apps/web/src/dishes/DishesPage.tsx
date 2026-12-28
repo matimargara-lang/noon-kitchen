@@ -1,37 +1,28 @@
 import type { Dish, DishInput } from "@noon-kitchen/contracts";
 import { useState } from "react";
 import { UserError } from "../api/send-json.js";
+import { useLoaded } from "../api/use-loaded.js";
+import { LoadProblem } from "../ui/LoadProblem.js";
 import { DishForm } from "./DishForm.js";
 import { DishList } from "./DishList.js";
-import { createDish, setDishActive, updateDish } from "./dishes-api.js";
-import { useCatalog } from "./use-catalog.js";
+import { createDish, fetchCatalog, setDishActive, updateDish } from "./dishes-api.js";
 
 /** Qué se está cargando: un plato nuevo, uno que existe (por su id) o nada. */
 type Editing = { kind: "new" } | { kind: "existing"; id: string };
 
 /** Pantalla del administrador para crear, editar y dar de baja platos (RF-10). */
 export function DishesPage() {
-  const { catalog, reload } = useCatalog();
+  const { loaded, reload } = useLoaded(fetchCatalog);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
-  if (catalog.status === "loading") return <p role="status">Cargando platos…</p>;
-  if (catalog.status === "error") {
-    return (
-      <div role="alert">
-        <p>No pudimos traer los platos.</p>
-        <button
-          type="button"
-          onClick={() => void reload()}
-          className="min-h-11 font-medium text-brand underline"
-        >
-          Probar de nuevo
-        </button>
-      </div>
-    );
+  if (loaded.status === "loading") return <p role="status">Cargando platos…</p>;
+  if (loaded.status === "error") {
+    return <LoadProblem message="No pudimos traer los platos." onRetry={() => void reload()} />;
   }
+  const catalog = loaded.data;
 
   function startEditing(next: Editing): void {
     setNotice(null);

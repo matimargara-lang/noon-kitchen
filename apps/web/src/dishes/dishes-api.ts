@@ -6,6 +6,7 @@ import {
   type Tag,
 } from "@noon-kitchen/contracts";
 import { z } from "zod";
+import { fetchJson } from "../api/fetch-json.js";
 import { sendJson } from "../api/send-json.js";
 
 export interface Catalog {
@@ -16,8 +17,8 @@ export interface Catalog {
 /** Trae los platos, también los dados de baja, y las etiquetas que se pueden elegir. */
 export async function fetchCatalog(signal?: AbortSignal): Promise<Catalog> {
   const [dishes, tags] = await Promise.all([
-    fetchList("dishes", dishSchema, signal),
-    fetchList("dishes/tags", tagSchema, signal),
+    fetchJson("dishes", z.array(dishSchema), signal),
+    fetchJson("dishes/tags", z.array(tagSchema), signal),
   ]);
   return { dishes, tags };
 }
@@ -32,14 +33,4 @@ export async function updateDish(id: string, input: DishInput): Promise<void> {
 
 export async function setDishActive(id: string, isActive: boolean): Promise<void> {
   await sendJson({ method: "PUT", path: `dishes/${id}/active`, body: { isActive } });
-}
-
-async function fetchList<Item>(
-  path: string,
-  schema: z.ZodType<Item>,
-  signal?: AbortSignal,
-): Promise<Item[]> {
-  const response = await fetch(`/api/${path}`, { signal });
-  if (!response.ok) throw new Error(`La API respondió ${response.status} en ${path}.`);
-  return z.array(schema).parse(await response.json());
 }

@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from "react-router";
 import { DishesPage } from "./dishes/DishesPage.js";
 import { HomePage } from "./home/HomePage.js";
+import { MenuPage } from "./menu/MenuPage.js";
 import { RequireRole } from "./session/RequireRole.js";
 import { SessionMenu } from "./session/SessionMenu.js";
 import { SignInPage } from "./session/SignInPage.js";
@@ -26,6 +27,14 @@ export function App() {
             element={
               <RequireRole role="admin">
                 <DishesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/menu"
+            element={
+              <RequireRole role="admin">
+                <MenuPage />
               </RequireRole>
             }
           />

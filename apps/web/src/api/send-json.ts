@@ -1,4 +1,9 @@
+import { z } from "zod";
+
 const CONNECTION_PROBLEM = "No pudimos conectarnos. Probá de nuevo en unos minutos.";
+
+/** Un choque con el estado actual, como publicar un menú vacío: la API explica qué pasó. */
+const conflictSchema = z.object({ message: z.string() });
 
 const COMMON_MESSAGES: Record<number, string> = {
   401: "Tu sesión terminó. Iniciá sesión de nuevo.",
@@ -14,7 +19,7 @@ export class UserError extends Error {
 interface SendOptions {
   method: "POST" | "PUT";
   path: string;
-  body: object;
+  body?: object;
   /** Mensajes propios de este pedido, según el código de la respuesta. */
   messages?: Record<number, string>;
 }
@@ -26,12 +31,16 @@ export async function sendJson({ method, path, body, messages }: SendOptions): P
     response = await fetch(`/api/${path}`, {
       method,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(body ?? {}),
     });
   } catch (error: unknown) {
     throw new UserError(CONNECTION_PROBLEM, { cause: error });
   }
   if (response.ok) return;
   const { status } = response;
+  if (status === 409) {
+    const conflict = conflictSchema.safeParse(await response.json().catch(() => null));
+    if (conflict.success) throw new UserError(conflict.data.message);
+  }
   throw new UserError(messages?.[status] ?? COMMON_MESSAGES[status] ?? CONNECTION_PROBLEM);
 }

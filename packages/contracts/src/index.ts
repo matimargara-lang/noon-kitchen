@@ -21,4 +21,4 @@ export {
   type MenuItemInput,
   type WeeklyMenu,
 } from "./menu.js";
-export { addDays, getServiceDays, mondaySchema } from "./week.js";
+export { addDays, getMondayOf, getServiceDays, getShopDate, mondaySchema } from "./week.js";
