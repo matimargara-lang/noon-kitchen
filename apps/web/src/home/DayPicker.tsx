@@ -10,11 +10,12 @@ interface DayPickerProps {
 /** Días para elegir, como un calendario: una fila por semana, de lunes a viernes. */
 export function DayPicker({ dates, selectedDate }: DayPickerProps) {
   return (
-    <nav aria-label="Días" className="mt-6 grid max-w-md grid-cols-5 gap-2">
+    <nav aria-label="Días" className="grid w-full max-w-md grid-cols-5 gap-2">
       {dates.map((date) => (
         <Link
           key={date}
           to={`?dia=${date}`}
+          preventScrollReset
           aria-label={formatLongDate(date)}
           aria-current={date === selectedDate ? "true" : undefined}
           style={{ gridColumnStart: getColumn(date) }}

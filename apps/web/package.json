@@ -13,6 +13,7 @@
     "@fontsource-variable/playfair-display": "^6.0.1",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
     "@noon-kitchen/contracts": "workspace:*",
+    "@noon-kitchen/tray-3d": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",

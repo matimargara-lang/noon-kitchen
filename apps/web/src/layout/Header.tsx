@@ -1,25 +1,59 @@
+import { useId, type MouseEvent } from "react";
 import { Link } from "react-router";
-import { SessionMenu } from "../session/SessionMenu.js";
+import { useSession } from "../session/session-context.js";
+import { AdminLinks } from "./AdminLinks.js";
 import { Logo } from "./Logo.js";
+import { SectionLinks } from "./SectionLinks.js";
+import { SessionMenu } from "./SessionMenu.js";
 import { useIsScrolled } from "./use-is-scrolled.js";
 
-/** Barra fija con la marca y las opciones de cada persona. */
+/** Barra fija con la marca, las secciones y las opciones de cada persona. */
 export function Header() {
+  const { session } = useSession();
+  const panelId = useId();
   const isScrolled = useIsScrolled();
+  const isAdmin = session.status === "signed-in" && session.user.role === "admin";
   // Al bajar se apoya en el borde de arriba: si quedara flotando, asomaría contenido por encima.
   const placement = isScrolled ? "-translate-y-3 rounded-b-3xl shadow-lg" : "rounded-3xl";
 
   return (
     // El encabezado es más alto que la barra: lo transparente no tiene que tapar los clics de abajo.
-    <header className="pointer-events-none sticky top-0 z-10 py-3">
+    <header className="pointer-events-none sticky top-0 z-20 mx-auto w-[min(72.5rem,91%)] py-3">
       <div
         className={`pointer-events-auto relative flex min-h-16 items-center justify-between gap-3 bg-tray py-2 pr-3 pl-4 text-page motion-safe:transition-all sm:pl-6 [&_:focus-visible]:outline-gold ${placement}`}
       >
         <Link to="/" className="shrink-0 rounded-xl">
           <Logo />
         </Link>
-        <SessionMenu />
+        <button
+          type="button"
+          popoverTarget={panelId}
+          aria-label="Más opciones"
+          className="grid size-11 place-items-center rounded-2xl hover:bg-tray-light lg:hidden"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 stroke-current stroke-2">
+            <path d="M4 8h16M4 16h16" strokeLinecap="round" />
+          </svg>
+        </button>
+        {/* En pantallas chicas es un popover: el navegador lo cierra con Escape o al tocar afuera. */}
+        <div
+          id={panelId}
+          popover="auto"
+          onClick={closeAfterNavigating}
+          className="fixed inset-x-[4.5%] top-22 w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:overflow-visible lg:p-0 lg:shadow-none"
+        >
+          <nav aria-label="Principal" className="flex flex-col lg:mx-auto lg:flex-row">
+            {isAdmin ? <AdminLinks /> : <SectionLinks />}
+          </nav>
+          <SessionMenu />
+        </div>
       </div>
     </header>
   );
+}
+
+function closeAfterNavigating(event: MouseEvent<HTMLElement>): void {
+  if (event.target instanceof Element && event.target.closest("a")) {
+    event.currentTarget.hidePopover();
+  }
 }

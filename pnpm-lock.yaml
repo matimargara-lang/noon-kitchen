@@ -279,6 +279,9 @@ importers:
       '@noon-kitchen/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@noon-kitchen/tray-3d':
+        specifier: workspace:*
+        version: link:../../packages/tray-3d
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -329,6 +332,12 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.6(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/tray-3d:
+    dependencies:
+      three:
+        specifier: 0.188.0
+        version: 0.188.0
 
 packages:
 
@@ -3206,6 +3215,9 @@ packages:
   text-decoder@1.2.7:
     resolution: {integrity: sha512-vlLytXkeP4xvEq2otHeJfSQIRyWxo/oZGEbXrtEEF9Hnmrdly59sUbzZ/QgyWuLYHctCHxFF4tRQZNQ9k60ExQ==}
 
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
+
   tinybench@6.2.6:
     resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
@@ -6033,6 +6045,8 @@ snapshots:
       b4a: 1.9.1
     transitivePeerDependencies:
       - react-native-b4a
+
+  three@0.188.0: {}
 
   tinybench@6.2.6: {}
 

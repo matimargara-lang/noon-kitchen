@@ -3,3 +3,4 @@ pnpm-lock.yaml
 docs/
 .claude/
 apps/api/migrations/
+packages/tray-3d/src/tracks.js

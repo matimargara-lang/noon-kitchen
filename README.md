@@ -52,6 +52,7 @@ Los tests de la API crean su propia base temporal con Docker, así que no tocan 
 | `apps/web`           | La web: React, Vite y Tailwind CSS                |
 | `apps/api`           | La API: NestJS, Drizzle y PostgreSQL              |
 | `packages/contracts` | Lo que comparten: validaciones y límites, con Zod |
+| `packages/tray-3d`   | Bandeja 3D de la portada, con three.js            |
 
 La API es un **monolito modular**: una sola aplicación, dividida en módulos que solo se usan entre sí por su entrada pública. Las flechas son las únicas dependencias permitidas, y ESLint rechaza las demás.
 
