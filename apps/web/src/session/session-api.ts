@@ -49,3 +49,8 @@ export async function choosePassword(token: string, password: string): Promise<v
     messages: { 400: "Este enlace venció o ya se usó. Pedí uno nuevo." },
   });
 }
+
+/** Pide un enlace para cambiar la contraseña. La respuesta es la misma aunque el email no tenga cuenta. */
+export async function requestPasswordLink(email: string): Promise<void> {
+  await sendJson({ method: "POST", path: "auth/request-password-reset", body: { email } });
+}

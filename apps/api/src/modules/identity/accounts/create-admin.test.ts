@@ -13,7 +13,7 @@ afterAll(async () => {
 });
 
 it("crea una cuenta de administrador con la que Better Auth deja entrar", async () => {
-  const auth = createAuth(database, readEnv());
+  const auth = createAuth(database, readEnv(), { send: () => Promise.resolve() });
 
   await createAdmin(database, {
     name: "Martín Sosa",

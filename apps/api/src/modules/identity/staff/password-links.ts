@@ -1,10 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { eq } from "drizzle-orm";
 import { readEnv } from "../../../shared/config/env.js";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
-import { verifications } from "../accounts/accounts.schema.js";
 import { AUTH, type Auth } from "../auth/auth.js";
+import { buildPasswordLink, revokePasswordLinks } from "../auth/password-link.js";
 
 const TOKEN_BYTES = 32;
 
@@ -29,14 +28,11 @@ export class PasswordLinks {
       expiresAt,
     });
 
-    const link = new URL("/nueva-contrasena", readEnv().WEB_URL);
-    // Después del # el navegador no lo manda al servidor: el token no queda en los registros.
-    link.hash = new URLSearchParams({ token }).toString();
-    return link.href;
+    return buildPasswordLink(readEnv().WEB_URL, token);
   }
 
   /** Anula los enlaces que esa persona todavía no usó. */
   async revoke(userId: string): Promise<void> {
-    await this.database.delete(verifications).where(eq(verifications.value, userId));
+    await revokePasswordLinks(this.database, userId);
   }
 }

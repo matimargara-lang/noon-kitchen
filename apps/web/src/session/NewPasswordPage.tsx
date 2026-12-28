@@ -46,6 +46,11 @@ export function NewPasswordPage() {
       problem={problem}
       isSending={isSending}
       onSubmit={handleSubmit}
+      footer={
+        <Link to="/recuperar" className="font-medium text-brand underline">
+          Pedir otro enlace
+        </Link>
+      }
     >
       <TextField
         label="Contraseña"

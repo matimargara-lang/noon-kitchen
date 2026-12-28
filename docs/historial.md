@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.18 | 28/12/2026 | Recuperar la contraseña (RF-05, D-31). Se abre P-17. |
 | 1.17 | 28/12/2026 | Cuentas del equipo por invitación (RF-04, D-30). |
 | 1.16 | 28/12/2026 | Menú público con filtros (RF-16, RF-17, D-29). |
 | 1.15 | 28/12/2026 | Feriados y otros días sin atención (RF-14, D-28). |

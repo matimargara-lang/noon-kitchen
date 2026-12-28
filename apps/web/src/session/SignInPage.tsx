@@ -32,6 +32,9 @@ export function SignInPage() {
           <Link to="/crear-cuenta" className="font-medium text-brand underline">
             Creá una
           </Link>
+          <Link to="/recuperar" className="mt-3 block font-medium text-brand underline">
+            Olvidé mi contraseña
+          </Link>
         </>
       }
     >

@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { readEnv } from "../../shared/config/env.js";
 import { DATABASE, type Database } from "../../shared/database/index.js";
-import { NotificationsModule } from "../notifications/index.js";
+import { EMAIL_SENDER, NotificationsModule, type EmailSender } from "../notifications/index.js";
 import { AccessGuard } from "./access/access.guard.js";
 import { BetterAuthSessionReader } from "./access/better-auth-session-reader.js";
 import { OriginGuard } from "./access/origin.guard.js";
@@ -20,8 +20,9 @@ import { StaffService } from "./staff/staff.service.js";
   providers: [
     {
       provide: AUTH,
-      useFactory: (database: Database) => createAuth(database, readEnv()),
-      inject: [DATABASE],
+      useFactory: (database: Database, emailSender: EmailSender) =>
+        createAuth(database, readEnv(), emailSender),
+      inject: [DATABASE, EMAIL_SENDER],
     },
     PasswordLinks,
     StaffService,
