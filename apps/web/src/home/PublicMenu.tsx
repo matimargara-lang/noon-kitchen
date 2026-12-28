@@ -3,10 +3,13 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatLongDate } from "../ui/format-date.js";
 import { SectionTitle } from "../ui/SectionTitle.js";
+import { describeDayOption, findDateWithDishes, toDayOption } from "./day-options.js";
+import { TextLink } from "../ui/TextLink.js";
 import { DayPicker } from "./DayPicker.js";
 import { DishCard } from "./DishCard.js";
 import { filterDishes, getFilterTags } from "./menu-filters.js";
 import { MenuFilters } from "./MenuFilters.js";
+import { WeekPicker } from "./WeekPicker.js";
 
 /** Menú publicado, un día a la vez y con filtros (RF-16 y RF-17). */
 export function PublicMenu({ days }: { days: MenuDay[] }) {
@@ -29,32 +32,60 @@ export function PublicMenu({ days }: { days: MenuDay[] }) {
 
   const filterTags = getFilterTags(days);
   const selectedTags = filterTags.filter((tag) => selectedIds.has(tag.id));
+  const options = days.map((option) => toDayOption(option, selectedTags));
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <div>
-          <SectionTitle size="large">El menú de la semana</SectionTitle>
-          <p aria-live="polite" className="mt-2 text-muted first-letter:uppercase">
-            {formatLongDate(day.date)}
-          </p>
-        </div>
-        <DayPicker dates={days.map(({ date }) => date)} selectedDate={day.date} />
+      <div className="grid items-center gap-x-8 gap-y-3 sm:flex sm:justify-between">
+        <SectionTitle size="large">El menú de la semana</SectionTitle>
+        <WeekPicker options={options} selectedDate={day.date} />
       </div>
-      {filterTags.length > 0 && (
-        <MenuFilters tags={filterTags} selectedIds={selectedIds} onChange={setSelectedIds} />
-      )}
-      <div className="mt-8">
-        <DayContent day={day} dishes={filterDishes(day.dishes, selectedTags)} />
+      <div className="mt-4 grid gap-6 sm:mt-6">
+        <DayPicker options={options} selectedDate={day.date} />
+        {filterTags.length > 0 && (
+          <MenuFilters tags={filterTags} selectedIds={selectedIds} onChange={setSelectedIds} />
+        )}
+      </div>
+      <div className="mt-12">
+        <div aria-live="polite" className="flex flex-wrap items-baseline gap-x-4">
+          <SectionTitle>{formatLongDate(day.date)}</SectionTitle>
+          <p className="text-muted">{describeDayOption(toDayOption(day, selectedTags))}</p>
+        </div>
+        <div className="mt-5">
+          <DayContent
+            day={day}
+            dishes={filterDishes(day.dishes, selectedTags)}
+            otherDate={findDateWithDishes(options, day.date)}
+          />
+        </div>
       </div>
     </>
   );
 }
 
-function DayContent({ day, dishes }: { day: MenuDay; dishes: MenuDay["dishes"] }) {
+interface DayContentProps {
+  day: MenuDay;
+  /** Los platos del día que cumplen con los filtros. */
+  dishes: MenuDay["dishes"];
+  /** Otro día con platos que cumplen con los filtros, para proponerlo si este no tiene. */
+  otherDate: string | null;
+}
+
+function DayContent({ day, dishes, otherDate }: DayContentProps) {
   if (day.closedReason !== null) return <p>Ese día no abrimos: {day.closedReason}.</p>;
   if (day.dishes.length === 0) return <p>No hay platos para ese día.</p>;
-  if (dishes.length === 0) return <p>Ningún plato de ese día cumple con lo que marcaste.</p>;
+  if (dishes.length === 0) {
+    return otherDate !== null ? (
+      <p>
+        Ese día no hay platos que cumplan con los filtros. Sí hay el{" "}
+        <TextLink to={`?dia=${otherDate}`}>{formatLongDate(otherDate)}</TextLink>.
+      </p>
+    ) : (
+      <p>
+        Por ahora ningún día tiene platos que cumplan con todos los filtros. Probá quitar alguno.
+      </p>
+    );
+  }
   return (
     <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {dishes.map((dish) => (

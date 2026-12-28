@@ -520,7 +520,11 @@ export function createTray(canvas, stage, { still = false } = {}) {
       if (disposed) return;
       await Promise.all([compile(scene), ...[...selected].map(ensure)]);
       if (disposed) return;
-      if (!has(selected)) await Promise.all([...selected].map(ensure));
+      // Mientras carga se puede elegir otro menú, incluso más de una vez.
+      while (!has(selected)) {
+        await Promise.all([...selected].map(ensure));
+        if (disposed) return;
+      }
       ready = true;
       resize();
       enter();
