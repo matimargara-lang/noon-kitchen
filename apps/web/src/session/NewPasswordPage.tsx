@@ -1,7 +1,8 @@
 import { newPasswordSchema } from "@noon-kitchen/contracts";
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { TextField } from "../ui/TextField.js";
+import { TextLink } from "../ui/TextLink.js";
 import { AccountForm } from "./AccountForm.js";
 import { choosePassword } from "./session-api.js";
 import { useAccountForm } from "./use-account-form.js";
@@ -23,9 +24,7 @@ export function NewPasswordPage() {
       <>
         <title>Contraseña guardada · Noon Kitchen</title>
         <p role="status">Guardamos tu contraseña.</p>
-        <Link to="/ingresar" className="font-medium text-brand underline">
-          Iniciar sesión
-        </Link>
+        <TextLink to="/ingresar">Iniciar sesión</TextLink>
       </>
     );
   }
@@ -46,11 +45,7 @@ export function NewPasswordPage() {
       problem={problem}
       isSending={isSending}
       onSubmit={handleSubmit}
-      footer={
-        <Link to="/recuperar" className="font-medium text-brand underline">
-          Pedir otro enlace
-        </Link>
-      }
+      footer={<TextLink to="/recuperar">Pedir otro enlace</TextLink>}
     >
       <TextField
         label="Contraseña"

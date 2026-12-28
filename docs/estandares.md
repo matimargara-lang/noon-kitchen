@@ -93,6 +93,9 @@ Las reglas del negocio y de la arquitectura están en `docs/ers.md`; este docume
 - **E-49 (Debe).** El código de servidor (base, claves, proveedores) nunca se importa desde el frontend.
 - **E-50 (Conviene).** `useMemo` y `useCallback` solo cuando se midió que hace falta.
 - **E-51 (Debe).** Las listas tienen `key` estable (un id), no el índice, salvo listas fijas que nunca se reordenan.
+- **E-72 (Debe).** `ui/` no conoce el negocio ni importa de una funcionalidad: `Button` va ahí; `DishCard`, en la suya.
+- **E-73 (Conviene).** Un componente pasa a `ui/` cuando lo usan dos funcionalidades o más. Antes, queda en la que lo necesita.
+- **E-74 (Debe).** Los componentes de `ui/` no reciben `className`: el aspecto se elige con una variante con nombre, y el lugar y el ancho los da quien los contiene.
 
 ## 8. Comentarios
 

@@ -2,7 +2,10 @@ import { dishInputSchema, type Dish, type DishInput, type Tag } from "@noon-kitc
 import { useId, useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import { UserError } from "../api/send-json.js";
+import { Button } from "../ui/Button.js";
+import { ChoiceField } from "../ui/ChoiceField.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
+import { PageTitle } from "../ui/PageTitle.js";
 import { TextField } from "../ui/TextField.js";
 import { DISH_FIELDS, readDishForm } from "./read-dish-form.js";
 import { TagCheckboxes } from "./TagCheckboxes.js";
@@ -54,17 +57,15 @@ export function DishForm({ dish, tags, onSave, onCancel }: DishFormProps) {
 
   function renderAnswer(answer: AllergensAnswer, label: string) {
     return (
-      <label className="flex min-h-11 items-center gap-3">
-        <input
-          type="radio"
-          name={DISH_FIELDS.allergens}
-          value={answer}
-          checked={allergensAnswer === answer}
-          onChange={() => setAllergensAnswer(answer)}
-          className="size-5 accent-brand"
-        />
+      <ChoiceField
+        type="radio"
+        name={DISH_FIELDS.allergens}
+        value={answer}
+        checked={allergensAnswer === answer}
+        onChange={() => setAllergensAnswer(answer)}
+      >
         {label}
-      </label>
+      </ChoiceField>
     );
   }
 
@@ -76,7 +77,7 @@ export function DishForm({ dish, tags, onSave, onCancel }: DishFormProps) {
       }}
       className="max-w-lg space-y-5"
     >
-      <h1 className="text-2xl font-semibold">{dish ? "Editar plato" : "Nuevo plato"}</h1>
+      <PageTitle>{dish ? "Editar plato" : "Nuevo plato"}</PageTitle>
       <TextField
         label="Nombre"
         name={DISH_FIELDS.name}
@@ -93,7 +94,7 @@ export function DishForm({ dish, tags, onSave, onCancel }: DishFormProps) {
         errors={fieldErrors.description}
       />
       <fieldset aria-describedby={allergensError ? allergensNoteId : undefined}>
-        <legend className="font-medium">Alérgenos</legend>
+        <legend className="font-semibold">Alérgenos</legend>
         {renderAnswer("none", "No contiene alérgenos")}
         {renderAnswer("contains", "Contiene alérgenos")}
         {allergensAnswer === "contains" && (
@@ -112,31 +113,23 @@ export function DishForm({ dish, tags, onSave, onCancel }: DishFormProps) {
         )}
       </fieldset>
       <fieldset>
-        <legend className="font-medium">Dieta</legend>
+        <legend className="font-semibold">Dieta</legend>
         <TagCheckboxes
           name={DISH_FIELDS.dietTagIds}
           tags={tags.filter((tag) => tag.type === "diet")}
           selectedIds={selectedTagIds}
         />
       </fieldset>
-      <p role="alert" className="font-medium text-danger empty:hidden">
+      <p role="alert" className="font-semibold text-danger empty:hidden">
         {problem}
       </p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="min-h-12 rounded-lg bg-brand px-6 font-semibold text-white hover:bg-brand-dark disabled:opacity-70"
-        >
+        <Button type="submit" disabled={isSaving}>
           {isSaving ? "Guardando…" : "Guardar plato"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="min-h-12 rounded-lg border border-line px-6 font-medium"
-        >
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
           Cancelar
-        </button>
+        </Button>
       </div>
     </form>
   );

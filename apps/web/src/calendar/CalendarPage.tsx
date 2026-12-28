@@ -1,8 +1,11 @@
 import { getShopDate, type ClosedDay } from "@noon-kitchen/contracts";
 import { useLoaded } from "../api/use-loaded.js";
+import { Button } from "../ui/Button.js";
 import { ChangeMessages } from "../ui/ChangeMessages.js";
 import { formatFullDate } from "../ui/format-date.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
+import { PageTitle } from "../ui/PageTitle.js";
+import { SectionTitle } from "../ui/SectionTitle.js";
 import { useChange } from "../ui/use-change.js";
 import { closeDay, fetchClosedDays, reopenDay } from "./closed-days-api.js";
 import { CloseDayForm } from "./CloseDayForm.js";
@@ -42,35 +45,34 @@ export function CalendarPage() {
   return (
     <>
       <title>Calendario · Noon Kitchen</title>
-      <h1 className="text-2xl font-semibold">Días sin atención</h1>
-      <p className="mt-2">
+      <PageTitle>Días sin atención</PageTitle>
+      <p className="mt-4">
         Cargá los feriados y los días en que decidas no abrir. Los sábados y domingos ya están
         cerrados.
       </p>
       <CloseDayForm today={today} isBusy={isBusy} onClose={handleClose} />
       <ChangeMessages notice={notice} problem={problem} />
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Próximos</h2>
+        <SectionTitle>Próximos</SectionTitle>
         {upcomingDays.length > 0 ? (
-          <ul className="mt-2 divide-y divide-line/40">
+          <ul className="mt-2 divide-y divide-rule">
             {upcomingDays.map((day) => (
               <li
                 key={day.date}
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3"
               >
                 <div className="min-w-0 break-words">
-                  <p className="font-medium first-letter:uppercase">{formatFullDate(day.date)}</p>
+                  <p className="font-bold first-letter:uppercase">{formatFullDate(day.date)}</p>
                   <p>{day.reason}</p>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="text"
                   disabled={isBusy}
                   onClick={() => void handleReopen(day)}
                   aria-label={`Volver a abrir el ${formatFullDate(day.date)}`}
-                  className="min-h-11 font-medium text-brand underline disabled:opacity-60"
                 >
                   Volver a abrir
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

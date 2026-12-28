@@ -49,4 +49,15 @@ const insideModules = moduleNames.map((name) => {
   };
 });
 
-export const moduleBoundaries = [outsideModules, ...insideModules];
+/** Las piezas de la interfaz se reutilizan en toda la web: no conocen ninguna funcionalidad (E-72). */
+const uiComponents = {
+  files: ["apps/web/src/ui/**/*.{ts,tsx}"],
+  rules: restrictImports([
+    {
+      regex: "^\\.\\./(?!api/)",
+      message: "«ui/» no puede depender de una funcionalidad. Mové el componente a la suya (E-72).",
+    },
+  ]),
+};
+
+export const moduleBoundaries = [outsideModules, ...insideModules, uiComponents];

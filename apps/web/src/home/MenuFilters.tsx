@@ -1,4 +1,5 @@
 import type { Tag } from "@noon-kitchen/contracts";
+import { ChoiceField } from "../ui/ChoiceField.js";
 import { getFilterLabel } from "./menu-filters.js";
 
 interface MenuFiltersProps {
@@ -16,18 +17,17 @@ export function MenuFilters({ tags, selectedIds, onChange }: MenuFiltersProps) {
 
   return (
     <fieldset className="mt-6">
-      <legend className="font-medium">Mostrar solo platos</legend>
+      <legend className="font-semibold">Mostrar solo platos</legend>
       <div className="flex flex-wrap gap-x-6">
         {tags.map((tag) => (
-          <label key={tag.id} className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              checked={selectedIds.has(tag.id)}
-              onChange={() => toggle(tag.id)}
-              className="size-5 accent-brand"
-            />
+          <ChoiceField
+            key={tag.id}
+            type="checkbox"
+            checked={selectedIds.has(tag.id)}
+            onChange={() => toggle(tag.id)}
+          >
             {getFilterLabel(tag)}
-          </label>
+          </ChoiceField>
         ))}
       </div>
     </fieldset>

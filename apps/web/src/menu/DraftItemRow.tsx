@@ -1,5 +1,7 @@
 import type { Dish } from "@noon-kitchen/contracts";
 import { useId } from "react";
+import { Button } from "../ui/Button.js";
+import { FIELD_STYLE } from "../ui/field-style.js";
 import { fieldNameOf, keyOf, type DraftItem, type DraftItemErrors } from "./week-draft.js";
 
 interface DraftItemRowProps {
@@ -17,7 +19,7 @@ export function DraftItemRow({ item, dish, errors, onChange, onRemove }: DraftIt
   return (
     <li className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-56 break-words sm:pt-8">
-        <p className="font-medium">{name}</p>
+        <p className="font-bold">{name}</p>
         {dish && !dish.isActive && (
           <p className="text-sm text-danger">Dado de baja: los clientes no lo ven</p>
         )}
@@ -40,14 +42,11 @@ export function DraftItemRow({ item, dish, errors, onChange, onRemove }: DraftIt
         error={errors.stock}
         onChange={(stock) => onChange({ ...item, stock })}
       />
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Sacar ${name}`}
-        className="min-h-11 font-medium text-brand underline mt-6"
-      >
-        Sacar
-      </button>
+      <div className="mt-6">
+        <Button variant="text" onClick={onRemove} aria-label={`Sacar ${name}`}>
+          Sacar
+        </Button>
+      </div>
     </li>
   );
 }
@@ -81,7 +80,7 @@ function SmallField(props: SmallFieldProps) {
         aria-describedby={props.error ? errorId : undefined}
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
-        className="block min-h-11 w-full scroll-mb-40 rounded-lg border border-line bg-white px-3 aria-invalid:border-2 aria-invalid:border-danger"
+        className={`block min-h-11 w-full scroll-mb-40 ${FIELD_STYLE}`}
       />
       {props.error && (
         <p id={errorId} className="mt-1 text-sm text-danger">

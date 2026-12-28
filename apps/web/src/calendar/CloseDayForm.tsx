@@ -1,6 +1,7 @@
 import { closedDaySchema, type ClosedDay } from "@noon-kitchen/contracts";
 import { useState, type SubmitEvent } from "react";
 import { z } from "zod";
+import { Button } from "../ui/Button.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { TextField } from "../ui/TextField.js";
 
@@ -53,13 +54,11 @@ export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
         hint="Lo van a ver los clientes. Por ejemplo: Navidad, o Vacaciones."
         errors={fieldErrors["reason"]}
       />
-      <button
-        type="submit"
-        disabled={isBusy}
-        className="min-h-12 justify-self-start rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
-      >
-        Cerrar ese día
-      </button>
+      <div>
+        <Button type="submit" disabled={isBusy}>
+          Cerrar ese día
+        </Button>
+      </div>
     </form>
   );
 }

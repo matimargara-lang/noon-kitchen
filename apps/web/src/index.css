@@ -1,21 +1,42 @@
 @import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/plus-jakarta-sans";
 
+/* Colores y letras de la marca. Cada uno crea sus clases: --color-gold da bg-gold y text-gold. */
 @theme {
-  --color-ink: #17251c;
-  --color-muted: #55635a;
-  --color-line: #8a968e;
-  --color-brand: #1f6b3b;
-  --color-brand-dark: #154d2a;
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-title: "Playfair Display Variable", Georgia, serif;
+
+  --color-page: #fff8df;
+  --color-quiet: #f6eac2;
+  --color-rule: #eadfb8;
+  --color-line: #857d62;
+  --color-ink: #182839;
+  --color-ink-light: #31495b;
+  --color-muted: #545e63;
+  --color-gold: #ffdb71;
+  --color-gold-light: #ffebad;
+  --color-tray: #1a2c42;
+  --color-tray-light: #263b54;
+  --color-focus: #2867ae;
+  --color-success: #40542d;
   --color-danger: #b3261e;
 }
 
 @layer base {
+  html {
+    /* La barra queda fija arriba: sin esto taparía el campo o el título al que se salta. */
+    scroll-padding-top: 6.5rem;
+  }
+
   body {
+    background: var(--color-page);
     color: var(--color-ink);
+    font-weight: 500;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

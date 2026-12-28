@@ -1,14 +1,15 @@
 import { addDays, getMondayOf, getShopDate, mondaySchema } from "@noon-kitchen/contracts";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useLoaded } from "../api/use-loaded.js";
 import { formatShortDate } from "../ui/format-date.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
+import { PageTitle } from "../ui/PageTitle.js";
+import { TextLink } from "../ui/TextLink.js";
 import { fetchWeek } from "./menu-api.js";
 import { WeekEditor } from "./WeekEditor.js";
 
 const DAYS_IN_WEEK = 7;
 const FRIDAY_OFFSET = 4;
-const LINK_STYLE = "min-h-11 content-center font-medium text-brand underline";
 
 /** Pantalla del administrador para armar y publicar el menú (RF-11 y RF-12). */
 export function MenuPage() {
@@ -19,16 +20,12 @@ export function MenuPage() {
   return (
     <>
       <title>Menú semanal · Noon Kitchen</title>
-      <h1 className="text-2xl font-semibold">
+      <PageTitle>
         Menú del {formatShortDate(monday)} al {formatShortDate(addDays(monday, FRIDAY_OFFSET))}
-      </h1>
-      <nav aria-label="Semanas" className="flex gap-6">
-        <Link to={`?semana=${addDays(monday, -DAYS_IN_WEEK)}`} className={LINK_STYLE}>
-          Semana anterior
-        </Link>
-        <Link to={`?semana=${addDays(monday, DAYS_IN_WEEK)}`} className={LINK_STYLE}>
-          Semana siguiente
-        </Link>
+      </PageTitle>
+      <nav aria-label="Semanas" className="mt-3 flex gap-6">
+        <TextLink to={`?semana=${addDays(monday, -DAYS_IN_WEEK)}`}>Semana anterior</TextLink>
+        <TextLink to={`?semana=${addDays(monday, DAYS_IN_WEEK)}`}>Semana siguiente</TextLink>
       </nav>
       <Week key={monday} monday={monday} />
     </>
@@ -46,9 +43,7 @@ function Week({ monday }: { monday: string }) {
     return (
       <p>
         Para armar el menú primero hacen falta platos.{" "}
-        <Link to="/admin/platos" className="font-medium text-brand underline">
-          Crear platos
-        </Link>
+        <TextLink to="/admin/platos">Crear platos</TextLink>
       </p>
     );
   }

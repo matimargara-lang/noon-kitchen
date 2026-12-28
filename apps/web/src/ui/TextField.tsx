@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { FIELD_STYLE } from "./field-style.js";
 
 interface TextFieldProps {
   label: string;
@@ -35,13 +36,12 @@ export function TextField({
     defaultValue,
     "aria-invalid": error !== undefined,
     "aria-describedby": note ? noteId : undefined,
-    className:
-      "mt-1 block min-h-12 w-full rounded-lg border border-line bg-white px-3 py-2 aria-invalid:border-2 aria-invalid:border-danger",
+    className: `mt-1 block min-h-12 w-full py-2 ${FIELD_STYLE}`,
   };
 
   return (
     <div>
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
       {isMultiline ? (

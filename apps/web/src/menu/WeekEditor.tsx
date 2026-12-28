@@ -1,6 +1,7 @@
 import { getServiceDays } from "@noon-kitchen/contracts";
 import { useRef, useState } from "react";
 import { UserError } from "../api/send-json.js";
+import { Button } from "../ui/Button.js";
 import { focusFirstInvalidField } from "../ui/focus-first-invalid-field.js";
 import { useUnsavedChangesWarning } from "../ui/use-unsaved-changes-warning.js";
 import { DayEditor } from "./DayEditor.js";
@@ -107,30 +108,28 @@ export function WeekEditor({ week, onSaved }: WeekEditorProps) {
           }
         />
       ))}
-      <div className="sticky bottom-0 border-t border-line/40 bg-white py-4">
-        <p role="alert" className="mb-3 font-medium text-danger empty:hidden">
+      <div className="sticky bottom-0 border-t border-rule bg-page py-4">
+        <p role="alert" className="mb-3 font-semibold text-danger empty:hidden">
           {problem}
         </p>
-        <p role="status" className="mb-3 font-medium text-brand empty:hidden">
+        <p role="status" className="mb-3 font-semibold text-success empty:hidden">
           {notice}
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
             type="submit"
+            variant={isPublished ? "primary" : "secondary"}
             disabled={isSending || !hasChanges}
-            className={`min-h-12 rounded-lg px-5 font-semibold disabled:opacity-60 ${isPublished ? "bg-brand text-white hover:bg-brand-dark" : "border border-line"}`}
           >
             {isPublished ? "Guardar cambios" : "Guardar borrador"}
-          </button>
+          </Button>
           {!isPublished && (
-            <button
-              type="button"
+            <Button
               disabled={isSending || draft.length === 0}
               onClick={() => void send({ andPublish: true })}
-              className="min-h-12 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
             >
               Publicar menú
-            </button>
+            </Button>
           )}
           {hasChanges && <span className="text-sm text-muted">Hay cambios sin guardar.</span>}
         </div>

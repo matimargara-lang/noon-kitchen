@@ -8,10 +8,10 @@ export function ChangeMessages({
 }) {
   return (
     <>
-      <p role="status" className="mt-4 font-medium text-brand empty:hidden">
+      <p role="status" className="mt-4 font-semibold text-success empty:hidden">
         {notice}
       </p>
-      <p role="alert" className="mt-4 font-medium text-danger empty:hidden">
+      <p role="alert" className="mt-4 font-semibold text-danger empty:hidden">
         {problem}
       </p>
     </>

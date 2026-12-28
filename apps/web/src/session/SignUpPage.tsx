@@ -1,6 +1,6 @@
 import { newAccountSchema } from "@noon-kitchen/contracts";
-import { Link } from "react-router";
 import { TextField } from "../ui/TextField.js";
+import { TextLink } from "../ui/TextLink.js";
 import { AccountPage } from "./AccountPage.js";
 import { signUp } from "./session-api.js";
 import { useAccountForm } from "./use-account-form.js";
@@ -21,10 +21,7 @@ export function SignUpPage() {
       onSubmit={handleSubmit}
       footer={
         <>
-          ¿Ya tenés cuenta?{" "}
-          <Link to="/ingresar" className="font-medium text-brand underline">
-            Iniciá sesión
-          </Link>
+          ¿Ya tenés cuenta? <TextLink to="/ingresar">Iniciá sesión</TextLink>
         </>
       }
     >

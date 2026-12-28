@@ -2,6 +2,7 @@ import type { MenuDay } from "@noon-kitchen/contracts";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatLongDate } from "../ui/format-date.js";
+import { SectionTitle } from "../ui/SectionTitle.js";
 import { DayPicker } from "./DayPicker.js";
 import { filterDishes, getFilterTags } from "./menu-filters.js";
 import { MenuFilters } from "./MenuFilters.js";
@@ -30,7 +31,7 @@ export function PublicMenu({ days }: { days: MenuDay[] }) {
         <MenuFilters tags={filterTags} selectedIds={selectedIds} onChange={setSelectedIds} />
       )}
       <section className="mt-6">
-        <h2 className="text-lg font-semibold first-letter:uppercase">{formatLongDate(day.date)}</h2>
+        <SectionTitle>{formatLongDate(day.date)}</SectionTitle>
         <DayContent day={day} dishes={filterDishes(day.dishes, selectedTags)} />
       </section>
     </>

@@ -1,7 +1,10 @@
 import type { StaffInvitation, StaffMember } from "@noon-kitchen/contracts";
 import { useLoaded } from "../api/use-loaded.js";
+import { Button } from "../ui/Button.js";
 import { ChangeMessages } from "../ui/ChangeMessages.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
+import { PageTitle } from "../ui/PageTitle.js";
+import { SectionTitle } from "../ui/SectionTitle.js";
 import { useChange } from "../ui/use-change.js";
 import { InviteForm } from "./InviteForm.js";
 import { ROLE_NAMES } from "./role-names.js";
@@ -12,8 +15,6 @@ const STATUS_NAMES: Record<StaffMember["status"], string> = {
   active: "Puede entrar",
   removed: "Sin acceso",
 };
-
-const ACTION_STYLE = "min-h-11 font-medium text-brand underline disabled:opacity-60";
 
 /** Pantalla del administrador para las cuentas de mostrador y cocina (RF-04). */
 export function StaffPage() {
@@ -52,20 +53,20 @@ export function StaffPage() {
   return (
     <>
       <title>Equipo · Noon Kitchen</title>
-      <h1 className="text-2xl font-semibold">Equipo</h1>
+      <PageTitle>Equipo</PageTitle>
       <InviteForm isBusy={isBusy} onInvite={handleInvite} />
       <ChangeMessages notice={notice} problem={problem} />
       <section className="mt-8">
-        <h2 className="text-lg font-semibold">Personas</h2>
+        <SectionTitle>Personas</SectionTitle>
         {loaded.data.length > 0 ? (
-          <ul className="mt-2 divide-y divide-line/40">
+          <ul className="mt-2 divide-y divide-rule">
             {loaded.data.map((member) => (
               <li
                 key={member.id}
                 className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3"
               >
                 <div className="min-w-0 break-words">
-                  <p className="font-medium">
+                  <p className="font-bold">
                     {member.name} · {ROLE_NAMES[member.role]}
                   </p>
                   <p>{member.email}</p>
@@ -73,26 +74,24 @@ export function StaffPage() {
                 </div>
                 <div className="flex gap-5">
                   {member.status !== "active" && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="text"
                       disabled={isBusy}
                       onClick={() => void handleInviteAgain(member)}
                       aria-label={`Invitar de nuevo a ${member.name}`}
-                      className={ACTION_STYLE}
                     >
                       Invitar de nuevo
-                    </button>
+                    </Button>
                   )}
                   {member.status !== "removed" && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="text"
                       disabled={isBusy}
                       onClick={() => void handleRemove(member)}
                       aria-label={`Quitar el acceso a ${member.name}`}
-                      className={ACTION_STYLE}
                     >
                       Quitar acceso
-                    </button>
+                    </Button>
                   )}
                 </div>
               </li>

@@ -1,7 +1,7 @@
 import { newAccountSchema } from "@noon-kitchen/contracts";
-import { Link } from "react-router";
 import { z } from "zod";
 import { TextField } from "../ui/TextField.js";
+import { TextLink } from "../ui/TextLink.js";
 import { AccountPage } from "./AccountPage.js";
 import { signIn } from "./session-api.js";
 import { useAccountForm } from "./use-account-form.js";
@@ -28,13 +28,10 @@ export function SignInPage() {
       onSubmit={handleSubmit}
       footer={
         <>
-          ¿No tenés cuenta?{" "}
-          <Link to="/crear-cuenta" className="font-medium text-brand underline">
-            Creá una
-          </Link>
-          <Link to="/recuperar" className="mt-3 block font-medium text-brand underline">
-            Olvidé mi contraseña
-          </Link>
+          ¿No tenés cuenta? <TextLink to="/crear-cuenta">Creá una</TextLink>
+          <span className="mt-3 block">
+            <TextLink to="/recuperar">Olvidé mi contraseña</TextLink>
+          </span>
         </>
       }
     >

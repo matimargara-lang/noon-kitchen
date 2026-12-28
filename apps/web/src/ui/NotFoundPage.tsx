@@ -1,14 +1,13 @@
-import { Link } from "react-router";
+import { PageTitle } from "./PageTitle.js";
+import { TextLink } from "./TextLink.js";
 
 export function NotFoundPage() {
   return (
     <>
       <title>Página no encontrada · Noon Kitchen</title>
-      <h1 className="text-2xl font-semibold">No encontramos esa página</h1>
+      <PageTitle>No encontramos esa página</PageTitle>
       <p className="mt-2">
-        <Link to="/" className="font-medium text-brand underline">
-          Volver al inicio
-        </Link>
+        <TextLink to="/">Volver al inicio</TextLink>
       </p>
     </>
   );

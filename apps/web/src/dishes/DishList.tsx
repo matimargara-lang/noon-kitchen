@@ -1,7 +1,6 @@
 import type { Dish } from "@noon-kitchen/contracts";
+import { Button } from "../ui/Button.js";
 import { describeTags } from "./describe-tags.js";
-
-const ACTION_STYLE = "min-h-11 font-medium text-brand underline disabled:opacity-70";
 
 interface DishListProps {
   dishes: Dish[];
@@ -12,32 +11,26 @@ interface DishListProps {
 
 export function DishList({ dishes, isBusy, onEdit, onToggleActive }: DishListProps) {
   return (
-    <ul className="divide-y divide-line/40">
+    <ul className="divide-y divide-rule">
       {dishes.map((dish) => (
         <li key={dish.id} className="flex flex-wrap items-start justify-between gap-x-6 py-4">
           <div className="min-w-0 flex-1 basis-64 break-words">
-            <h3 className="font-semibold">{dish.name}</h3>
+            <h3 className="font-bold">{dish.name}</h3>
             <p>{dish.description}</p>
             <p className="mt-1 text-sm text-muted">{describeTags(dish.tags)}</p>
           </div>
           <div className="flex gap-5">
-            <button
-              type="button"
-              onClick={() => onEdit(dish)}
-              aria-label={`Editar ${dish.name}`}
-              className={ACTION_STYLE}
-            >
+            <Button variant="text" onClick={() => onEdit(dish)} aria-label={`Editar ${dish.name}`}>
               Editar
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="text"
               disabled={isBusy}
               onClick={() => onToggleActive(dish)}
               aria-label={`${dish.isActive ? "Dar de baja" : "Volver a ofrecer"} ${dish.name}`}
-              className={ACTION_STYLE}
             >
               {dish.isActive ? "Dar de baja" : "Volver a ofrecer"}
-            </button>
+            </Button>
           </div>
         </li>
       ))}

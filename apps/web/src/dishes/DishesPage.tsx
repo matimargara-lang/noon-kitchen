@@ -2,7 +2,11 @@ import type { Dish, DishInput } from "@noon-kitchen/contracts";
 import { useState } from "react";
 import { UserError } from "../api/send-json.js";
 import { useLoaded } from "../api/use-loaded.js";
+import { Button } from "../ui/Button.js";
+import { ChangeMessages } from "../ui/ChangeMessages.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
+import { PageTitle } from "../ui/PageTitle.js";
+import { SectionTitle } from "../ui/SectionTitle.js";
 import { DishForm } from "./DishForm.js";
 import { DishList } from "./DishList.js";
 import { createDish, fetchCatalog, setDishActive, updateDish } from "./dishes-api.js";
@@ -84,23 +88,12 @@ export function DishesPage() {
     <>
       <title>Platos · Noon Kitchen</title>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Platos</h1>
-        <button
-          type="button"
-          onClick={() => startEditing({ kind: "new" })}
-          className="min-h-12 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-dark"
-        >
-          Nuevo plato
-        </button>
+        <PageTitle>Platos</PageTitle>
+        <Button onClick={() => startEditing({ kind: "new" })}>Nuevo plato</Button>
       </div>
-      <p role="status" className="mt-4 font-medium text-brand empty:hidden">
-        {notice}
-      </p>
-      <p role="alert" className="mt-4 font-medium text-danger empty:hidden">
-        {problem}
-      </p>
-      <section className="mt-4">
-        <h2 className="text-lg font-semibold">En oferta</h2>
+      <ChangeMessages notice={notice} problem={problem} />
+      <section className="mt-8">
+        <SectionTitle>En oferta</SectionTitle>
         {activeDishes.length > 0 ? (
           <DishList dishes={activeDishes} {...listProps} />
         ) : (
@@ -109,7 +102,7 @@ export function DishesPage() {
       </section>
       {retiredDishes.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-lg font-semibold">Dados de baja</h2>
+          <SectionTitle>Dados de baja</SectionTitle>
           <DishList dishes={retiredDishes} {...listProps} />
         </section>
       )}

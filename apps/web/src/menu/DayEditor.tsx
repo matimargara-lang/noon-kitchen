@@ -1,6 +1,8 @@
 import type { Dish } from "@noon-kitchen/contracts";
 import { useId } from "react";
 import { formatLongDate } from "../ui/format-date.js";
+import { SectionTitle } from "../ui/SectionTitle.js";
+import { FIELD_STYLE } from "../ui/field-style.js";
 import { DraftItemRow } from "./DraftItemRow.js";
 import { keyOf, type DraftItem, type DraftItemErrors } from "./week-draft.js";
 
@@ -24,10 +26,10 @@ export function DayEditor(props: DayEditorProps) {
   const availableDishes = dishes.filter((dish) => dish.isActive && !offeredIds.has(dish.id));
 
   return (
-    <section className="border-t border-line/40 py-5">
-      <h2 className="text-lg font-semibold first-letter:uppercase">{formatLongDate(date)}</h2>
+    <section className="border-t border-rule py-5">
+      <SectionTitle>{formatLongDate(date)}</SectionTitle>
       {closedReason !== null && (
-        <p className="mt-2 font-medium">
+        <p className="mt-2 font-semibold">
           Cerrado: {closedReason}.{items.length > 0 && " Los clientes no van a ver estos platos."}
         </p>
       )}
@@ -56,7 +58,7 @@ export function DayEditor(props: DayEditorProps) {
             id={selectId}
             value=""
             onChange={(event) => onAdd(event.target.value)}
-            className="min-h-11 max-w-full rounded-lg border border-line bg-white px-3"
+            className={`min-h-11 max-w-full ${FIELD_STYLE}`}
           >
             <option value="" disabled>
               Agregar un plato…

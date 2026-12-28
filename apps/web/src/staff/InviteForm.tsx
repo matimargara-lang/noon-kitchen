@@ -1,6 +1,8 @@
 import { STAFF_ROLES, staffInvitationSchema, type StaffInvitation } from "@noon-kitchen/contracts";
 import { useId, useState, type SubmitEvent } from "react";
 import { z } from "zod";
+import { Button } from "../ui/Button.js";
+import { ChoiceField } from "../ui/ChoiceField.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { TextField } from "../ui/TextField.js";
 import { ROLE_NAMES } from "./role-names.js";
@@ -46,13 +48,12 @@ export function InviteForm({ isBusy, onInvite }: InviteFormProps) {
         errors={fieldErrors["email"]}
       />
       <fieldset aria-describedby={roleError ? roleErrorId : undefined}>
-        <legend className="font-medium">Dónde trabaja</legend>
+        <legend className="font-semibold">Dónde trabaja</legend>
         <div className="flex gap-6">
           {STAFF_ROLES.map((role) => (
-            <label key={role} className="flex min-h-11 items-center gap-3">
-              <input type="radio" name="role" value={role} className="size-5 accent-brand" />
+            <ChoiceField key={role} type="radio" name="role" value={role}>
               {ROLE_NAMES[role]}
-            </label>
+            </ChoiceField>
           ))}
         </div>
         {roleError && (
@@ -61,13 +62,11 @@ export function InviteForm({ isBusy, onInvite }: InviteFormProps) {
           </p>
         )}
       </fieldset>
-      <button
-        type="submit"
-        disabled={isBusy}
-        className="min-h-12 justify-self-start rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
-      >
-        Enviar invitación
-      </button>
+      <div>
+        <Button type="submit" disabled={isBusy}>
+          Enviar invitación
+        </Button>
+      </div>
     </form>
   );
 }
