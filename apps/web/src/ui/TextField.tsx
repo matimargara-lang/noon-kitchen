@@ -6,6 +6,9 @@ interface TextFieldProps {
   type?: "text" | "email" | "password";
   /** Le dice al navegador qué dato es, para que lo complete o guarde la contraseña. */
   autoComplete: string;
+  defaultValue?: string;
+  /** Para textos de más de un renglón. */
+  isMultiline?: boolean;
   hint?: string;
   errors?: string[];
 }
@@ -16,6 +19,8 @@ export function TextField({
   name,
   type = "text",
   autoComplete,
+  defaultValue,
+  isMultiline = false,
   hint,
   errors,
 }: TextFieldProps) {
@@ -23,21 +28,27 @@ export function TextField({
   const noteId = `${id}-note`;
   const error = errors?.[0];
   const note = error ?? hint;
+  const sharedProps = {
+    id,
+    name,
+    autoComplete,
+    defaultValue,
+    "aria-invalid": error !== undefined,
+    "aria-describedby": note ? noteId : undefined,
+    className:
+      "mt-1 block min-h-12 w-full rounded-lg border border-line bg-white px-3 py-2 aria-invalid:border-2 aria-invalid:border-danger",
+  };
 
   return (
     <div>
       <label htmlFor={id} className="block font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        aria-invalid={error !== undefined}
-        aria-describedby={note ? noteId : undefined}
-        className="mt-1 block min-h-12 w-full rounded-lg border border-line bg-white px-3 aria-invalid:border-2 aria-invalid:border-danger"
-      />
+      {isMultiline ? (
+        <textarea rows={3} {...sharedProps} />
+      ) : (
+        <input type={type} {...sharedProps} />
+      )}
       {note && (
         <p id={noteId} className={`mt-1 text-sm ${error ? "text-danger" : "text-muted"}`}>
           {note}

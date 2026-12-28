@@ -1,9 +1,8 @@
 import { useState, type SubmitEvent } from "react";
 import { z } from "zod";
-import { AccountError } from "./session-api.js";
+import { UserError } from "../api/send-json.js";
+import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { useSession } from "./session-context.js";
-
-type FieldErrors = Record<string, string[] | undefined>;
 
 interface AccountForm {
   fieldErrors: FieldErrors;
@@ -42,7 +41,7 @@ export function useAccountForm<Data>(
       await send(data.data);
       await refresh();
     } catch (error: unknown) {
-      if (!(error instanceof AccountError)) throw error;
+      if (!(error instanceof UserError)) throw error;
       setProblem(error.message);
     } finally {
       setIsSending(false);
@@ -50,13 +49,4 @@ export function useAccountForm<Data>(
   }
 
   return { fieldErrors, problem, isSending, handleSubmit };
-}
-
-function focusFirstInvalidField(form: HTMLFormElement, errors: FieldErrors): void {
-  for (const element of form.elements) {
-    if (element instanceof HTMLInputElement && errors[element.name]) {
-      element.focus();
-      return;
-    }
-  }
 }

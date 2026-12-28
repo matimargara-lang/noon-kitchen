@@ -1,0 +1,37 @@
+const CONNECTION_PROBLEM = "No pudimos conectarnos. Probá de nuevo en unos minutos.";
+
+const COMMON_MESSAGES: Record<number, string> = {
+  401: "Tu sesión terminó. Iniciá sesión de nuevo.",
+  403: "No tenés permiso para hacer esto.",
+  429: "Hubo demasiados intentos. Esperá un minuto y probá de nuevo.",
+};
+
+/** Un problema que se le puede explicar a la persona: `message` se muestra tal cual. */
+export class UserError extends Error {
+  override name = "UserError";
+}
+
+interface SendOptions {
+  method: "POST" | "PUT";
+  path: string;
+  body: object;
+  /** Mensajes propios de este pedido, según el código de la respuesta. */
+  messages?: Record<number, string>;
+}
+
+/** Manda un cambio a la API. Si no sale bien, lanza un `UserError` con un mensaje para mostrar. */
+export async function sendJson({ method, path, body, messages }: SendOptions): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/${path}`, {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (error: unknown) {
+    throw new UserError(CONNECTION_PROBLEM, { cause: error });
+  }
+  if (response.ok) return;
+  const { status } = response;
+  throw new UserError(messages?.[status] ?? COMMON_MESSAGES[status] ?? CONNECTION_PROBLEM);
+}

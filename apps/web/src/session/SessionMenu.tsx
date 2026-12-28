@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { AccountError, signOut } from "./session-api.js";
+import { UserError } from "../api/send-json.js";
+import { signOut } from "./session-api.js";
 import { useSession } from "./session-context.js";
 
 const ACTION_STYLE = "min-h-11 content-center font-medium text-brand underline";
@@ -16,7 +17,7 @@ export function SessionMenu() {
       await signOut();
       await refresh();
     } catch (error: unknown) {
-      if (!(error instanceof AccountError)) throw error;
+      if (!(error instanceof UserError)) throw error;
       setProblem("No pudimos cerrar la sesión. Probá de nuevo.");
     }
   }
@@ -32,6 +33,11 @@ export function SessionMenu() {
 
   return (
     <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-4">
+      {session.user.role === "admin" && (
+        <Link to="/admin/platos" className={ACTION_STYLE}>
+          Platos
+        </Link>
+      )}
       <span className="max-w-40 truncate">{session.user.name}</span>
       <button type="button" onClick={() => void handleSignOut()} className={ACTION_STYLE}>
         Cerrar sesión

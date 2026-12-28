@@ -1,5 +1,7 @@
 import { Link, Route, Routes } from "react-router";
+import { DishesPage } from "./dishes/DishesPage.js";
 import { HomePage } from "./home/HomePage.js";
+import { RequireRole } from "./session/RequireRole.js";
 import { SessionMenu } from "./session/SessionMenu.js";
 import { SignInPage } from "./session/SignInPage.js";
 import { SignUpPage } from "./session/SignUpPage.js";
@@ -19,6 +21,14 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/ingresar" element={<SignInPage />} />
           <Route path="/crear-cuenta" element={<SignUpPage />} />
+          <Route
+            path="/admin/platos"
+            element={
+              <RequireRole role="admin">
+                <DishesPage />
+              </RequireRole>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

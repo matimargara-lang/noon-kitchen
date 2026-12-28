@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.10 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.11 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -212,7 +212,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | En curso (fase 2): listo en la API; falta la pantalla | `dishes` |
+| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Hecho | `dishes`, `read-dish-form` |
 | RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26 | Pendiente (fase 2) | — |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17 | Pendiente (fase 2) | — |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
@@ -635,7 +635,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/mostrador/venta` | Registrar una venta | Mostrador | RF-43, RF-44 | Pendiente |
 | `/cocina` | Producción por plato y turno, y pedidos listos | Cocina | RF-50, RF-51, RF-52 | Pendiente |
 | `/admin/menu` | Menú semanal, precios, stock y platos no disponibles | Administrador | RF-11, RF-12, RF-34 | Pendiente |
-| `/admin/platos` | Platos y etiquetas | Administrador | RF-10 | Pendiente |
+| `/admin/platos` | Platos y etiquetas | Administrador | RF-10 | Hecho |
 | `/admin/calendario` | Feriados y días sin atención | Administrador | RF-14, RF-37 | Pendiente |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
 | `/admin/usuarios` | Cuentas de mostrador y cocina | Administrador | RF-04 | Pendiente |
