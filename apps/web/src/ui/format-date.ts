@@ -33,3 +33,15 @@ const FULL_DATE = new Intl.DateTimeFormat("es-AR", {
 export function formatFullDate(date: string): string {
   return FULL_DATE.format(new Date(`${date}T00:00:00Z`));
 }
+
+const SHORT_WEEKDAY = new Intl.DateTimeFormat("es-AR", { weekday: "short", timeZone: "UTC" });
+
+/** `"2027-01-04"` → «lun». */
+export function formatShortWeekday(date: string): string {
+  return SHORT_WEEKDAY.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** `"2027-01-04"` → «4». */
+export function formatDayNumber(date: string): string {
+  return String(new Date(`${date}T00:00:00Z`).getUTCDate());
+}

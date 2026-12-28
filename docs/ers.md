@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.15 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.16 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -221,8 +221,8 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
 | RF-15 | El administrador configura los turnos y su cupo. | RN-04 | Pendiente (fase 3) | — |
-| RF-16 | Ver el menú de cada día publicado, con lo que queda disponible para reservar. | RN-01, RN-18, RN-27 | Pendiente (fase 2) | — |
-| RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Pendiente (fase 2) | — |
+| RF-16 | Ver el menú de cada día publicado, con lo que queda disponible para reservar. | RN-01, RN-18, RN-27 | Hecho. Descontar lo reservado llega con las reservas (fase 3) | `public-menu` |
+| RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Hecho | `menu-filters` |
 
 ### 3.3 Reservas y pagos
 
@@ -626,7 +626,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 
 | Ruta | Pantalla | Actor | Requerimientos | Estado |
 | --- | --- | --- | --- | --- |
-| `/` | Menú de la semana, por día y con filtros | Todos | RF-16, RF-17 | Pendiente |
+| `/` | Menú de la semana, por día y con filtros | Todos | RF-16, RF-17 | Hecho |
 | `/ingresar` | Ingreso | Todos | RF-02 | Hecho |
 | `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Hecho |
 | `/recuperar` | Contraseña nueva | Todos | RF-05 | Pendiente |
@@ -726,6 +726,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-26 — El precio y el stock son de cada día.** Viven en el plato del día y no en el plato. Alternativa: un precio único por plato. Motivo: subir un precio no puede cambiar una semana ya publicada. Los precios viajan como texto y se guardan como `numeric`, porque un `number` de JavaScript no es exacto con decimales; la librería de cálculo se elige cuando haya que sumar (fase 3). · RF-11, RF-12
 - **D-27 — `catalog` lleva la cuenta de viandas tomadas.** `orders` le avisa cada vez que toma o devuelve una, en la misma transacción que guarda el pedido. Alternativas: que `catalog` use a `orders` (dependencia circular) o que lea su tabla (la misma dependencia, escondida). Motivo: los módulos siguen dependiendo en un solo sentido. Se programa en la fase 3. · RN-34, RN-35
 - **D-28 — Los días cerrados son una lista aparte, y mandan sobre el menú.** Un feriado y un cierre decidido por Martín son lo mismo: una fecha con un motivo. Cerrar un día no borra sus platos: se ocultan, y vuelven si se reabre. Alternativa: una marca en el menú de la semana. Motivo: permite cargar el año entero antes de que existan los menús. · RF-14, RN-03
+- **D-29 — La API informa solo lo que el cliente necesita.** El menú público dice cuántas viandas se pueden reservar, y no el stock ni lo guardado para el mostrador. Los platos dados de baja no se muestran. Los filtros se aplican en la web y no quedan en la dirección, porque hablan de la salud de quien mira. Alternativa: mandar todo y ocultarlo en la pantalla. Motivo: cualquiera puede leer lo que responde la API. · RF-16, RF-17, RNF-03
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -742,7 +743,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Horario de retiro | 11:30 a 15:00 | — | RF-15, RF-21, RF-42 |
 | Duración de un turno | 15 minutos | — | RF-15, RF-21 |
 | Cupo por turno | 4 pedidos | — | RF-15, RF-21 |
-| Stock guardado para el mostrador | 30 % por plato | — | RF-13 |
+| Stock guardado para el mostrador | 30 % por plato | `web-availability.ts` | RF-13 |
 | Máximo de viandas por pedido | 10 | — | RF-20 |
 | Plazo para pagar | 10 minutos | — | RF-27 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |

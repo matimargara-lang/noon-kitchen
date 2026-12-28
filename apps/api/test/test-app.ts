@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import type { Type } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../src/app.module.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
@@ -17,6 +18,8 @@ interface RequestOptions {
 /** La aplicación completa, encendida para un archivo de tests. */
 export interface TestApp {
   request: (path: string, options?: RequestOptions) => Promise<Response>;
+  /** Un servicio de la aplicación, para probarlo sin pasar por la red. */
+  get: <Service>(token: Type<Service>) => Service;
   adminCookie: string;
   customerCookie: string;
   close: () => Promise<void>;
@@ -57,6 +60,7 @@ export async function startTestApp(name: string): Promise<TestApp> {
 
   return {
     request,
+    get: (token) => app.get(token),
     adminCookie: cookieOf(signIn),
     customerCookie: cookieOf(signUp),
     close: () => app.close(),

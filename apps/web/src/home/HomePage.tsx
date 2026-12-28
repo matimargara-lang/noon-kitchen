@@ -1,14 +1,20 @@
-import { MAX_MEALS_PER_ORDER } from "@noon-kitchen/contracts";
-import { HealthMessage } from "../health/HealthMessage.js";
+import { useLoaded } from "../api/use-loaded.js";
+import { LoadProblem } from "../ui/LoadProblem.js";
+import { fetchPublicMenu } from "./public-menu-api.js";
+import { PublicMenu } from "./PublicMenu.js";
 
-/** Provisoria: acá va a estar el menú de la semana. */
 export function HomePage() {
+  const { loaded, reload } = useLoaded(fetchPublicMenu);
+
   return (
     <>
       <title>Noon Kitchen</title>
       <h1 className="text-2xl font-semibold">Viandas para retirar al mediodía</h1>
-      <p className="mt-2">Reservá hasta {MAX_MEALS_PER_ORDER} viandas por pedido.</p>
-      <HealthMessage />
+      {loaded.status === "loading" && <p role="status">Cargando menú…</p>}
+      {loaded.status === "error" && (
+        <LoadProblem message="No pudimos traer el menú." onRetry={() => void reload()} />
+      )}
+      {loaded.status === "ready" && <PublicMenu days={loaded.data} />}
     </>
   );
 }

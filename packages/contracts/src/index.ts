@@ -35,3 +35,4 @@ export {
   mondaySchema,
   serviceDateSchema,
 } from "./week.js";
+export { menuDaySchema, offeredDishSchema, type MenuDay, type OfferedDish } from "./public-menu.js";

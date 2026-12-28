@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.16 | 28/12/2026 | Menú público con filtros (RF-16, RF-17, D-29). |
 | 1.15 | 28/12/2026 | Feriados y otros días sin atención (RF-14, D-28). |
 | 1.14 | 28/12/2026 | Pantalla del menú semanal (RF-11, RF-12). Se decide quién lleva la cuenta de viandas tomadas (D-27). |
 | 1.13 | 28/12/2026 | Cambios en un menú publicado (RN-33 a RN-35). Se resuelve P-16. |

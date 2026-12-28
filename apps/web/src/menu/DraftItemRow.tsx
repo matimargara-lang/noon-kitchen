@@ -18,7 +18,9 @@ export function DraftItemRow({ item, dish, errors, onChange, onRemove }: DraftIt
     <li className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-56 break-words sm:pt-8">
         <p className="font-medium">{name}</p>
-        {dish && !dish.isActive && <p className="text-sm text-danger">Dado de baja</p>}
+        {dish && !dish.isActive && (
+          <p className="text-sm text-danger">Dado de baja: los clientes no lo ven</p>
+        )}
       </div>
       <SmallField
         name={fieldNameOf(keyOf(item), "price")}
