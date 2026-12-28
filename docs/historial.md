@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.10 | 28/12/2026 | Platos en la API, con los alérgenos siempre declarados (D-25). |
 | 1.9 | 27/12/2026 | Pantallas para crear una cuenta e iniciar sesión, con React Router (D-24). |
 | 1.8 | 27/12/2026 | Registro y sesiones en la API, con cookie `HttpOnly` (D-23). Se abre P-15. |
 | 1.7 | 27/12/2026 | El primer administrador se crea con un comando (D-22). |

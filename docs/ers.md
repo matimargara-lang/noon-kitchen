@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.9 (27/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.10 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -212,7 +212,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Pendiente (fase 2) | — |
+| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | En curso (fase 2): listo en la API; falta la pantalla | `dishes` |
 | RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26 | Pendiente (fase 2) | — |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17 | Pendiente (fase 2) | — |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
@@ -719,6 +719,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-22 — El primer administrador se crea con un comando.** `pnpm admin:create` escribe directo en la base, y ninguna ruta de la API permite crear ese rol. Alternativas: que lo sea la primera persona que se registra, o una página oculta. Motivo: en las dos podría quedarse con el rol alguien ajeno al local; el comando exige tener acceso a la base. · RF-03, RF-04
 - **D-23 — La sesión viaja en una cookie `HttpOnly`.** El navegador la manda solo y JavaScript no puede leerla; las sesiones se guardan en la base, así que se pueden cerrar desde el servidor. Alternativa: un token en `localStorage`. Motivo: cualquier código que se cuele en la página podría llevárselo y usarlo desde otra computadora. El riesgo que agrega, pedidos hechos desde otra web, se limita con `SameSite=Lax` y controlando el origen. · RF-02, RNF-03
 - **D-24 — React Router para las pantallas.** Alternativa: mostrar una u otra con una variable de estado. Motivo: cada pantalla tiene su dirección, así que funcionan el botón de volver, recargar y compartir un enlace. · Sección 6.1
+- **D-25 — Los alérgenos se declaran siempre.** Al cargar un plato se marcan los que tiene o se elige «No contiene alérgenos»; sin una de las dos, no se guarda. Alternativas: aceptar la lista vacía, o mostrarle al cliente «sin información». Motivo: una lista vacía no distingue «no tiene» de «me olvidé», y el dato es de salud. «Sin gluten» no es una etiqueta: se deduce de que el plato no contiene gluten, para que no puedan contradecirse. · RF-10, RF-17, R-05
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

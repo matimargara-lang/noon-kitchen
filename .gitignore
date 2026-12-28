@@ -25,3 +25,6 @@ Thumbs.db
 
 # Configuración y skills de Claude
 .claude/
+
+# Docs
+aprendizaje.md
