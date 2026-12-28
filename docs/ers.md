@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.16 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.17 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
 
 Reglas del documento:
 
@@ -100,7 +100,8 @@ flowchart TB
   DE --> ID & OR & CA
   OR --> CA
   OR --> PA["payments<br/>cobros y reembolsos"]
-  OR --> NO["notifications<br/>avisos"]
+  OR --> NO["notifications<br/>emails"]
+  ID --> NO
   RE --> OR
   RE --> CA
   PA --> PG["PaymentGateway<br/>interfaz"]
@@ -208,7 +209,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-01 | Crear una cuenta de cliente. | RN-19 | Hecho | `auth`, `session-api` |
 | RF-02 | Iniciar y cerrar sesión. | RN-19 | Hecho | `auth`, `session-api` |
 | RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | En curso (fase 2): la API ya lo controla con la sesión real; faltan las pantallas | `access.guard`, `auth` |
-| RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Pendiente (fase 2) | — |
+| RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Hecho | `staff` |
 | RF-05 | Recuperar la contraseña por email. | RN-19 | Pendiente (fase 2) | — |
 
 ### 3.2 Menú y stock
@@ -629,7 +630,8 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/` | Menú de la semana, por día y con filtros | Todos | RF-16, RF-17 | Hecho |
 | `/ingresar` | Ingreso | Todos | RF-02 | Hecho |
 | `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Hecho |
-| `/recuperar` | Contraseña nueva | Todos | RF-05 | Pendiente |
+| `/recuperar` | Pedir un enlace para cambiar la contraseña | Todos | RF-05 | Pendiente |
+| `/nueva-contrasena` | Elegir la contraseña desde el enlace del email | Todos | RF-04, RF-05 | Hecho |
 | `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | Pendiente |
 | `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Pendiente |
 | `/mis-pedidos` | Pedidos propios con su estado | Cliente | RF-26 | Pendiente |
@@ -641,7 +643,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/admin/platos` | Platos y etiquetas | Administrador | RF-10 | Hecho |
 | `/admin/calendario` | Feriados y días sin atención | Administrador | RF-14, RF-37 | En curso: falta RF-37 (fase 5) |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
-| `/admin/usuarios` | Cuentas de mostrador y cocina | Administrador | RF-04 | Pendiente |
+| `/admin/usuarios` | Cuentas de mostrador y cocina | Administrador | RF-04 | Hecho |
 | `/admin/configuracion` | Turnos, cupo y porcentaje del mostrador | Administrador | RF-13, RF-15 | Pendiente |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
 | `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | Pendiente |
@@ -727,6 +729,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-27 — `catalog` lleva la cuenta de viandas tomadas.** `orders` le avisa cada vez que toma o devuelve una, en la misma transacción que guarda el pedido. Alternativas: que `catalog` use a `orders` (dependencia circular) o que lea su tabla (la misma dependencia, escondida). Motivo: los módulos siguen dependiendo en un solo sentido. Se programa en la fase 3. · RN-34, RN-35
 - **D-28 — Los días cerrados son una lista aparte, y mandan sobre el menú.** Un feriado y un cierre decidido por Martín son lo mismo: una fecha con un motivo. Cerrar un día no borra sus platos: se ocultan, y vuelven si se reabre. Alternativa: una marca en el menú de la semana. Motivo: permite cargar el año entero antes de que existan los menús. · RF-14, RN-03
 - **D-29 — La API informa solo lo que el cliente necesita.** El menú público dice cuántas viandas se pueden reservar, y no el stock ni lo guardado para el mostrador. Los platos dados de baja no se muestran. Los filtros se aplican en la web y no quedan en la dirección, porque hablan de la salud de quien mira. Alternativa: mandar todo y ocultarlo en la pantalla. Motivo: cualquiera puede leer lo que responde la API. · RF-16, RF-17, RNF-03
+- **D-30 — Al equipo se lo invita por email.** El administrador crea la cuenta sin contraseña, y la persona la elige desde un enlace que vence a las 48 horas y sirve una sola vez. En la base se guarda solo el hash del enlace. Quitar el acceso cierra las sesiones y anula los enlaces, sin borrar la cuenta. Alternativas: que el administrador invente la contraseña, o cambiarle el rol a una cuenta de cliente. Motivo: solo esa persona conoce su contraseña, y el enlace prueba que el email es suyo. Suma la dependencia de `identity` a `notifications`. · RF-04, RNF-03
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -746,6 +749,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Stock guardado para el mostrador | 30 % por plato | `web-availability.ts` | RF-13 |
 | Máximo de viandas por pedido | 10 | — | RF-20 |
 | Plazo para pagar | 10 minutos | — | RF-27 |
+| Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 

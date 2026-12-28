@@ -39,3 +39,13 @@ export async function signIn(credentials: { email: string; password: string }): 
 export async function signOut(): Promise<void> {
   await sendJson({ method: "POST", path: "auth/sign-out", body: {} });
 }
+
+/** Guarda la contraseña elegida desde un enlace recibido por email. */
+export async function choosePassword(token: string, password: string): Promise<void> {
+  await sendJson({
+    method: "POST",
+    path: "auth/reset-password",
+    body: { token, newPassword: password },
+    messages: { 400: "Este enlace venció o ya se usó. Pedí uno nuevo." },
+  });
+}

@@ -3,7 +3,7 @@
  * sumar una flecha acá es una decisión de diseño.
  */
 const ALLOWED_DEPENDENCIES = {
-  identity: [],
+  identity: ["notifications"],
   catalog: [],
   payments: [],
   notifications: [],

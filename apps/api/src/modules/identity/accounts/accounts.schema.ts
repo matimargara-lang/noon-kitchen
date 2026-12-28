@@ -7,7 +7,7 @@ const ROLES_IN_SQL = sql.raw(ROLES.map((role) => `'${role}'`).join(", "));
 const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
 
-/** Personas con cuenta. Las columnas, salvo `role`, son las que pide Better Auth. */
+/** Personas con cuenta. Las columnas, salvo `role` e `isActive`, son las que pide Better Auth. */
 export const users = pgTable(
   "users",
   {
@@ -17,6 +17,8 @@ export const users = pgTable(
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
     role: text("role", { enum: ROLES }).notNull().default("customer"),
+    /** `false` si se le quitó el acceso. No se borra, para no perder lo que hizo. */
+    isActive: boolean("is_active").notNull().default(true),
     createdAt,
     updatedAt,
   },

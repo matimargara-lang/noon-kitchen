@@ -4,7 +4,7 @@ import { UserError } from "../api/send-json.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { useSession } from "./session-context.js";
 
-interface AccountForm {
+interface AccountFormState {
   fieldErrors: FieldErrors;
   /** Problema del formulario entero, por ejemplo una contraseña equivocada. */
   problem: string | null;
@@ -12,11 +12,11 @@ interface AccountForm {
   handleSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 }
 
-/** Lo que comparten «Crear cuenta» e «Iniciar sesión»: validar, enviar y contar qué salió mal. */
+/** Lo que comparten las pantallas de cuenta: validar, enviar y contar qué salió mal. */
 export function useAccountForm<Data>(
   schema: z.ZodType<Data>,
   send: (data: Data) => Promise<void>,
-): AccountForm {
+): AccountFormState {
   const { refresh } = useSession();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);

@@ -3,6 +3,7 @@ import type { Type } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../src/app.module.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
+import { EMAIL_SENDER, type Email, type EmailSender } from "../src/modules/notifications/index.js";
 import { DATABASE, type Database } from "../src/shared/database/index.js";
 
 const WEB_URL = "http://localhost:5173";
@@ -19,7 +20,10 @@ interface RequestOptions {
 export interface TestApp {
   request: (path: string, options?: RequestOptions) => Promise<Response>;
   /** Un servicio de la aplicación, para probarlo sin pasar por la red. */
-  get: <Service>(token: Type<Service>) => Service;
+  get: <Service>(token: Type<Service> | symbol) => Service;
+  /** Los emails que se habrían enviado. */
+  sentEmails: Email[];
+  cookieOf: (response: Response) => string;
   adminCookie: string;
   customerCookie: string;
   close: () => Promise<void>;
@@ -27,7 +31,17 @@ export interface TestApp {
 
 /** Enciende la aplicación con un administrador y un cliente. `name` evita que dos archivos repitan emails. */
 export async function startTestApp(name: string): Promise<TestApp> {
-  const testingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const sentEmails: Email[] = [];
+  const emailSender: EmailSender = {
+    send: (email) => {
+      sentEmails.push(email);
+      return Promise.resolve();
+    },
+  };
+  const testingModule = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(EMAIL_SENDER)
+    .useValue(emailSender)
+    .compile();
   const app = testingModule.createNestApplication();
   app.setGlobalPrefix("api");
   app.enableShutdownHooks();
@@ -61,6 +75,8 @@ export async function startTestApp(name: string): Promise<TestApp> {
   return {
     request,
     get: (token) => app.get(token),
+    sentEmails,
+    cookieOf,
     adminCookie: cookieOf(signIn),
     customerCookie: cookieOf(signUp),
     close: () => app.close(),

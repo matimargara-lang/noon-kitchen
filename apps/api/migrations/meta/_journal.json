@@ -36,6 +36,13 @@
       "when": 1798491769929,
       "tag": "0004_dias_cerrados",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798492589601,
+      "tag": "0005_equipo",
+      "breakpoints": true
     }
   ]
 }

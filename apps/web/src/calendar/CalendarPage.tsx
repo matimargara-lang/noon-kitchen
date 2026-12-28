@@ -1,18 +1,16 @@
 import { getShopDate, type ClosedDay } from "@noon-kitchen/contracts";
-import { useState } from "react";
-import { UserError } from "../api/send-json.js";
 import { useLoaded } from "../api/use-loaded.js";
+import { ChangeMessages } from "../ui/ChangeMessages.js";
 import { formatFullDate } from "../ui/format-date.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
+import { useChange } from "../ui/use-change.js";
 import { closeDay, fetchClosedDays, reopenDay } from "./closed-days-api.js";
 import { CloseDayForm } from "./CloseDayForm.js";
 
 /** Pantalla del administrador para los feriados y otros días sin atención (RF-14). */
 export function CalendarPage() {
   const { loaded, reload } = useLoaded(fetchClosedDays);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const { notice, problem, isBusy, apply } = useChange();
   const today = getShopDate(new Date());
 
   if (loaded.status === "loading") return <p role="status">Cargando calendario…</p>;
@@ -21,31 +19,24 @@ export function CalendarPage() {
   }
   const upcomingDays = loaded.data.filter((day) => day.date >= today);
 
-  /** Hace un cambio, actualiza la lista y avisa. Devuelve si salió bien. */
-  async function apply(change: () => Promise<void>, doneNotice: string): Promise<boolean> {
-    setNotice(null);
-    setProblem(null);
-    setIsBusy(true);
-    try {
-      await change();
-      await reload();
-      setNotice(doneNotice);
-      return true;
-    } catch (error: unknown) {
-      if (!(error instanceof UserError)) throw error;
-      setProblem(error.message);
-      return false;
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
   function handleClose(day: ClosedDay): Promise<boolean> {
-    return apply(() => closeDay(day), `El local queda cerrado el ${formatFullDate(day.date)}.`);
+    return apply(
+      async () => {
+        await closeDay(day);
+        await reload();
+      },
+      `El local queda cerrado el ${formatFullDate(day.date)}.`,
+    );
   }
 
   function handleReopen({ date }: ClosedDay): Promise<boolean> {
-    return apply(() => reopenDay(date), `El local vuelve a abrir el ${formatFullDate(date)}.`);
+    return apply(
+      async () => {
+        await reopenDay(date);
+        await reload();
+      },
+      `El local vuelve a abrir el ${formatFullDate(date)}.`,
+    );
   }
 
   return (
@@ -57,12 +48,7 @@ export function CalendarPage() {
         cerrados.
       </p>
       <CloseDayForm today={today} isBusy={isBusy} onClose={handleClose} />
-      <p role="status" className="mt-4 font-medium text-brand empty:hidden">
-        {notice}
-      </p>
-      <p role="alert" className="mt-4 font-medium text-danger empty:hidden">
-        {problem}
-      </p>
+      <ChangeMessages notice={notice} problem={problem} />
       <section className="mt-8">
         <h2 className="text-lg font-semibold">Próximos</h2>
         {upcomingDays.length > 0 ? (

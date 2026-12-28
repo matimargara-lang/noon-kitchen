@@ -3,10 +3,12 @@ import { CalendarPage } from "./calendar/CalendarPage.js";
 import { DishesPage } from "./dishes/DishesPage.js";
 import { HomePage } from "./home/HomePage.js";
 import { MenuPage } from "./menu/MenuPage.js";
+import { NewPasswordPage } from "./session/NewPasswordPage.js";
 import { RequireRole } from "./session/RequireRole.js";
 import { SessionMenu } from "./session/SessionMenu.js";
 import { SignInPage } from "./session/SignInPage.js";
 import { SignUpPage } from "./session/SignUpPage.js";
+import { StaffPage } from "./staff/StaffPage.js";
 import { NotFoundPage } from "./ui/NotFoundPage.js";
 
 export function App() {
@@ -23,6 +25,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/ingresar" element={<SignInPage />} />
           <Route path="/crear-cuenta" element={<SignUpPage />} />
+          <Route path="/nueva-contrasena" element={<NewPasswordPage />} />
           <Route
             path="/admin/platos"
             element={
@@ -44,6 +47,14 @@ export function App() {
             element={
               <RequireRole role="admin">
                 <CalendarPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/admin/usuarios"
+            element={
+              <RequireRole role="admin">
+                <StaffPage />
               </RequireRole>
             }
           />

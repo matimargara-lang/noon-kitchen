@@ -44,6 +44,9 @@ export function SessionMenu() {
           <Link to="/admin/calendario" className={ACTION_STYLE}>
             Calendario
           </Link>
+          <Link to="/admin/usuarios" className={ACTION_STYLE}>
+            Equipo
+          </Link>
         </>
       )}
       <span className="max-w-40 truncate">{session.user.name}</span>

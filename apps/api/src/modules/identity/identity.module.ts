@@ -2,22 +2,29 @@ import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { readEnv } from "../../shared/config/env.js";
 import { DATABASE, type Database } from "../../shared/database/index.js";
+import { NotificationsModule } from "../notifications/index.js";
 import { AccessGuard } from "./access/access.guard.js";
 import { BetterAuthSessionReader } from "./access/better-auth-session-reader.js";
 import { OriginGuard } from "./access/origin.guard.js";
 import { SESSION_READER } from "./access/session-reader.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AUTH, createAuth } from "./auth/auth.js";
+import { PasswordLinks } from "./staff/password-links.js";
+import { StaffController } from "./staff/staff.controller.js";
+import { StaffService } from "./staff/staff.service.js";
 
 /** Cuentas, sesiones y roles. */
 @Module({
-  controllers: [AuthController],
+  imports: [NotificationsModule],
+  controllers: [AuthController, StaffController],
   providers: [
     {
       provide: AUTH,
       useFactory: (database: Database) => createAuth(database, readEnv()),
       inject: [DATABASE],
     },
+    PasswordLinks,
+    StaffService,
     { provide: SESSION_READER, useClass: BetterAuthSessionReader },
     // APP_GUARD los aplica a todas las rutas de la aplicación, no solo a las de este módulo.
     { provide: APP_GUARD, useClass: OriginGuard },

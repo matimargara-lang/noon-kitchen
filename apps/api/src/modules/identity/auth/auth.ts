@@ -39,7 +39,9 @@ export function createAuth(database: Database, env: Env) {
       // Better Auth apaga este control en los tests si no se lo indica: así se prueba lo mismo que se publica.
       disableOriginCheck: false,
     },
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, revokeSessionsOnPasswordReset: true },
+    // Los enlaces por email se guardan como hash: quien lea la base no los puede usar.
+    verification: { storeIdentifier: "hashed" },
     user: {
       additionalFields: {
         // input: false → nadie puede elegir su rol desde un pedido.
