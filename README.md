@@ -10,11 +10,11 @@ Es un proyecto de aprendizaje y portafolio: el local y su dueño son ficticios.
 
 Noon Kitchen vende comida preparada en una zona de oficinas. Al mediodía se arman filas, a veces se vende comida que ya estaba reservada, y se tira la que nadie pasa a buscar.
 
-La aplicación permitirá elegir los platos y un turno de retiro, y pagar por adelantado. La web y el mostrador compartirán el mismo stock.
+La aplicación permite elegir los platos y un turno de retiro, y pagar por adelantado. La web y el mostrador comparten el mismo stock.
 
 ## Estado
 
-En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar y recibir un código por cada pedido. **Los pagos son simulados**: Mercado Pago llega más adelante.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar y recibir un código por cada pedido. La cocina ve cuánto preparar y marca los pedidos listos; el mostrador los busca por su código, los entrega y registra las ventas sin reserva, con el mismo stock que la web. **Los pagos son simulados**: Mercado Pago llega más adelante.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
@@ -35,7 +35,7 @@ pnpm dev
 
 `pnpm demo:reset` carga platos, menús y pedidos de ejemplo. Antes **borra todo lo que haya en la base**, así que pide confirmarlo.
 
-Abrí <http://localhost:5173> y tocá «Elegir un rol» para entrar como cliente o administrador. Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+Abrí <http://localhost:5173> y tocá «Elegir un rol» para entrar como cliente, cocina, mostrador o administrador. Para ver un pedido de punta a punta, seguí ese orden. Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
 
 Ese acceso sin contraseña es del modo demo. Para apagarlo, poné `DEMO_MODE=false` en `.env`, y creá tu administrador con `pnpm admin:create`.
 
