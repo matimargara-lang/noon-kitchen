@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.28 | 29/12/2026 | El administrador configura los turnos de retiro (RF-15), con la regla para los días con pedidos (RN-38) y la decisión de calcularlos (D-37). La pantalla de configuración pasa a ser parte de «Local». |
 | 1.27 | 29/12/2026 | El menú muestra la foto de cada plato (RF-16). |
 | 1.26 | 29/12/2026 | La foto de cada plato es obligatoria (RN-37). |
 | 1.25 | 29/12/2026 | Las fotos de los platos se guardan en PostgreSQL (D-36). |

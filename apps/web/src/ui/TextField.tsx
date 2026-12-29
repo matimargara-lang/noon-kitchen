@@ -4,7 +4,7 @@ import { FIELD_STYLE } from "./field-style.js";
 interface TextFieldProps {
   label: string;
   name: string;
-  type?: "text" | "email" | "password" | "date";
+  type?: "text" | "email" | "password" | "date" | "time" | "number";
   /** Le dice al navegador qué dato es, para que lo complete o guarde la contraseña. */
   autoComplete: string;
   defaultValue?: string;
