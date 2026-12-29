@@ -9,6 +9,7 @@ import { MenusController } from "./menus/menus.controller.js";
 import { MenusService } from "./menus/menus.service.js";
 import { PublicMenuController } from "./menus/public-menu.controller.js";
 import { PublicMenuService } from "./menus/public-menu.service.js";
+import { StockService } from "./menus/stock.service.js";
 
 /** Platos, menú semanal, stock y días sin atención. */
 @Module({
@@ -19,6 +20,14 @@ import { PublicMenuService } from "./menus/public-menu.service.js";
     MenusController,
     PublicMenuController,
   ],
-  providers: [ClosedDaysService, DishesService, DishPhotosService, MenusService, PublicMenuService],
+  providers: [
+    ClosedDaysService,
+    DishesService,
+    DishPhotosService,
+    MenusService,
+    PublicMenuService,
+    StockService,
+  ],
+  exports: [StockService],
 })
 export class CatalogModule {}

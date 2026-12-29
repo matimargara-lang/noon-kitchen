@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getShopDate, getShopTime } from "./week.js";
 
 /** Hasta esta hora se reserva para el mismo día (RN-02). */
 export const ORDER_CUTOFF_TIME = "11:00";
@@ -9,7 +10,7 @@ const MAX_SLOT_MINUTES = 60;
 const MAX_SLOT_CAPACITY = 50;
 
 /** Hora del local, sin segundos: `11:30`. Con ese formato, el orden del texto es el de las horas. */
-const timeSchema = z.iso.time({ precision: -1, error: "Escribí una hora válida." });
+export const timeSchema = z.iso.time({ precision: -1, error: "Escribí una hora válida." });
 
 /** Horario de retiro y cómo se reparte en turnos (RN-04 y RF-15). */
 export const pickupSettingsSchema = z
@@ -45,8 +46,22 @@ export const pickupSettingsSchema = z
 
 export type PickupSettings = z.infer<typeof pickupSettingsSchema>;
 
+/** Lo que define los turnos de un día, sin el cupo. */
+export type PickupHours = Omit<PickupSettings, "slotCapacity">;
+
+/** Turno de un día, como lo ve quien compra. */
+export const pickupSlotSchema = z.object({ time: timeSchema, placesLeft: z.int().min(0) });
+
+export type PickupSlot = z.infer<typeof pickupSlotSchema>;
+
+/** Si todavía se puede reservar para ese día: hasta las 11:00 del mismo día (RN-02). */
+export function isOpenForOrders(date: string, now: Date): boolean {
+  const today = getShopDate(now);
+  return date > today || (date === today && getShopTime(now) < ORDER_CUTOFF_TIME);
+}
+
 /** A qué hora empieza cada turno: de 11:30 a 12:15, cada 15 minutos, son 11:30, 11:45 y 12:00. */
-export function getSlotTimes({ opensAt, closesAt, slotMinutes }: PickupSettings): string[] {
+export function getSlotTimes({ opensAt, closesAt, slotMinutes }: PickupHours): string[] {
   const start = toMinutes(opensAt);
   const slotCount = Math.floor((toMinutes(closesAt) - start) / slotMinutes);
   return Array.from({ length: slotCount }, (_, index) => toTime(start + index * slotMinutes));

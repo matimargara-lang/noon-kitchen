@@ -1,4 +1,5 @@
 import {
+  formatLongDate,
   getDaysLeft,
   getServiceDays,
   type MenuInput,
@@ -10,10 +11,14 @@ import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
 import { dishes, dishPhotos } from "../dishes/dishes.schema.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
+import { RESERVED_MEALS, type ReservedMeals } from "./reserved-meals.js";
 
 @Injectable()
 export class MenusService {
-  constructor(@Inject(DATABASE) private readonly database: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly database: Database,
+    @Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals,
+  ) {}
 
   /** Menú de esa semana. Si todavía no se empezó, un borrador vacío. */
   async find(monday: string): Promise<WeeklyMenu> {
@@ -61,15 +66,25 @@ export class MenusService {
         .returning();
       if (!menu) throw new Error("La base no devolvió el menú guardado.");
       const current = await transaction
-        .select({ id: dailyDishes.id, date: dailyDishes.date, dishId: dailyDishes.dishId })
+        .select({
+          id: dailyDishes.id,
+          date: dailyDishes.date,
+          dishId: dailyDishes.dishId,
+          name: dishes.name,
+        })
         .from(dailyDishes)
-        .where(eq(dailyDishes.menuId, menu.id));
+        .innerJoin(dishes, eq(dishes.id, dailyDishes.dishId))
+        .where(eq(dailyDishes.menuId, menu.id))
+        // Bloquea los platos en el mismo orden que una compra: nadie reserva mientras se cambian.
+        .orderBy(asc(dailyDishes.id))
+        .for("update", { of: dailyDishes });
       const editable = current.filter((item) => item.date >= today);
       const willBeEmpty = items.length === 0 && editable.length === current.length;
       if (menu.publishedAt && willBeEmpty) {
         throw new ConflictException("Un menú publicado necesita al menos un plato.");
       }
       await this.checkAddedDishes(transaction, menu, current, items);
+      await this.checkReservedMeals(transaction, editable, items);
 
       const keptKeys = new Set(items.map((item) => keyOf(item)));
       const removedIds = editable.filter((item) => !keptKeys.has(keyOf(item))).map(({ id }) => id);
@@ -120,6 +135,36 @@ export class MenusService {
         .set({ publishedAt: sql`now()` })
         .where(eq(weeklyMenus.id, menu.id));
     });
+  }
+
+  /** Lo ya reservado se cumple: el stock no baja de ahí (RN-34) ni se saca un plato pedido (RN-35). */
+  private async checkReservedMeals(
+    transaction: Transaction,
+    editable: { id: string; date: string; dishId: string; name: string }[],
+    items: MenuItemInput[],
+  ): Promise<void> {
+    const reserved = await this.reservedMeals.count(
+      transaction,
+      editable.map((item) => item.id),
+      new Date(),
+    );
+    const stockByKey = new Map(items.map((item) => [keyOf(item), item.stock]));
+    for (const item of editable) {
+      const reservedCount = reserved.get(item.id);
+      if (reservedCount === undefined) continue;
+      const stock = stockByKey.get(keyOf(item));
+      const day = formatLongDate(item.date);
+      if (stock === undefined) {
+        throw new ConflictException(
+          `«${item.name}» ya tuvo pedidos para el ${day} y no se puede sacar. Para dejar de ofrecerlo, bajá su stock a ${Math.max(1, reservedCount)}.`,
+        );
+      }
+      if (stock < reservedCount) {
+        throw new ConflictException(
+          `De «${item.name}» ya se reservaron ${reservedCount} para el ${day}: el stock no puede ser menor.`,
+        );
+      }
+    }
   }
 
   /** Solo controla los platos que se suman: uno ya ofrecido puede haberse dado de baja después. */

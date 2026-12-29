@@ -1,13 +1,14 @@
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, time } from "drizzle-orm/pg-core";
+import { check, integer, pgTable } from "drizzle-orm/pg-core";
+import { shopTime } from "../shop-time-column.js";
 
 /** Horario de retiro, duración y cupo de los turnos. Una sola fila, que carga una migración. */
 export const pickupSettings = pgTable(
   "pickup_settings",
   {
     id: integer("id").primaryKey().default(1),
-    opensAt: time("opens_at").notNull(),
-    closesAt: time("closes_at").notNull(),
+    opensAt: shopTime("opens_at").notNull(),
+    closesAt: shopTime("closes_at").notNull(),
     slotMinutes: integer("slot_minutes").notNull(),
     slotCapacity: integer("slot_capacity").notNull(),
   },

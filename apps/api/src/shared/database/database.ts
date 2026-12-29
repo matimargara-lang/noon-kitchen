@@ -7,6 +7,9 @@ export const DATABASE = Symbol("DATABASE");
 /** Conexión compartida. Cada módulo la usa solo para leer y escribir sus propias tablas. */
 export type Database = NodePgDatabase & { $client: Pool };
 
+/** Para leer adentro o afuera de una transacción. */
+export type DatabaseReader = Pick<Database, "select">;
+
 /** Lo que se puede hacer adentro de una transacción. */
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 

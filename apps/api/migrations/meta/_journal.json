@@ -57,6 +57,13 @@
       "when": 1798553579072,
       "tag": "0007_turnos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798553961926,
+      "tag": "0008_compras",
+      "breakpoints": true
     }
   ]
 }

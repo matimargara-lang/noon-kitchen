@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.28 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.29 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -116,6 +116,7 @@ Reglas de la arquitectura:
 - Un módulo usa a otro solo por su API pública; nunca lee sus tablas ni sus archivos internos.
 - Ningún módulo conoce a un proveedor: `payments` y `notifications` dependen de su interfaz. Qué adapter se usa se elige por configuración.
 - `payments` avisa el resultado de un pago con un evento; `orders` decide qué hacer con el pedido.
+- `catalog` no conoce a `orders`: le pide cuántas viandas hay reservadas por una interfaz propia (D-39).
 - Tomar las viandas y el lugar en el turno es una sola transacción: se guardan los dos o ninguno (RNF-01).
 - Los vencimientos, los recordatorios y el cierre de las 15:00 son tareas que se pueden repetir sin efectos dobles (D-16). Una compra vencida o un pedido fuera de hora se reconocen por su fecha, aunque la tarea todavía no haya corrido.
 - `demo` usa a los demás módulos por su API pública y se apaga por configuración. Ningún otro módulo sabe que existe.
@@ -198,6 +199,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RN-36 | El menú de un día que ya pasó se puede consultar, pero no cambiar. Una semana terminada no se publica. | Decisión del proyecto |
 | RN-37 | Todo plato que se ofrece tiene una foto. Sin foto se puede guardar en un borrador, pero no publicar. | Decisión del proyecto |
 | RN-38 | Un cambio de cupo vale para todos los días, sin afectar los pedidos hechos. Un cambio de horario o de duración vale solo para los días sin pedidos. | Decisión del proyecto |
+| RN-39 | Cada cliente tiene una sola compra sin pagar: al empezar otra, se liberan las viandas y los turnos de la anterior. | Decisión del proyecto |
 
 ---
 
@@ -220,26 +222,26 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-10 | El administrador crea, edita y da de baja platos, con su foto y sus etiquetas de alérgenos (obligatorias las dos) y de dieta. | RN-24, RN-37 | Hecho | `dishes`, `read-dish-form`, `dish-photo` |
-| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36, RN-37 | Hecho. Controlar RN-35 llega con las reservas (fase 3) | `menus`, `week-days` |
+| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36, RN-37 | Hecho | `menus`, `week-days` |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho. Controlar RN-34 llega con las reservas (fase 3) | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
-| RF-15 | El administrador configura el horario de retiro, y la duración y el cupo de los turnos. | RN-04, RN-38 | En curso: conservar los turnos de un día con pedidos llega con la compra, y la portada y el pie todavía muestran un horario fijo (fase 3) | `pickup-settings`, `pickup` |
-| RF-16 | Ver el menú de cada día publicado, con la foto de cada plato y lo que queda disponible para reservar. | RN-01, RN-18, RN-27, RN-37 | Hecho. Descontar lo reservado llega con las reservas (fase 3) | `public-menu` |
+| RF-15 | El administrador configura el horario de retiro, y la duración y el cupo de los turnos. | RN-04, RN-38 | En curso: la portada y el pie todavía muestran un horario fijo (fase 3) | `pickup-settings`, `pickup` |
+| RF-16 | Ver el menú de cada día publicado, con la foto de cada plato y lo que queda disponible para reservar. | RN-01, RN-18, RN-27, RN-37 | Hecho | `public-menu` |
 | RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Hecho | `menu-filters` |
 
 ### 3.3 Reservas y pagos
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | Pendiente (fase 3) | — |
-| RF-21 | Elegir un turno con cupo para cada día. | RN-04 | Pendiente (fase 3) | — |
+| RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | En curso: la API está; falta la pantalla (fase 3) | `purchases` |
+| RF-21 | Elegir un turno con cupo para cada día. | RN-04 | En curso: la API está; falta la pantalla (fase 3) | `pickup-slots` |
 | RF-22 | Mostrar las condiciones de cancelación y retiro antes de pagar. | RN-16 | Pendiente (fase 3) | — |
 | RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Pendiente (fase 3) | — |
 | RF-24 | Confirmar la reserva automáticamente al acreditarse el pago. | RN-05, RN-06 | Pendiente (fase 3) | — |
 | RF-25 | Dar un código de retiro por cada pedido confirmado. | RN-13 | Pendiente (fase 3) | — |
 | RF-26 | Ver los pedidos propios con su estado. | RN-31 | Pendiente (fase 3) | — |
-| RF-27 | Guardar las viandas y el turno mientras el cliente paga, y liberarlos si se vence el plazo. | RN-29 | Pendiente (fase 3) | — |
+| RF-27 | Guardar las viandas y el turno mientras el cliente paga, y liberarlos si se vence el plazo. | RN-29 | En curso: falta el pago (fase 3) | `purchases`, `is-held` |
 
 ### 3.4 Cancelaciones y cambios
 
@@ -466,7 +468,7 @@ erDiagram
   COMPRA ||--|{ PEDIDO : agrupa
   COMPRA ||--o{ PAGO : "se intenta pagar con"
   PAGO ||--o{ REEMBOLSO : devuelve
-  TURNO ||--o{ PEDIDO : recibe
+  DIA_DE_RETIRO ||--o{ PEDIDO : recibe
   PEDIDO ||--|{ LINEA_PEDIDO : contiene
   PEDIDO ||--o{ REEMBOLSO : origina
   PLATO_DEL_DIA ||--o{ LINEA_PEDIDO : "se reserva en"
@@ -518,10 +520,11 @@ erDiagram
     date fecha PK
     text motivo
   }
-  TURNO {
-    uuid id PK
-    date fecha
-    time hora_inicio
+  DIA_DE_RETIRO {
+    date fecha PK
+    time empieza
+    time termina
+    int minutos_por_turno
   }
   CONFIGURACION_RETIRO {
     time empieza
@@ -540,7 +543,8 @@ erDiagram
   PEDIDO {
     uuid id PK
     uuid compra_id FK
-    uuid turno_id FK
+    date fecha FK
+    time hora_retiro
     text codigo_retiro UK
     text estado
     timestamp entregado_en
@@ -611,11 +615,11 @@ erDiagram
 
 ### Reglas de los datos
 
-- Un plato aparece una sola vez por fecha, y un turno, una sola vez por fecha y hora.
+- Un plato aparece una sola vez por fecha.
 - El precio se copia en cada línea: si después cambia, los pedidos viejos no se modifican.
 - Disponible para la web = stock − reservado − vendido en mostrador − guardado para el mostrador que todavía no se vendió (RN-18).
-- Al reservar o vender se bloquea la fila del plato del día y, si es un pedido, la del turno (RNF-01).
-- Los turnos de un día se calculan con la configuración, y se guardan con su primer pedido: desde ahí no cambian de hora. El cupo se lee siempre de la configuración (RN-38).
+- Al reservar o vender se bloquea la fila del plato del día y, si es un pedido, la del día de retiro (RNF-01). Los pedidos se cuentan después de bloquear.
+- El horario de un día se guarda con su primer pedido y no cambia mientras tenga alguno; sus turnos se calculan a partir de él. El cupo se lee siempre de la configuración (RN-38).
 - Cada aviso de Mercado Pago se identifica por su `id_externo`: si llega dos veces, se procesa una (RNF-02).
 - Los montos son decimales exactos, y las fechas y horas se interpretan en la zona horaria del local.
 - Better Auth agrega sus propias tablas de sesiones y credenciales, que no se detallan acá.
@@ -626,7 +630,7 @@ erDiagram
 | --- | --- |
 | `identity` | Usuario |
 | `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración |
-| `orders` | Configuración de retiro, Turno, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
+| `orders` | Configuración de retiro, Día de retiro, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
 | `payments` | Pago, Reembolso |
 | `demo` | Email de la demo |
 
@@ -748,7 +752,9 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-34 — El administrador trabaja en dos pantallas.** «Menú» junta la semana y los platos, que se usan en la misma tarea; «Local», los días sin atención y el equipo, que casi no cambian. Un plato se edita en una ventana, para no perder el menú que se está armando. Alternativas: una pantalla por tema, que obliga a ir y volver, o una sola para todo, que mezcla lo de cada semana con lo de cada tanto. · RF-04, RF-10, RF-11, RF-14
 - **D-35 — La semana se arma en un tablero.** Los cinco días se ven juntos, cada uno en su columna, y los platos se suman de a varios desde una ventana. Una semana vacía puede empezar como copia de la anterior, sin los días cerrados ni los platos dados de baja. Si no entran, se ve un día por vez. Alternativas: los días uno debajo del otro, que obliga a recorrer la pantalla para comparar; o una tabla de platos por días, que con muchos platos queda casi vacía. · RF-11, RF-12
 - **D-36 — Las fotos de los platos van en PostgreSQL.** Cada una en una tabla aparte, para que leer los platos no las traiga, y se guarda en la misma transacción que el plato. Al cambiarla cambia su dirección, así que el navegador puede conservar la anterior sin volver a pedirla. La web la achica antes de enviarla. Alternativas: un servicio de archivos, que suma una cuenta y puede dejar fotos sin plato si falla a mitad de camino; o una carpeta del servidor, que en Vercel no se conserva. Motivo: unos 50 platos ocupan entre 7 y 8 MB, y el plan gratis de Neon da 1 GB. · RF-10, RF-16, RNF-05
-- **D-37 — Los turnos se calculan, no se crean por adelantado.** Salen del horario y la duración que configura el administrador, y se guardan con el primer pedido del día. Los lugares libres se cuentan a partir de los pedidos. Alternativas: una tarea que cree los turnos de cada día, que si falla no deja reservar; o un contador de lugares, que puede quedar distinto de los pedidos reales. · RN-04, RN-38, RF-15, RF-21
+- **D-37 — Los turnos se calculan, no se crean por adelantado.** Salen del horario y la duración que configura el administrador, y ese horario se guarda con el primer pedido del día. Los lugares libres se cuentan a partir de los pedidos. Alternativas: una tarea que cree los turnos de cada día, que si falla no deja reservar; o un contador de lugares, que puede quedar distinto de los pedidos reales. · RN-04, RN-38, RF-15, RF-21
+- **D-38 — Reservar bloquea filas de la base.** La compra bloquea sus platos y sus días de retiro, siempre en el mismo orden, cuenta lo ocupado y recién ahí guarda. Quien llega al mismo tiempo espera unos milisegundos. Alternativas: controlar sin bloquear, que vende de más (probado); o reintentar cuando dos compras chocan, que rinde mejor con mucho volumen pero es más difícil de seguir. · RNF-01, RF-20, RF-21, RF-27
+- **D-39 — El catálogo pregunta por los pedidos sin conocerlos.** Para descontar lo reservado define una interfaz (`ReservedMeals`), que `orders` implementa. Así la dependencia sigue en un solo sentido. Alternativas: que `catalog` use a `orders`, que crea un círculo; o un contador de reservas en cada plato, que puede quedar distinto de los pedidos. · Sección 2.1, RN-18, RN-34, RN-35
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -766,8 +772,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Duración de un turno | 15 minutos | Pantalla «Local» | RF-15, RF-21 |
 | Cupo por turno | 4 pedidos | Pantalla «Local» | RF-15, RF-21 |
 | Stock guardado para el mostrador | 30 % por plato | `web-availability.ts` | RF-13 |
-| Máximo de viandas por pedido | 10 | — | RF-20 |
-| Plazo para pagar | 10 minutos | — | RF-27 |
+| Máximo de viandas por pedido | 10 | `order.ts` | RF-20 |
+| Plazo para pagar | 10 minutos | `purchases.service.ts` | RF-27 |
 | Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |

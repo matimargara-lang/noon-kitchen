@@ -8,7 +8,7 @@ import {
   type ExecutionContext,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { ACCESS_KEY, type Access } from "../../../shared/auth/index.js";
+import { ACCESS_KEY, rememberUserId, type Access } from "../../../shared/auth/index.js";
 import { SESSION_READER, type SessionReader } from "./session-reader.js";
 
 /** Decide si un pedido puede pasar. Una ruta que no dice quién puede usarla queda cerrada (RF-03). */
@@ -32,6 +32,7 @@ export class AccessGuard implements CanActivate {
     if (!access?.includes(user.role)) {
       throw new ForbiddenException("No tenés permiso para hacer esto.");
     }
+    rememberUserId(request, user.id);
     return true;
   }
 }
