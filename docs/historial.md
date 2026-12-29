@@ -6,6 +6,25 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.24 | 28/12/2026 | Termina la fase 2 y empieza la 3. |
+| 1.23 | 28/12/2026 | El menú de los días que ya pasaron no se cambia (RN-36), y la semana se arma en un tablero (D-35). |
+| 1.22 | 28/12/2026 | El administrador pasa de cuatro pantallas a dos: Menú y Local (D-34). |
+| 1.21 | 28/12/2026 | Pantallas de cuenta y del administrador con el diseño nuevo; el plato que se edita está en la dirección; revisión de accesibilidad (RNF-07). |
+| 1.20 | 28/12/2026 | Portada con bandeja 3D, menú en tarjetas y «¿Cómo funciona?» (D-33). |
+| 1.19 | 28/12/2026 | Identidad visual y componentes reutilizables (D-32). |
+| 1.18 | 28/12/2026 | Recuperar la contraseña (RF-05, D-31). Se abre P-17. |
+| 1.17 | 28/12/2026 | Cuentas del equipo por invitación (RF-04, D-30). |
+| 1.16 | 28/12/2026 | Menú público con filtros (RF-16, RF-17, D-29). |
+| 1.15 | 28/12/2026 | Feriados y otros días sin atención (RF-14, D-28). |
+| 1.14 | 28/12/2026 | Pantalla del menú semanal (RF-11, RF-12). Se decide quién lleva la cuenta de viandas tomadas (D-27). |
+| 1.13 | 28/12/2026 | Cambios en un menú publicado (RN-33 a RN-35). Se resuelve P-16. |
+| 1.12 | 28/12/2026 | Menú semanal en la API, con precio y stock por día (D-26). Se abre P-16. |
+| 1.11 | 28/12/2026 | Pantalla de platos para el administrador (RF-10). |
+| 1.10 | 28/12/2026 | Platos en la API, con los alérgenos siempre declarados (D-25). |
+| 1.9 | 27/12/2026 | Pantallas para crear una cuenta e iniciar sesión, con React Router (D-24). |
+| 1.8 | 27/12/2026 | Registro y sesiones en la API, con cookie `HttpOnly` (D-23). Se abre P-15. |
+| 1.7 | 27/12/2026 | El primer administrador se crea con un comando (D-22). |
+| 1.6 | 27/12/2026 | Termina la fase 1 y empieza la 2. |
 | 1.5 | 27/12/2026 | Permisos por rol en la API: rutas cerradas por defecto (D-21). |
 | 1.4 | 27/12/2026 | Empieza la fase 1. Un repositorio con varios paquetes (D-20). |
 | 1.3 | 26/12/2026 | Volumen adaptado a los planes gratis (D-19): de 120 a 60 viandas por día y de 12 a 4 pedidos por turno. |
@@ -35,6 +54,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | P-11 | ¿Qué pasa si el local no abre un día con reservas? | Reembolso total y aviso por email. | RN-32, RF-37, RF-62 |
 | P-12 | ¿Qué rendimiento, disponibilidad y accesibilidad se esperan? | Se fijaron tres métricas. | RNF-05 a RNF-07 |
 | P-13 | ¿Dónde se hospeda la aplicación? | En Vercel, con la base en Neon. | D-17 |
+| P-16 | ¿Qué se puede cambiar de un menú ya publicado? | Todo, sin tocar lo que ya se reservó. | RN-33, RN-34, RN-35 |
 
 ## Decisiones reemplazadas
 

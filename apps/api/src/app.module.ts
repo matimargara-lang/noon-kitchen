@@ -1,4 +1,5 @@
-import { Module } from "@nestjs/common";
+import { Module, StandardSchemaValidationPipe } from "@nestjs/common";
+import { APP_PIPE } from "@nestjs/core";
 import { HealthModule } from "./health/health.module.js";
 import { CatalogModule } from "./modules/catalog/index.js";
 import { IdentityModule } from "./modules/identity/index.js";
@@ -20,5 +21,7 @@ import { DatabaseModule } from "./shared/database/index.js";
     OrdersModule,
     ReportsModule,
   ],
+  // Valida cada dato que declara su esquema: `@Body({ schema })`.
+  providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
 })
 export class AppModule {}

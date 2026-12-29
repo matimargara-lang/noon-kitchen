@@ -1,0 +1,25 @@
+/* La bandeja se dibuja en un lienzo más grande que su lugar: entra desde el borde de la pantalla
+   y la comida cae por detrás de la barra. */
+.tray-canvas {
+  position: absolute;
+  bottom: -4rem;
+  width: 100%;
+  height: calc(132% + 3.75rem);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  mask-image: linear-gradient(transparent, black 5rem);
+}
+
+.tray-canvas[data-ready] {
+  opacity: 1;
+}
+
+@media (width >= 50rem) {
+  .tray-canvas {
+    bottom: -3.5rem;
+    width: calc(100% + (100vw - min(72.5rem, 91vw)) / 2);
+    height: calc(100% + 11.875rem);
+    mask-image: linear-gradient(to top, transparent, black 2rem);
+  }
+}

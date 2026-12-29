@@ -14,7 +14,7 @@ La aplicación permitirá elegir los platos y un turno de retiro, y pagar por ad
 
 ## Estado
 
-En desarrollo. Está lista la base técnica: la web, la API y la base de datos conectadas, el control de permisos por rol y los controles automáticos. **Todavía no se puede reservar**: lo que sigue son las cuentas y el menú.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, ver el menú de cada día y filtrarlo por alérgenos y dieta. **Todavía no se puede reservar**: es lo que sigue.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
@@ -28,10 +28,13 @@ cd noon-kitchen
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
-Abrí <http://localhost:5173>. Tiene que decir «Todo funciona.». Si dice que no pudo conectarse, esperá unos segundos a que arranque la API y recargá.
+Abrí <http://localhost:5173>. Al principio el menú está vacío: creá un administrador con `pnpm admin:create` en otra terminal, iniciá sesión y publicá una semana en «Menú». Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+
+Los emails, como las invitaciones, no se envían: aparecen en la terminal donde corre `pnpm dev`.
 
 | Comando                       | Qué hace                                                 |
 | ----------------------------- | -------------------------------------------------------- |
@@ -39,6 +42,8 @@ Abrí <http://localhost:5173>. Tiene que decir «Todo funciona.». Si dice que n
 | `pnpm check`                  | Corre los controles: ESLint, formato, tipos y tests      |
 | `pnpm build`                  | Compila todo                                             |
 | `pnpm db:up` / `pnpm db:down` | Prende o apaga la base, sin perder los datos             |
+| `pnpm db:migrate`             | Crea o actualiza las tablas                              |
+| `pnpm admin:create`           | Crea una cuenta de administrador                         |
 
 Los tests de la API crean su propia base temporal con Docker, así que no tocan los datos de desarrollo.
 
@@ -49,6 +54,7 @@ Los tests de la API crean su propia base temporal con Docker, así que no tocan 
 | `apps/web`           | La web: React, Vite y Tailwind CSS                |
 | `apps/api`           | La API: NestJS, Drizzle y PostgreSQL              |
 | `packages/contracts` | Lo que comparten: validaciones y límites, con Zod |
+| `packages/tray-3d`   | Bandeja 3D de la portada, con three.js            |
 
 La API es un **monolito modular**: una sola aplicación, dividida en módulos que solo se usan entre sí por su entrada pública. Las flechas son las únicas dependencias permitidas, y ESLint rechaza las demás.
 

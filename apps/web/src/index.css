@@ -1,1 +1,71 @@
 @import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* Colores y letras de la marca. Cada uno crea sus clases: --color-gold da bg-gold y text-gold. */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-title: "Playfair Display Variable", Georgia, serif;
+
+  /* Aparecer de a poco. La versión tardía es para avisos que casi nunca llegan a verse. */
+  --animate-appear: appear 0.25s ease-out both;
+  --animate-appear-late: appear 0.25s 0.4s ease-out both;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  --color-page: #fff8df;
+  --color-quiet: #f6eac2;
+  --color-rule: #eadfb8;
+  --color-line: #857d62;
+  --color-ink: #182839;
+  --color-ink-light: #31495b;
+  --color-muted: #545e63;
+  --color-gold: #ffdb71;
+  --color-gold-light: #ffebad;
+  --color-tray: #1a2c42;
+  --color-tray-light: #263b54;
+  --color-sun: #ffe596;
+  --color-band: #ffefb8;
+  --color-tag: #e6edcf;
+  --color-focus: #2867ae;
+  --color-success: #40542d;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  html {
+    /* La barra queda fija arriba: sin esto taparía el campo o el título al que se salta. */
+    scroll-padding-top: 6.5rem;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  /* Tocar dos veces seguidas un botón no agranda la página. */
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Al pasar de una pantalla a otra, el navegador funde la anterior con la nueva. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

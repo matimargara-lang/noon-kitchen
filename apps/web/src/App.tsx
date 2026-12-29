@@ -1,12 +1,65 @@
-import { MAX_MEALS_PER_ORDER } from "@noon-kitchen/contracts";
-import { HealthMessage } from "./health/HealthMessage.js";
+import { useRef } from "react";
+import { Route, Routes, ScrollRestoration } from "react-router";
+import { HomePage } from "./home/HomePage.js";
+import { Footer } from "./layout/Footer.js";
+import { Header } from "./layout/Header.js";
+import { PageLayout } from "./layout/PageLayout.js";
+import { SkipLink } from "./layout/SkipLink.js";
+import { useFocusOnNavigation } from "./layout/use-focus-on-navigation.js";
+import { LocalPage } from "./local/LocalPage.js";
+import { MenuPage } from "./menu/MenuPage.js";
+import { ForgotPasswordPage } from "./session/ForgotPasswordPage.js";
+import { NewPasswordPage } from "./session/NewPasswordPage.js";
+import { RequireRole } from "./session/RequireRole.js";
+import { SignInPage } from "./session/SignInPage.js";
+import { SignUpPage } from "./session/SignUpPage.js";
+import { NotFoundPage } from "./ui/NotFoundPage.js";
 
 export function App() {
+  const mainRef = useRef<HTMLElement>(null);
+  useFocusOnNavigation(mainRef);
+
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-semibold">Noon Kitchen</h1>
-      <p className="mt-2">Reservá hasta {MAX_MEALS_PER_ORDER} viandas por pedido.</p>
-      <HealthMessage />
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <ScrollRestoration />
+      <SkipLink mainRef={mainRef} />
+      <Header />
+      <main
+        ref={mainRef}
+        id="contenido"
+        tabIndex={-1}
+        className="flex-1 overflow-x-clip outline-none"
+      >
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route element={<PageLayout />}>
+            <Route path="/ingresar" element={<SignInPage />} />
+            <Route path="/crear-cuenta" element={<SignUpPage />} />
+            <Route path="/recuperar" element={<ForgotPasswordPage />} />
+            <Route path="/nueva-contrasena" element={<NewPasswordPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route element={<PageLayout width="wide" />}>
+            <Route
+              path="/admin/menu"
+              element={
+                <RequireRole role="admin">
+                  <MenuPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/admin/local"
+              element={
+                <RequireRole role="admin">
+                  <LocalPage />
+                </RequireRole>
+              }
+            />
+          </Route>
+        </Routes>
+      </main>
+      <Footer />
+    </div>
   );
 }

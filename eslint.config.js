@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 import { moduleBoundaries } from "./module-boundaries.js";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/coverage/**"] },
+  { ignores: ["**/dist/**", "**/coverage/**", ".claude/**"] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {

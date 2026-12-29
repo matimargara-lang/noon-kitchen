@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.5 (27/12/2026) · **App:** — · **Sigue:** fase 1 (Base del proyecto).
+**Versión:** 1.24 (28/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -100,7 +100,8 @@ flowchart TB
   DE --> ID & OR & CA
   OR --> CA
   OR --> PA["payments<br/>cobros y reembolsos"]
-  OR --> NO["notifications<br/>avisos"]
+  OR --> NO["notifications<br/>emails"]
+  ID --> NO
   RE --> OR
   RE --> CA
   PA --> PG["PaymentGateway<br/>interfaz"]
@@ -143,7 +144,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | --- | --- | --- |
 | Lenguaje y entorno | TypeScript 6 · Node.js 24 · pnpm | Todo el código, en modo estricto. |
 | Backend | NestJS | API, módulos e inyección de dependencias para los adapters. |
-| Frontend | React · Vite | Pantallas del cliente y del local. |
+| Frontend | React · React Router · Vite | Pantallas del cliente y del local, cada una con su dirección. |
 | Estilos | Tailwind CSS | Diseño pensado primero para celular. |
 | Base de datos | PostgreSQL | Todos los datos, con transacciones y bloqueos para stock y cupos. |
 | Acceso a datos | Drizzle ORM | Esquema en TypeScript y migraciones versionadas. |
@@ -191,6 +192,10 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RN-30 | Si el cliente acepta otro plato porque falló el local, no paga la diferencia si es más caro y se le devuelve si es más barato. | Segunda ronda (simulada) |
 | RN-31 | La cocina marca cada pedido como listo. El cliente lo ve en la web, sin recibir un email. | Segunda ronda (simulada) |
 | RN-32 | Si el local no abre un día con reservas pagadas, se reembolsan todas y se avisa por email. | Segunda ronda (simulada) |
+| RN-33 | El precio de un plato publicado se puede cambiar. Los pedidos ya hechos conservan el que tenían. | Decisión del proyecto |
+| RN-34 | El stock de un plato publicado se puede subir siempre, y bajar solo hasta lo que ya se reservó y se vendió. | Decisión del proyecto |
+| RN-35 | Un plato publicado se puede sacar del menú si no tiene pedidos. Si tiene, se deja de ofrecer y los pedidos existentes se cumplen. | Decisión del proyecto |
+| RN-36 | El menú de un día que ya pasó se puede consultar, pero no cambiar. Una semana terminada no se publica. | Decisión del proyecto |
 
 ---
 
@@ -202,24 +207,24 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-01 | Crear una cuenta de cliente. | RN-19 | Pendiente (fase 2) | — |
-| RF-02 | Iniciar y cerrar sesión. | RN-19 | Pendiente (fase 2) | — |
-| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | En curso (fase 1): la API ya lo controla; falta la sesión (fase 2) | `access.guard` |
-| RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Pendiente (fase 2) | — |
-| RF-05 | Recuperar la contraseña por email. | RN-19 | Pendiente (fase 2) | — |
+| RF-01 | Crear una cuenta de cliente. | RN-19 | Hecho | `auth`, `session-api` |
+| RF-02 | Iniciar y cerrar sesión. | RN-19 | Hecho | `auth`, `session-api` |
+| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | Hecho. Las pantallas de mostrador y cocina llegan en la fase 4 | `access.guard`, `auth` |
+| RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Hecho | `staff` |
+| RF-05 | Recuperar la contraseña por email. | RN-19 | Hecho. Con emails reales en la fase 6 | `send-password-reset`, `password-link` |
 
 ### 3.2 Menú y stock
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Pendiente (fase 2) | — |
-| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26 | Pendiente (fase 2) | — |
-| RF-12 | El administrador define el stock de cada plato por día. | RN-17 | Pendiente (fase 2) | — |
+| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Hecho | `dishes`, `read-dish-form` |
+| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36 | Hecho. Controlar RN-35 llega con las reservas (fase 3) | `menus`, `week-days` |
+| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho. Controlar RN-34 llega con las reservas (fase 3) | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
-| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Pendiente (fase 2) | — |
+| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
 | RF-15 | El administrador configura los turnos y su cupo. | RN-04 | Pendiente (fase 3) | — |
-| RF-16 | Ver el menú de cada día publicado, con lo que queda disponible para reservar. | RN-01, RN-18, RN-27 | Pendiente (fase 2) | — |
-| RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Pendiente (fase 2) | — |
+| RF-16 | Ver el menú de cada día publicado, con lo que queda disponible para reservar. | RN-01, RN-18, RN-27 | Hecho. Descontar lo reservado llega con las reservas (fase 3) | `public-menu` |
+| RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Hecho | `menu-filters` |
 
 ### 3.3 Reservas y pagos
 
@@ -623,10 +628,11 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 
 | Ruta | Pantalla | Actor | Requerimientos | Estado |
 | --- | --- | --- | --- | --- |
-| `/` | Menú de la semana, por día y con filtros | Todos | RF-16, RF-17 | Pendiente |
-| `/ingresar` | Ingreso | Todos | RF-02 | Pendiente |
-| `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Pendiente |
-| `/recuperar` | Contraseña nueva | Todos | RF-05 | Pendiente |
+| `/` | Menú de la semana, por día y con filtros | Todos | RF-16, RF-17 | Hecho |
+| `/ingresar` | Ingreso | Todos | RF-02 | Hecho |
+| `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Hecho |
+| `/recuperar` | Pedir un enlace para cambiar la contraseña | Todos | RF-05 | Hecho |
+| `/nueva-contrasena` | Elegir la contraseña desde el enlace del email | Todos | RF-04, RF-05 | Hecho |
 | `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | Pendiente |
 | `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Pendiente |
 | `/mis-pedidos` | Pedidos propios con su estado | Cliente | RF-26 | Pendiente |
@@ -634,11 +640,9 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/mostrador` | Buscar por código y entregar | Mostrador | RF-40, RF-41 | Pendiente |
 | `/mostrador/venta` | Registrar una venta | Mostrador | RF-43, RF-44 | Pendiente |
 | `/cocina` | Producción por plato y turno, y pedidos listos | Cocina | RF-50, RF-51, RF-52 | Pendiente |
-| `/admin/menu` | Menú semanal, precios, stock y platos no disponibles | Administrador | RF-11, RF-12, RF-34 | Pendiente |
-| `/admin/platos` | Platos y etiquetas | Administrador | RF-10 | Pendiente |
-| `/admin/calendario` | Feriados y días sin atención | Administrador | RF-14, RF-37 | Pendiente |
+| `/admin/menu` | Menú semanal, precios, stock y platos no disponibles, con los platos y sus etiquetas al lado | Administrador | RF-10, RF-11, RF-12, RF-34 | En curso: falta RF-34 (fase 5) |
+| `/admin/local` | Feriados y días sin atención, y cuentas de mostrador y cocina | Administrador | RF-04, RF-14, RF-37 | En curso: falta RF-37 (fase 5) |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
-| `/admin/usuarios` | Cuentas de mostrador y cocina | Administrador | RF-04 | Pendiente |
 | `/admin/configuracion` | Turnos, cupo y porcentaje del mostrador | Administrador | RF-13, RF-15 | Pendiente |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
 | `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | Pendiente |
@@ -684,9 +688,9 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 
 | Fase | Qué incluye | Terminada cuando | Estado |
 | --- | --- | --- | --- |
-| 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | En curso |
-| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Pendiente |
-| 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | Pendiente |
+| 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | Hecho |
+| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Hecho |
+| 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | En curso |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Pendiente |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Pendiente |
 | 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |
@@ -716,6 +720,20 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara `@nestjs/schedule` cada minuto; publicada, GitHub Actions llama cada 10 minutos a una ruta protegida con una clave, solo en el horario del local. Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
 - **D-20 — Un repositorio con varios paquetes.** `apps/api` (NestJS), `apps/web` (React) y `packages/contracts` (lo que usan los dos: validaciones y límites), con los workspaces de pnpm. Alternativas: un solo paquete, que mezcla las dependencias del servidor y del navegador; o dos repositorios, que obligan a publicar lo compartido y a coordinar versiones. Motivo: cada regla compartida se cambia en un solo lugar y en el mismo commit. · D-09, RN-28
 - **D-21 — Rutas cerradas por defecto.** Un control único revisa todas las rutas de la API: la que no dice quién puede usarla queda cerrada, incluso para el administrador. El control vive en `identity`; las marcas (`@Public`, `@AllowRoles`), en `shared`, para que ningún módulo dependa de `identity`. Alternativa: proteger cada ruta a mano. Motivo: si alguien se olvida, la ruta falla cerrada y se nota, en lugar de quedar abierta sin que nadie lo sepa. · RF-03, RNF-03
+- **D-22 — El primer administrador se crea con un comando.** `pnpm admin:create` escribe directo en la base, y ninguna ruta de la API permite crear ese rol. Alternativas: que lo sea la primera persona que se registra, o una página oculta. Motivo: en las dos podría quedarse con el rol alguien ajeno al local; el comando exige tener acceso a la base. · RF-03, RF-04
+- **D-23 — La sesión viaja en una cookie `HttpOnly`.** El navegador la manda solo y JavaScript no puede leerla; las sesiones se guardan en la base, así que se pueden cerrar desde el servidor. Alternativa: un token en `localStorage`. Motivo: cualquier código que se cuele en la página podría llevárselo y usarlo desde otra computadora. El riesgo que agrega, pedidos hechos desde otra web, se limita con `SameSite=Lax` y controlando el origen. · RF-02, RNF-03
+- **D-24 — React Router para las pantallas.** Alternativa: mostrar una u otra con una variable de estado. Motivo: cada pantalla tiene su dirección, así que funcionan el botón de volver, recargar y compartir un enlace. · Sección 6.1
+- **D-25 — Los alérgenos se declaran siempre.** Al cargar un plato se marcan los que tiene o se elige «No contiene alérgenos»; sin una de las dos, no se guarda. Alternativas: aceptar la lista vacía, o mostrarle al cliente «sin información». Motivo: una lista vacía no distingue «no tiene» de «me olvidé», y el dato es de salud. «Sin gluten» no es una etiqueta: se deduce de que el plato no contiene gluten, para que no puedan contradecirse. · RF-10, RF-17, R-05
+- **D-26 — El precio y el stock son de cada día.** Viven en el plato del día y no en el plato. Alternativa: un precio único por plato. Motivo: subir un precio no puede cambiar una semana ya publicada. Los precios viajan como texto y se guardan como `numeric`, porque un `number` de JavaScript no es exacto con decimales; la librería de cálculo se elige cuando haya que sumar (fase 3). · RF-11, RF-12
+- **D-27 — `catalog` lleva la cuenta de viandas tomadas.** `orders` le avisa cada vez que toma o devuelve una, en la misma transacción que guarda el pedido. Alternativas: que `catalog` use a `orders` (dependencia circular) o que lea su tabla (la misma dependencia, escondida). Motivo: los módulos siguen dependiendo en un solo sentido. Se programa en la fase 3. · RN-34, RN-35
+- **D-28 — Los días cerrados son una lista aparte, y mandan sobre el menú.** Un feriado y un cierre decidido por Martín son lo mismo: una fecha con un motivo. Cerrar un día no borra sus platos: se ocultan, y vuelven si se reabre. Alternativa: una marca en el menú de la semana. Motivo: permite cargar el año entero antes de que existan los menús. · RF-14, RN-03
+- **D-29 — La API informa solo lo que el cliente necesita.** El menú público dice cuántas viandas se pueden reservar, y no el stock ni lo guardado para el mostrador. Los platos dados de baja no se muestran. Los filtros se aplican en la web y no quedan en la dirección, porque hablan de la salud de quien mira. Alternativa: mandar todo y ocultarlo en la pantalla. Motivo: cualquiera puede leer lo que responde la API. · RF-16, RF-17, RNF-03
+- **D-30 — Al equipo se lo invita por email.** El administrador crea la cuenta sin contraseña, y la persona la elige desde un enlace que vence a las 48 horas y sirve una sola vez. En la base se guarda solo el hash del enlace. Quitar el acceso cierra las sesiones y anula los enlaces, sin borrar la cuenta. Alternativas: que el administrador invente la contraseña, o cambiarle el rol a una cuenta de cliente. Motivo: solo esa persona conoce su contraseña, y el enlace prueba que el email es suyo. Suma la dependencia de `identity` a `notifications`. · RF-04, RNF-03
+- **D-31 — Recuperar la contraseña no revela quién tiene cuenta.** La respuesta es la misma exista o no el email, y no espera a que el email salga, porque la demora también delataría. Cambiar la contraseña cierra las sesiones y anula los demás enlaces de esa persona. Alternativa: avisar que el email no tiene cuenta. Motivo: cualquiera podría armar la lista de clientes probando emails. · RF-05, RNF-03
+- **D-32 — Los componentes de la interfaz son propios y pocos.** `ui/` tiene las piezas que se reutilizan y no conoce el negocio; `layout/`, la barra; cada funcionalidad, sus componentes. Colores y letras se definen una sola vez, en `index.css`. Alternativas: Atomic Design, que es mucho para unas diez piezas, o shadcn/ui, que habría que rediseñar. Motivo: un cambio de diseño se hace en un solo lugar. · RNF-07
+- **D-33 — La bandeja 3D es un paquete aparte y un adorno.** Vive en `packages/tray-3d`, muestra platos de ejemplo y se descarga después del texto. Si el navegador no puede dibujarla, la portada funciona igual; si se pidió menos movimiento, queda quieta. Alternativas: un video, que pesa más y no se puede girar, o incluirla en el código principal, que demoraría la primera carga. Motivo: el resto de la web no conoce three.js y la carga no depende de él. · RNF-05, RNF-07
+- **D-34 — El administrador trabaja en dos pantallas.** «Menú» junta la semana y los platos, que se usan en la misma tarea; «Local», los días sin atención y el equipo, que casi no cambian. Un plato se edita en una ventana, para no perder el menú que se está armando. Alternativas: una pantalla por tema, que obliga a ir y volver, o una sola para todo, que mezcla lo de cada semana con lo de cada tanto. · RF-04, RF-10, RF-11, RF-14
+- **D-35 — La semana se arma en un tablero.** Los cinco días se ven juntos, cada uno en su columna, y los platos se suman de a varios desde una ventana. Una semana vacía puede empezar como copia de la anterior, sin los días cerrados ni los platos dados de baja. Si no entran, se ve un día por vez. Alternativas: los días uno debajo del otro, que obliga a recorrer la pantalla para comparar; o una tabla de platos por días, que con muchos platos queda casi vacía. · RF-11, RF-12
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -732,9 +750,11 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Horario de retiro | 11:30 a 15:00 | — | RF-15, RF-21, RF-42 |
 | Duración de un turno | 15 minutos | — | RF-15, RF-21 |
 | Cupo por turno | 4 pedidos | — | RF-15, RF-21 |
-| Stock guardado para el mostrador | 30 % por plato | — | RF-13 |
+| Stock guardado para el mostrador | 30 % por plato | `web-availability.ts` | RF-13 |
 | Máximo de viandas por pedido | 10 | — | RF-20 |
 | Plazo para pagar | 10 minutos | — | RF-27 |
+| Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
+| Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 
@@ -758,11 +778,13 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 
 ### Preguntas abiertas
 
-Las resueltas (P-01 a P-13) están en `docs/historial.md`.
+Las resueltas (P-01 a P-13, P-16) están en `docs/historial.md`.
 
 | Id | Pregunta | Para cuándo |
 | --- | --- | --- |
 | P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Antes de publicar (fase 3) |
+| P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? Better Auth los cuenta en memoria, y en Vercel cada instancia tiene la suya. | Antes de publicar (fase 3) |
+| P-17 | En Vercel, ¿cómo se asegura que salga un email que se envía después de responder? La función puede apagarse antes (D-31). | Antes de enviar emails reales (fase 6) |
 
 ---
 
