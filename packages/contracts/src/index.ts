@@ -59,9 +59,11 @@ export {
   ORDER_CUTOFF_TIME,
   pickupSettingsSchema,
   pickupDaySchema,
+  pickupTimeInputSchema,
   shopHoursSchema,
   type PickupSettings,
   type PickupDay,
+  type PickupTimeInput,
   type ShopHours,
 } from "./pickup.js";
 export { PICKUP_CODE_CHARACTERS, PICKUP_CODE_LENGTH, pickupCodeSchema } from "./pickup-code.js";

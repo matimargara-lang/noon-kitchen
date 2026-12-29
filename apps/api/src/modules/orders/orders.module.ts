@@ -2,12 +2,13 @@ import { Module } from "@nestjs/common";
 import { CatalogModule } from "../catalog/index.js";
 import { NotificationsModule } from "../notifications/index.js";
 import { PaymentsModule } from "../payments/index.js";
-import { CancellationsController } from "./cancellations/cancellations.controller.js";
-import { CancellationsService } from "./cancellations/cancellations.service.js";
 import { CounterSalesController } from "./counter-sales/counter-sales.controller.js";
 import { CounterSalesService } from "./counter-sales/counter-sales.service.js";
 import { KitchenController } from "./kitchen/kitchen.controller.js";
 import { KitchenService } from "./kitchen/kitchen.service.js";
+import { CancellationsService } from "./order-changes/cancellations.service.js";
+import { OrderChangesController } from "./order-changes/order-changes.controller.js";
+import { PickupTimeService } from "./order-changes/pickup-time.service.js";
 import { PickupSettingsController } from "./pickup-settings/pickup-settings.controller.js";
 import { PickupSettingsService } from "./pickup-settings/pickup-settings.service.js";
 import { ShopHoursController } from "./pickup-settings/shop-hours.controller.js";
@@ -28,10 +29,10 @@ import { TakenMealsModule } from "./taken-meals/taken-meals.module.js";
 @Module({
   imports: [CatalogModule, NotificationsModule, PaymentsModule, TakenMealsModule],
   controllers: [
-    CancellationsController,
     ClosePickupsController,
     CounterSalesController,
     KitchenController,
+    OrderChangesController,
     PickupSettingsController,
     PickupSlotsController,
     PickupsController,
@@ -47,6 +48,7 @@ import { TakenMealsModule } from "./taken-meals/taken-meals.module.js";
     OrderMealsService,
     PickupSettingsService,
     PickupSlotsService,
+    PickupTimeService,
     PickupsService,
     PurchasePaymentsService,
     PurchasesService,

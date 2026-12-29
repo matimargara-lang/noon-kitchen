@@ -62,7 +62,12 @@ export const pickupDaySchema = z.object({ closesAt: timeSchema, slots: z.array(p
 
 export type PickupDay = z.infer<typeof pickupDaySchema>;
 
-/** Si todavía se puede reservar para ese día: hasta las 11:00 del mismo día (RN-02). */
+/** El turno nuevo de un pedido ya hecho (RF-33). */
+export const pickupTimeInputSchema = z.object({ pickupTime: timeSchema });
+
+export type PickupTimeInput = z.infer<typeof pickupTimeInputSchema>;
+
+/** Si todavía se puede reservar, cambiar o cancelar para ese día: hasta las 11:00 (RN-02, RN-09 y RN-20). */
 export function isOpenForOrders(date: string, now: Date): boolean {
   const today = getShopDate(now);
   return date > today || (date === today && getShopTime(now) < ORDER_CUTOFF_TIME);

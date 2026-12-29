@@ -28,14 +28,14 @@ export async function fetchPurchaseOptions(
 ): Promise<PurchaseOptions> {
   const [days, pickupDays] = await Promise.all([
     fetchJson("menu", z.array(menuDaySchema), signal),
-    Promise.all(
-      dates.map(
-        async (date) =>
-          [date, await fetchJson(`pickup-slots/${date}`, pickupDaySchema, signal)] as const,
-      ),
-    ),
+    Promise.all(dates.map(async (date) => [date, await fetchPickupDay(date, signal)] as const)),
   ]);
   return { days, pickupDays: new Map(pickupDays) };
+}
+
+/** Los turnos de un día, con los lugares que quedan. */
+export async function fetchPickupDay(date: string, signal?: AbortSignal): Promise<PickupDay> {
+  return fetchJson(`pickup-slots/${date}`, pickupDaySchema, signal);
 }
 
 export async function createPurchase(input: PurchaseInput): Promise<PendingPurchase> {
@@ -60,6 +60,15 @@ export async function fetchPurchase(
 
 export async function fetchOrders(signal?: AbortSignal): Promise<CustomerOrder[]> {
   return fetchJson("orders", z.array(customerOrderSchema), signal);
+}
+
+/** Pasa un pedido a otro turno del mismo día. */
+export async function changePickupTime(orderId: string, pickupTime: string): Promise<void> {
+  await sendJson({
+    method: "PUT",
+    path: `orders/${encodeURIComponent(orderId)}/pickup-time`,
+    body: { pickupTime },
+  });
 }
 
 /** Cancela un pedido en término. Repetirlo no devuelve la plata dos veces. */

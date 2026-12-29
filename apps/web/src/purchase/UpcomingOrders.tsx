@@ -4,10 +4,11 @@ import { ChangeMessages } from "../ui/ChangeMessages.js";
 import { formatLongDate } from "../ui/format-date.js";
 import { formatPrice } from "../ui/format-price.js";
 import { useChange } from "../ui/use-change.js";
-import { CancelOption } from "./CancelOption.js";
 import { CancelOrderDialog } from "./CancelOrderDialog.js";
+import { ChangeTimeDialog } from "./ChangeTimeDialog.js";
+import { OrderOptions } from "./OrderOptions.js";
 import { OrderTicket } from "./OrderTicket.js";
-import { cancelOrder } from "./purchase-api.js";
+import { cancelOrder, changePickupTime } from "./purchase-api.js";
 
 interface UpcomingOrdersProps {
   orders: CustomerOrder[];
@@ -15,20 +16,43 @@ interface UpcomingOrdersProps {
   onChanged: () => Promise<void>;
 }
 
-/** Pedidos que faltan retirar, con la opción de cancelarlos (RF-30). */
-export function UpcomingOrders({ orders, onChanged }: UpcomingOrdersProps) {
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
-  const { notice, problem, isBusy, apply } = useChange();
-  const cancelling = orders.find((order) => order.id === cancellingId);
+/** La ventana abierta y de qué pedido es. */
+interface OpenDialog {
+  kind: "time" | "cancellation";
+  orderId: string;
+}
 
-  async function handleConfirm({ id, date, total }: CustomerOrder): Promise<void> {
-    await apply(
-      async () => {
-        await cancelOrder(id);
-        setCancellingId(null);
-        await onChanged();
-      },
+/** Pedidos que faltan retirar, con la opción de cambiar su horario o cancelarlos (RF-30 y RF-33). */
+export function UpcomingOrders({ orders, onChanged }: UpcomingOrdersProps) {
+  const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
+  const { notice, problem, isBusy, apply, clear } = useChange();
+  const selected = orders.find((order) => order.id === openDialog?.orderId);
+
+  function handleOpen(kind: OpenDialog["kind"], orderId: string): void {
+    clear();
+    setOpenDialog({ kind, orderId });
+  }
+
+  /** Hace el cambio, cierra la ventana y muestra cómo quedaron los pedidos. */
+  function applyToOrder(change: () => Promise<void>, doneNotice: string): Promise<boolean> {
+    return apply(async () => {
+      await change();
+      setOpenDialog(null);
+      await onChanged();
+    }, doneNotice);
+  }
+
+  async function handleCancel({ id, date, total }: CustomerOrder): Promise<void> {
+    await applyToOrder(
+      () => cancelOrder(id),
       `Cancelaste el pedido del ${formatLongDate(date)}. Te devolvemos ${formatPrice(total)} por el mismo medio de pago.`,
+    );
+  }
+
+  function handleSaveTime({ id, date }: CustomerOrder, pickupTime: string): Promise<boolean> {
+    return applyToOrder(
+      () => changePickupTime(id, pickupTime),
+      `Listo: el ${formatLongDate(date)} retirás a las ${pickupTime}, con el mismo código.`,
     );
   }
 
@@ -39,20 +63,33 @@ export function UpcomingOrders({ orders, onChanged }: UpcomingOrdersProps) {
           {orders.map((order) => (
             <li key={order.id}>
               <OrderTicket order={order}>
-                <CancelOption order={order} onSelect={() => setCancellingId(order.id)} />
+                <OrderOptions
+                  order={order}
+                  onChangeTime={() => handleOpen("time", order.id)}
+                  onCancel={() => handleOpen("cancellation", order.id)}
+                />
               </OrderTicket>
             </li>
           ))}
         </ul>
       )}
       <ChangeMessages notice={notice} problem={null} />
-      {cancelling && (
-        <CancelOrderDialog
-          order={cancelling}
+      {selected && openDialog?.kind === "time" && (
+        <ChangeTimeDialog
+          order={selected}
           problem={problem}
           isBusy={isBusy}
-          onConfirm={() => void handleConfirm(cancelling)}
-          onClose={() => setCancellingId(null)}
+          onSave={(pickupTime) => handleSaveTime(selected, pickupTime)}
+          onClose={() => setOpenDialog(null)}
+        />
+      )}
+      {selected && openDialog?.kind === "cancellation" && (
+        <CancelOrderDialog
+          order={selected}
+          problem={problem}
+          isBusy={isBusy}
+          onConfirm={() => void handleCancel(selected)}
+          onClose={() => setOpenDialog(null)}
         />
       )}
     </div>

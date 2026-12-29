@@ -14,7 +14,7 @@ La aplicación permite elegir los platos y un turno de retiro, y pagar por adela
 
 ## Estado
 
-En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar, recibir un código por cada pedido y cancelarlo hasta las 11:00 del día del retiro, con reembolso. La cocina ve cuánto preparar y marca los pedidos listos; el mostrador los busca por su código, los entrega y registra las ventas sin reserva, con el mismo stock que la web. **Los pagos son simulados**: Mercado Pago llega más adelante.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar, recibir un código por cada pedido y, hasta las 11:00 del día del retiro, cambiar su horario o cancelarlo con reembolso. La cocina ve cuánto preparar y marca los pedidos listos; el mostrador los busca por su código, los entrega y registra las ventas sin reserva, con el mismo stock que la web. **Los pagos son simulados**: Mercado Pago llega más adelante.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
