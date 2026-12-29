@@ -8,7 +8,6 @@ import {
 } from "@noon-kitchen/contracts";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { PublicMenuService } from "../src/modules/catalog/menus/public-menu.service.js";
-import { PurchasePaymentsService } from "../src/modules/orders/index.js";
 import {
   PAYMENT_GATEWAY,
   type PaymentGateway,
@@ -135,8 +134,8 @@ async function findAvailable(date: string): Promise<number | undefined> {
   return (await app.get(PublicMenuService).findFrom(date))[0]?.dishes[0]?.available;
 }
 
-function runTask(): Promise<void> {
-  return app.get(PurchasePaymentsService).settlePending(new Date());
+async function runTask(): Promise<void> {
+  expect((await app.runTask("tasks/settle-purchases")).status).toBe(204);
 }
 
 it("confirma cada pedido con su código cuando el pago se acredita", async () => {

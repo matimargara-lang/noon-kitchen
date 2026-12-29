@@ -24,7 +24,8 @@ export class DemoAccessController {
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<void> {
     const current = await this.sessionReader.read(request.headers);
-    const cookies = await this.demoAccessService.enter(role, current?.id ?? null);
+    const visit = { role, currentUserId: current?.id ?? null };
+    const cookies = await this.demoAccessService.enter(visit, new Date());
     response.setHeader("set-cookie", cookies);
   }
 }

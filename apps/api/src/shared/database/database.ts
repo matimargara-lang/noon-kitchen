@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -25,5 +26,7 @@ export function createDatabase(url: string): Database {
   pool.on("error", (error) => {
     console.error("Se perdió una conexión con la base:", error.message);
   });
+  // Vercel duerme la función entre pedidos: antes de eso cierra las conexiones sin usar. Afuera de Vercel no hace nada.
+  attachDatabasePool(pool);
   return drizzle(pool);
 }

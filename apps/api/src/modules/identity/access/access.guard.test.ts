@@ -4,7 +4,7 @@ import { Controller, Get, type INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { DatabaseModule } from "../../../shared/database/index.js";
-import { AllowRoles, Public } from "../../../shared/auth/index.js";
+import { AllowRoles, Public, SchedulerOnly } from "../../../shared/auth/index.js";
 import { IdentityModule } from "../index.js";
 import { SESSION_READER, type SessionReader } from "./session-reader.js";
 
@@ -26,6 +26,12 @@ class ExampleController {
   @Get("pickups")
   pickups(): string {
     return "retiros";
+  }
+
+  @SchedulerOnly()
+  @Get("task")
+  task(): string {
+    return "tarea";
   }
 
   @Get("forgotten")
@@ -89,6 +95,14 @@ it("deja entrar a cualquiera de los roles permitidos", async () => {
   expect(await statusOf("pickups", "counter")).toBe(200);
   expect(await statusOf("pickups", "admin")).toBe(200);
   expect(await statusOf("pickups", "customer")).toBe(403);
+});
+
+it("deja correr una tarea solo con su clave, y no al administrador", async () => {
+  const headers = { authorization: "Bearer clave-de-las-tareas" };
+
+  expect((await fetch(`${url}/task`, { headers })).status).toBe(200);
+  expect(await statusOf("task")).toBe(401);
+  expect(await statusOf("task", "admin")).toBe(401);
 });
 
 it("cierra una ruta que no dice quién puede usarla, incluso al administrador", async () => {

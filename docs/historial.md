@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.37 | 29/12/2026 | Queda listo para publicar en Vercel: dos servicios en un proyecto, intentos contados en la base, tareas con clave y renovación diaria (RF-81). Se suman D-50 a D-53; cambian D-16, R-08 y la medida de RNF-08. Se cierran P-14 y P-15. |
 | 1.36 | 29/12/2026 | Una pantalla de la demo lanza 20 compras a la vez sobre la última vianda y muestra que solo una la consigue (RF-84). Se suma D-49. |
 | 1.35 | 29/12/2026 | La demo tiene datos de ejemplo y un comando que los vuelve a su estado inicial (RF-81). Se suman D-47 y D-48. |
 | 1.34 | 29/12/2026 | Se puede entrar a la demo como cliente o administrador sin registrarse, y todas las pantallas avisan que es una demo (RF-80 y RF-85). Se suman D-45 y D-46. |
@@ -66,6 +67,8 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | P-11 | ¿Qué pasa si el local no abre un día con reservas? | Reembolso total y aviso por email. | RN-32, RF-37, RF-62 |
 | P-12 | ¿Qué rendimiento, disponibilidad y accesibilidad se esperan? | Se fijaron tres métricas. | RNF-05 a RNF-07 |
 | P-13 | ¿Dónde se hospeda la aplicación? | En Vercel, con la base en Neon. | D-17 |
+| P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Aparte, en el mismo proyecto y con la misma dirección. | D-50 |
+| P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? | En PostgreSQL. | D-51 |
 | P-16 | ¿Qué se puede cambiar de un menú ya publicado? | Todo, sin tocar lo que ya se reservó. | RN-33, RN-34, RN-35 |
 
 ## Decisiones reemplazadas

@@ -86,6 +86,15 @@ it("borra las cuentas y los platos de los visitantes, y vuelve a la configuraci�
   expect(await read("stock-settings", admin)).toEqual({ counterPercent: 30 });
 });
 
+it("si la llaman dos veces a la vez, los datos quedan cargados una sola", async () => {
+  const demoDataService = app.get(DemoDataService);
+
+  await Promise.all([demoDataService.reset(MONDAY_MORNING), demoDataService.reset(MONDAY_MORNING)]);
+
+  const dishes = await read<Dish[]>("dishes", await enter("admin"));
+  expect(dishes.map((dish) => dish.name).toSorted()).toEqual(DISH_NAMES.toSorted());
+});
+
 it.each([
   ["un lunes a la mañana", MONDAY_MORNING],
   ["un viernes después del cierre", new Date("2027-01-01T18:00:00Z")],

@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "nest start --watch --env-file ../../.env",
     "build": "nest build",
@@ -10,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "tsx --env-file=../../.env node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "tsx --env-file=../../.env node_modules/drizzle-kit/bin.cjs migrate",
+    "db:migrate": "tsx --env-file-if-exists=../../.env node_modules/drizzle-kit/bin.cjs migrate",
     "demo:reset": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/modules/demo/sample-data/reset-demo.command.js",
     "admin:create": "tsx --env-file=../../.env src/modules/identity/accounts/create-admin.command.ts"
   },
@@ -19,6 +22,7 @@
     "@nestjs/core": "^12.7.6",
     "@nestjs/platform-express": "^12.7.6",
     "@noon-kitchen/contracts": "workspace:*",
+    "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",

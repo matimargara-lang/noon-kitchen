@@ -11,7 +11,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(env));
   configureApp(app);
   await app.listen(env.API_PORT);
-  startTasks(app);
+  if (!env.VERCEL) startTasks(app);
 }
 
 await bootstrap();

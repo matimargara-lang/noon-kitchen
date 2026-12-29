@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.36 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.37 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -149,7 +149,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Estilos | Tailwind CSS | Diseño pensado primero para celular. |
 | Base de datos | PostgreSQL | Todos los datos, con transacciones y bloqueos para stock y cupos. |
 | Acceso a datos | Drizzle ORM | Esquema en TypeScript y migraciones versionadas. |
-| Tareas programadas | Un reloj de Node (`start-tasks.ts`) | Vencimiento de pagos, recordatorios y pedidos no retirados (D-16). |
+| Tareas programadas | Un reloj de Node en localhost (`start-tasks.ts`); Vercel Schedules en la versión publicada | Vencimiento de pagos, recordatorios y pedidos no retirados (D-16). |
 | Autenticación | Better Auth | Cuentas y sesiones. Los permisos por rol los controla el servidor. |
 | Validación | Zod | Mismas reglas en el formulario y en el servidor. |
 | Tests | Vitest · Testcontainers · Playwright | Lógica, integración contra un PostgreSQL real y recorridos completos. |
@@ -299,7 +299,7 @@ Solo con el modo demo activado (D-18).
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: cliente y administrador. Mostrador y cocina, con sus pantallas (fase 4) | `demo/access`, `DemoPage` |
-| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: hoy se renueva con un comando. Falta que corra sola cada día, al publicar. Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data` |
+| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: corre sola cada día en la versión publicada; falta publicarla. En localhost se renueva con un comando. Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data`, `scheduled-tasks` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Hecho | `demo-concurrency`, `one-sale-stock`, `describe-result` |
@@ -447,7 +447,7 @@ Escenario: Veinte compras a la vez
 | RNF-05 | Rendimiento | El menú carga rápido en un celular con conexión móvil. | Contenido principal visible en 2,5 s o menos, con la base ya activa | Lighthouse, perfil móvil |
 | RNF-06 | Disponibilidad | La web funciona en el horario en que se reserva y se retira. | 99,5 % mensual, de lunes a viernes de 8:00 a 15:00 | Monitoreo externo |
 | RNF-07 | Accesibilidad | Cualquier persona puede reservar, también con teclado o lector de pantalla. | WCAG 2.2 nivel AA, sin errores automáticos | Herramienta automática y revisión manual |
-| RNF-08 | Privacidad | La demo no expone datos de otros visitantes. | 0 emails completos de otras personas a la vista; todo se borra en 24 horas o menos | Tests de integración |
+| RNF-08 | Privacidad | La demo no expone datos de otros visitantes. | 0 emails completos de otras personas a la vista; todo se borra una vez por día, con hasta 15 minutos de demora | Tests de integración |
 
 ---
 
@@ -606,6 +606,7 @@ erDiagram
     uuid visitante_id PK
     text rol PK
     uuid usuario_id FK
+    timestamp creada_en
   }
   PRUEBA_CONCURRENCIA {
     int id PK "elige la semana de la prueba"
@@ -643,7 +644,7 @@ erDiagram
 - Cada compra tiene un solo pago abierto a la vez, y cada pago se devuelve una sola vez.
 - Cada aviso de Mercado Pago se identifica por su `id_externo`: si llega dos veces, se procesa una (RNF-02).
 - Los montos son decimales exactos, y las fechas y horas se interpretan en la zona horaria del local.
-- Better Auth agrega sus propias tablas de sesiones y credenciales, que no se detallan acá.
+- Better Auth agrega sus propias tablas de sesiones, credenciales e intentos, que no se detallan acá.
 
 ### Qué módulo es dueño de cada tabla
 
@@ -699,9 +700,9 @@ Mercado Pago y Resend se usan desde el servidor, detrás de un adapter (D-10). D
 | --- | --- | --- | --- | --- | --- |
 | Mercado Pago (Checkout Pro) | Cobrar las reservas y reembolsarlas. Se puede pagar con tarjeta [sin tener cuenta](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/overview). | Access Token, solo en el servidor. Los avisos se validan con la firma `x-signature`. | Reembolso total o parcial [hasta 180 días](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/refunds-cancellations) después del pago, con saldo en la cuenta. | No se puede pagar y se informa; el menú y los pedidos ya hechos siguen funcionando. Un reembolso fallido se reintenta (RF-38). | RF-23, RF-24, RF-31, RF-36, RF-37, RF-38 |
 | Resend (apagado en la demo) | Recordatorios, avisos de cambios y recuperación de contraseña. | API key, solo en el servidor. | Plan gratis: [3.000 emails por mes y 100 por día](https://resend.com/pricing). Para escribirle a otras personas exige [un dominio propio](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). | El envío se reintenta; el estado del pedido siempre se ve en la web. | RF-05, RF-60, RF-61, RF-62 |
-| Vercel | Alojar la aplicación y renovar los datos de la demo una vez por día. | Cuenta del proyecto. | [Una vez por día por tarea](https://vercel.com/docs/cron-jobs/usage-and-pricing) en el plan gratis. | La web no está disponible; lo avisa el monitoreo. | RF-81, RNF-06 |
+| Vercel | Alojar la web y la API, y disparar las tareas programadas (D-50, D-52). | Cuenta del proyecto. Las tareas llegan con una clave propia. | Plan gratis: tareas [como mínimo cada 15 minutos, y pueden salir hasta 15 minutos tarde](https://vercel.com/docs/schedules/limits). Consultado el 29/12/2026. | La web no está disponible; lo avisa el monitoreo. Si solo fallan las tareas, los vencimientos siguen bien (D-16). | RF-36, RF-42, RF-60, RF-81, RNF-06 |
 | Neon | La base publicada. | Dirección con usuario, solo en el servidor. | Plan gratis: [100 horas de cómputo por mes, 1 GB y 5 GB de tráfico](https://neon.com/docs/introduction/plans). Se suspende a los 5 minutos sin uso. | Si se agota el cómputo, la web no funciona hasta el mes siguiente. | RNF-06 |
-| GitHub Actions | CI y disparar las tareas programadas de la versión publicada. | Clave propia para la ruta de tareas. | [Gratis en repositorios públicos](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Como mínimo [cada 5 minutos, y puede demorarse](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows). | Los recordatorios salen tarde; los vencimientos siguen bien (D-16). | RF-36, RF-42, RF-60 |
+| GitHub Actions | CI. | — | [Gratis en repositorios públicos](https://docs.github.com/en/billing/concepts/product-billing/github-actions). | No se controla el cambio; la versión publicada no se afecta. | — |
 
 **Avisos de pago:** Mercado Pago espera la respuesta [22 segundos](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/additional-content/your-integrations/notifications/webhooks) y, si no la recibe, reintenta cada 15 minutos. Eso es más que los 10 minutos que dura la compra (RN-29), así que la app no depende solo del aviso: consulta el pago cuando el cliente vuelve a la web y antes de dar por vencida una compra. En localhost los avisos no llegan, salvo con un túnel, así que esa consulta es la que confirma el pago.
 
@@ -715,9 +716,8 @@ Estimado como si el local usara la aplicación, con unas 60 viandas por día. Co
 | --- | --- | --- | --- |
 | Mercado Pago | Al pagar, al recibir un aviso, al vencer una compra y al reembolsar. | Hasta 42 compras por día. | Sobra para este volumen. |
 | Resend | Un recordatorio por pedido, más cambios y contraseñas. | Hasta 42 recordatorios por día, unos 920 por mes. | Alcanza con margen: aun con los 56 pedidos que admiten los turnos, queda por debajo de 100 por día. |
-| Vercel | En cada visita y una vez por día para renovar los datos. | Una función para toda la aplicación. | Sobra para una demo. |
-| Neon | En cada visita y en cada llamada de las tareas. | Con 0,25 CU, siempre encendida gastaría unas 182 horas de cómputo por mes. Con tareas solo de lunes a viernes de 8:00 a 15:00, unas 38 como máximo, más las visitas. | Alcanza con ese horario; todo el día, no (R-10). |
-| GitHub Actions | Cada 10 minutos, de lunes a viernes de 8:00 a 15:00. | Unas 42 llamadas por día. | Gratis mientras el repositorio sea público. |
+| Vercel | En cada visita, una vez por día para renovar los datos y cada 15 minutos para las tareas, de lunes a viernes de 8:00 a 16:00. | Archivos estáticos y una función para toda la API. Unas 730 tareas por mes, de 5.000. | Sobra para una demo. |
+| Neon | En cada visita y en cada llamada de las tareas. | Con 0,25 CU, siempre encendida gastaría unas 182 horas de cómputo por mes. Cada tarea la despierta unos 5 minutos: unas 16 horas por mes, y 44 como máximo si no llegara a dormirse, más las visitas. | Alcanza con ese horario; todo el día, no (R-10). |
 
 ---
 
@@ -756,7 +756,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-10 — Adapters para los servicios externos.** Cada proveedor va detrás de una interfaz propia (`PaymentGateway`, `EmailSender`), con un adapter real y otro simulado para desarrollo y tests. La base de datos no lleva adapter. Alternativa: llamar al proveedor directo desde los módulos. Motivo: sumar, cambiar o sacar un servicio sin tocar las reglas de negocio. · Sección 6.2
 - **D-11 — NestJS con React.** Alternativa: Next.js. Motivo: hay mucho trabajo de backend (tareas programadas, avisos de pago y concurrencia), y los módulos y la inyección de dependencias de NestJS encajan con D-09 y D-10. · Sección 2.4
 - **D-14 — Demo con pagos de prueba.** La aplicación usa credenciales de prueba de Mercado Pago y datos ficticios, y lo aclara a la vista. Alternativa: cobrar de verdad. Motivo: es un proyecto de portafolio y el negocio no existe. · RF-23
-- **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara un reloj de Node cada minuto: es una sola tarea y no justifica sumar `@nestjs/schedule`; publicada, GitHub Actions llama cada 10 minutos a una ruta protegida con una clave, solo en el horario del local. Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
+- **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara un reloj de Node cada minuto: es una sola tarea y no justifica sumar `@nestjs/schedule`; publicada, llega como un pedido a una ruta protegida con una clave (D-52). Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
 - **D-20 — Un repositorio con varios paquetes.** `apps/api` (NestJS), `apps/web` (React) y `packages/contracts` (lo que usan los dos: validaciones y límites), con los workspaces de pnpm. Alternativas: un solo paquete, que mezcla las dependencias del servidor y del navegador; o dos repositorios, que obligan a publicar lo compartido y a coordinar versiones. Motivo: cada regla compartida se cambia en un solo lugar y en el mismo commit. · D-09, RN-28
 - **D-21 — Rutas cerradas por defecto.** Un control único revisa todas las rutas de la API: la que no dice quién puede usarla queda cerrada, incluso para el administrador. El control vive en `identity`; las marcas (`@Public`, `@AllowRoles`), en `shared`, para que ningún módulo dependa de `identity`. Alternativa: proteger cada ruta a mano. Motivo: si alguien se olvida, la ruta falla cerrada y se nota, en lugar de quedar abierta sin que nadie lo sepa. · RF-03, RNF-03
 - **D-22 — El primer administrador se crea con un comando.** `pnpm admin:create` escribe directo en la base, y ninguna ruta de la API permite crear ese rol. Alternativas: que lo sea la primera persona que se registra, o una página oculta. Motivo: en las dos podría quedarse con el rol alguien ajeno al local; el comando exige tener acceso a la base. · RF-03, RF-04
@@ -787,6 +787,10 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-47 — La renovación de la demo borra todo y carga los datos por los mismos servicios que usa la web.** Se vacían todas las tablas menos las que carga una migración: así, una tabla nueva también se vacía sin que nadie se acuerde. Al entrar por los servicios, los datos de ejemplo cumplen las mismas reglas que los reales. Durante unos segundos la demo queda sin menú, y si se corta, se repite. Alternativas: restaurar una copia de la base, más rápida, pero con fechas fijas que vencen; o marcar qué cargó cada visitante, que obliga a los demás módulos a saber que existe la demo. · RF-81, RNF-08
 - **D-48 — En local, la demo se renueva solo a mano.** `pnpm demo:reset` dice qué base va a borrar y pide escribir «borrar». Alternativa: que corra sola también en local, que borraría sin aviso lo que cargó quien programa. · RF-81
 - **D-49 — La prueba de concurrencia hace compras reales en una semana de 1900.** Usa los mismos servicios que la web, con la hora puesta en esa fecha. El menú solo muestra de hoy en adelante, así que nadie ve ese plato, y ningún otro módulo sabe que la prueba existe. Cada una usa su propia semana, para que dos visitantes no se mezclen. Alternativas: marcar los platos de prueba, que obliga al catálogo y a los pedidos a excluirlos en cada consulta; o una animación con el resultado fijo, que no prueba nada. · RF-84, RNF-01
+- **D-50 — La web y la API son dos servicios de un mismo proyecto de Vercel.** La web se entrega como archivos estáticos y la API corre como una función; `vercel.json` manda `/api` a una y el resto a la otra. Comparten dirección, así que la cookie funciona igual que en localhost, y se publican juntas. [Services](https://vercel.com/docs/services) está en beta: si cambiara, se toca solo ese archivo. Alternativas: que NestJS entregue también la web, que gastaría una función por cada archivo; o dos proyectos, que se publican por separado y pueden quedar desparejos. · RNF-05, RNF-06
+- **D-51 — Los intentos se cuentan en PostgreSQL.** Better Auth guarda cuántas veces se llamó a cada ruta desde cada dirección: 3 inicios de sesión cada 10 segundos. En la demo, además, se crean hasta 20 cuentas por minuto entre todos los visitantes. Alternativas: contar en memoria, que en Vercel da una cuenta distinta en cada copia de la aplicación; o Redis, más rápido, pero otro servicio para mantener. · RF-02, RF-80, RNF-03
+- **D-52 — Las tareas publicadas las dispara Vercel Schedules.** Llama a `/api/tasks/…` con la clave `CRON_SECRET`; sin ella no pasa nadie, ni el administrador. Una tarea que llega dos veces no rompe nada: la renovación espera su turno. También está en beta, y se cambia sin tocar el código. Alternativas: GitHub Actions, que era el plan y se apaga a los 60 días sin actividad en el repositorio; o los Cron Jobs de Vercel, que en el plan gratis corren una vez por día. · RF-27, RF-81, RNF-08
+- **D-53 — Se publica solo `main`, y las tablas se actualizan al compilar.** Así nadie se conecta a la base publicada desde su computadora ni se olvida una migración. Si la migración falla, sigue en pie la versión anterior; por eso una migración no puede romper el código que ya está publicado. Las otras ramas no se publican, porque usarían la misma base. Alternativas: correr las migraciones a mano, o una base por rama, que se justifica con más gente en el proyecto. · RNF-06
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -812,6 +816,10 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
 | Pruebas de concurrencia | 4 por minuto, entre todos los visitantes | `concurrency.service.ts` | RF-84 |
+| Cuentas nuevas en la demo | 20 por minuto, entre todos los visitantes | `demo-access.service.ts` | RF-80 |
+| Inicios de sesión | 3 cada 10 segundos por dirección (valor de Better Auth) | `auth.ts` | RF-02 |
+| Renovación de la demo | Todos los días a las 5:00 | `vercel.json` | RF-81 |
+| Tareas publicadas | Cada 15 minutos, de lunes a viernes de 8:00 a 16:00 | `vercel.json` | RF-27 |
 | Tamaño máximo de una foto | 200 KB | `dish-photo.ts` | RF-10 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 
@@ -829,18 +837,16 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | R-04 | No hay saldo en Mercado Pago para reembolsar. | Baja | Alto | El reembolso queda como fallido y el administrador lo reintenta (RF-38). |
 | R-05 | Las etiquetas de alérgenos se cargan mal y alguien se enferma. | Baja | Alto | Etiquetas obligatorias al crear un plato (aunque sea «sin alérgenos») y aviso de consultar en el local ante una alergia. |
 | R-06 | El alcance es grande para una sola persona. | Alta | Medio | Fases que funcionan por separado; desde la fase 4 ya hay algo para mostrar. |
-| R-08 | GitHub Actions demora las tareas, o las apaga a los 60 días sin actividad en el repositorio. | Media | Bajo | Los vencimientos se controlan por fecha (D-16). Revisar el monitoreo y reactivarlas si se apagan. |
+| R-08 | Vercel demora las tareas, o cambia Services o Schedules, que están en beta. | Media | Bajo | Los vencimientos se controlan por fecha (D-16). Lo que depende de Vercel está en `vercel.json`, y las tareas son pedidos comunes que puede hacer cualquier otro servicio. |
 | R-09 | Un visitante desordena la demo o carga algo ofensivo que ven los demás. | Media | Medio | Renovación diaria (RF-81), límites de uso y de largo de texto, y datos de otros ocultos (RNF-08). |
 | R-10 | Se agota el plan gratis de Neon o la primera visita tarda por la base suspendida. | Media | Medio | Tareas solo en horario del local, consultas acotadas y un indicador de carga. |
 
 ### Preguntas abiertas
 
-Las resueltas (P-01 a P-13, P-16) están en `docs/historial.md`.
+Las resueltas (P-01 a P-16) están en `docs/historial.md`.
 
 | Id | Pregunta | Para cuándo |
 | --- | --- | --- |
-| P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Antes de publicar (fase 3) |
-| P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? Better Auth los cuenta en memoria, y en Vercel cada instancia tiene la suya. | Antes de publicar (fase 3) |
 | P-17 | En Vercel, ¿cómo se asegura que salga un email que se envía después de responder? La función puede apagarse antes (D-31). | Antes de enviar emails reales (fase 6) |
 
 ---

@@ -17,11 +17,16 @@ interface RequestOptions {
   body?: object;
   cookie?: string;
   origin?: string;
+  /** Dirección de internet de quien hace el pedido. Si no se indica, es siempre una distinta. */
+  address?: string;
+  authorization?: string;
 }
 
 /** La aplicación completa, encendida para un archivo de tests. */
 export interface TestApp {
   request: (path: string, options?: RequestOptions) => Promise<Response>;
+  /** Llama a una tarea programada con su clave, como lo hace Vercel. */
+  runTask: (path: string) => Promise<Response>;
   /** Un servicio de la aplicación, para probarlo sin pasar por la red. */
   get: <Service>(token: Type<Service> | symbol) => Service;
   /** Los emails que se habrían enviado. */
@@ -60,10 +65,17 @@ export async function startTestApp(
   const url = `${await app.getUrl()}/api`;
 
   function request(path: string, options: RequestOptions = {}): Promise<Response> {
-    const { method = "GET", body, cookie = "", origin = WEB_URL } = options;
+    const { method = "GET", body, cookie = "", origin = WEB_URL, authorization = "" } = options;
+    const { address = createAddress() } = options;
     return fetch(`${url}/${path}`, {
       method,
-      headers: { "content-type": "application/json", origin, cookie },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": address,
+        origin,
+        cookie,
+        authorization,
+      },
       body: body && JSON.stringify(body),
     });
   }
@@ -85,6 +97,8 @@ export async function startTestApp(
 
   return {
     request,
+    runTask: (path) =>
+      request(path, { method: "POST", authorization: `Bearer ${process.env.CRON_SECRET}` }),
     get: (token) => app.get(token),
     sentEmails,
     cookieOf,
@@ -92,6 +106,17 @@ export async function startTestApp(
     customerCookie: cookieOf(signUp),
     close: () => app.close(),
   };
+}
+
+let addressCount = 0;
+
+/**
+ * Una dirección que ningún otro pedido usó. Así, el límite de intentos no frena a los tests que
+ * inician sesión muchas veces seguidas.
+ */
+export function createAddress(): string {
+  addressCount++;
+  return `10.0.${Math.floor(addressCount / 256)}.${addressCount % 256}`;
 }
 
 /** Un JPEG mínimo en base64. `mark` lo distingue de otro. */

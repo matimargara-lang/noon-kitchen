@@ -10,13 +10,14 @@ import { ConcurrencyService } from "./concurrency/concurrency.service.js";
 import { LastMealService } from "./concurrency/last-meal.service.js";
 import { PurchasePayer } from "./purchase-payer.js";
 import { DemoDataService } from "./sample-data/demo-data.service.js";
+import { RenewDemoController } from "./sample-data/renew-demo.controller.js";
 import { SampleMenusService } from "./sample-data/sample-menus.service.js";
 import { SamplePurchasesService } from "./sample-data/sample-purchases.service.js";
 
 /** Lo que solo existe en la versión pública de prueba (D-18). Con `DEMO_MODE` apagado, no se carga. */
 @Module({
   imports: [CatalogModule, IdentityModule, OrdersModule, PaymentsModule],
-  controllers: [ConcurrencyController, DemoAccessController],
+  controllers: [ConcurrencyController, DemoAccessController, RenewDemoController],
   providers: [
     ConcurrencyService,
     DemoAccessService,

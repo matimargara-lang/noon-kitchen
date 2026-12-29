@@ -12,6 +12,7 @@ import { PurchasePaymentsService } from "./purchases/purchase-payments.service.j
 import { PurchasesController } from "./purchases/purchases.controller.js";
 import { PurchasesService } from "./purchases/purchases.service.js";
 import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
+import { SettlePurchasesController } from "./purchases/settle-purchases.controller.js";
 
 /** Reservas, turnos, retiro, mostrador y cocina. */
 @Module({
@@ -20,6 +21,7 @@ import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
     PickupSettingsController,
     PickupSlotsController,
     PurchasesController,
+    SettlePurchasesController,
     ShopHoursController,
   ],
   providers: [

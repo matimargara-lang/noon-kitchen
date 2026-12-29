@@ -5,7 +5,7 @@ const TASK_INTERVAL_MS = 60_000;
 
 /**
  * Resuelve cada minuto lo que quedó pendiente (D-16). La llama solo `main.ts`: los tests piden
- * cada tarea cuando la necesitan, y la versión publicada va a recibir el aviso desde afuera.
+ * cada tarea cuando la necesitan, y en Vercel la dispara `vercel.json` por `/api/tasks`.
  */
 export function startTasks(app: INestApplicationContext): void {
   const logger = new Logger("Tareas");

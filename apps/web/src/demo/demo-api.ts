@@ -7,7 +7,12 @@ import { sendAndRead, sendJson } from "../api/send-json.js";
 
 /** Inicia sesión con ese rol, sin registrarse. */
 export async function enterDemo(role: DemoRole): Promise<void> {
-  await sendJson({ method: "POST", path: "demo/session", body: { role } });
+  await sendJson({
+    method: "POST",
+    path: "demo/session",
+    body: { role },
+    messages: { 429: "Entró mucha gente a la vez. Esperá un minuto y probá de nuevo." },
+  });
 }
 
 /** Lanza las 20 compras simultáneas y devuelve cómo salió cada una. */

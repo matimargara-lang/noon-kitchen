@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { DemoDataService } from "../src/modules/demo/sample-data/demo-data.service.js";
 import { startTestApp, type TestApp } from "./test-app.js";
 
 let demo: TestApp;
@@ -63,6 +64,22 @@ it("rechaza un rol que la demo no ofrece", async () => {
   const response = await demo.request("demo/session", { method: "POST", body: { role: "owner" } });
 
   expect(response.status).toBe(400);
+});
+
+it("crea hasta 20 cuentas por minuto, y quien ya tiene la suya entra igual", async () => {
+  const now = new Date("2026-12-28T12:00:00Z");
+  vi.useFakeTimers({ toFake: ["Date"], now });
+  await demo.get(DemoDataService).reset(now);
+  const customer = await enter("customer");
+  await Promise.all(Array.from({ length: 19 }, () => enter("customer")));
+
+  const rejected = await demo.request("demo/session", { method: "POST", body: { role: "admin" } });
+  expect(rejected.status).toBe(429);
+  expect(await findUser(await enter("customer", customer))).toEqual(await findUser(customer));
+
+  vi.setSystemTime(now.getTime() + 60_001);
+  expect(await findUser(await enter("admin"))).toMatchObject({ role: "admin" });
+  vi.useRealTimers();
 });
 
 it("no existe si el modo demo está apagado", async () => {
