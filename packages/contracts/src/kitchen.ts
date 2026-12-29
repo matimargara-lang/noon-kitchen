@@ -10,7 +10,10 @@ export const kitchenOrderSchema = z.object({
   code: z.string(),
   pickupTime: timeSchema,
   status: orderStatusSchema.exclude(["pending_payment", "cancelled"]),
+  /** Lo que hay que preparar. No incluye los platos que faltan. */
   meals: z.array(orderMealSchema),
+  /** Lo que no se puede preparar: hasta que el cliente elija, el pedido no se puede terminar. */
+  missingMeals: z.array(orderMealSchema),
 });
 
 export type KitchenOrder = z.infer<typeof kitchenOrderSchema>;

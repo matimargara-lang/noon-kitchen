@@ -1,10 +1,18 @@
 import { Module } from "@nestjs/common";
 import { ConsoleEmailSender } from "./email/console-email-sender.js";
-import { EMAIL_SENDER } from "./email/email-sender.js";
+import { EMAIL_SENDER, EMAIL_SENDER_REPLACEMENT, type EmailSender } from "./email/email-sender.js";
+import { EmailOutbox } from "./outbox/email-outbox.js";
 
 /** Avisos por email. */
 @Module({
-  providers: [{ provide: EMAIL_SENDER, useClass: ConsoleEmailSender }],
-  exports: [EMAIL_SENDER],
+  providers: [
+    EmailOutbox,
+    {
+      provide: EMAIL_SENDER,
+      useFactory: (replacement?: EmailSender) => replacement ?? new ConsoleEmailSender(),
+      inject: [{ token: EMAIL_SENDER_REPLACEMENT, optional: true }],
+    },
+  ],
+  exports: [EMAIL_SENDER, EmailOutbox],
 })
 export class NotificationsModule {}

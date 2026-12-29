@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.42 (29/12/2026) · **App:** — · **Sigue:** fase 5 (Cancelaciones, cambios y avisos).
+**Versión:** 1.43 (29/12/2026) · **App:** — · **Sigue:** fase 6 (Servicios reales).
 
 Reglas del documento:
 
@@ -97,10 +97,11 @@ flowchart TB
   API --> CA["catalog<br/>platos, menú y stock"]
   API --> RE["reports<br/>ventas, sobrantes y no retirados"]
   API --> DE["demo<br/>accesos, datos ficticios<br/>y bandeja de emails"]
-  DE --> ID & OR & CA & PA
+  DE --> ID & OR & CA & PA & NO
   OR --> CA
   OR --> PA["payments<br/>cobros y reembolsos"]
   OR --> NO["notifications<br/>emails"]
+  OR --> ID
   ID --> NO
   RE --> OR
   RE --> CA
@@ -108,7 +109,7 @@ flowchart TB
   NO --> ES["EmailSender<br/>interfaz"]
   PG --> MP["Mercado Pago<br/>y pagos simulados"]
   ES --> RS["Resend, consola<br/>o bandeja de la demo"]
-  ID & OR & CA & PA & DE --> DB[("PostgreSQL")]
+  ID & OR & CA & PA & NO & DE --> DB[("PostgreSQL")]
 ```
 
 Reglas de la arquitectura:
@@ -118,7 +119,8 @@ Reglas de la arquitectura:
 - `payments` no conoce a `orders`: `orders` le pregunta cómo salió un pago y decide qué hacer con el pedido (D-41).
 - `catalog` no conoce a `orders`: le pide cuántas viandas se reservaron y se vendieron por una interfaz propia (D-39).
 - Tomar las viandas y el lugar en el turno es una sola transacción: se guardan los dos o ninguno (RNF-01).
-- Los vencimientos, los recordatorios y el cierre de las 15:00 son tareas que se pueden repetir sin efectos dobles (D-16). Una compra vencida o un pedido fuera de hora se reconocen por su fecha, aunque la tarea todavía no haya corrido.
+- Los vencimientos, los recordatorios, las fallas del local y el cierre de las 15:00 son tareas que se pueden repetir sin efectos dobles (D-16). Una compra vencida o un pedido fuera de hora se reconocen por su fecha, aunque la tarea todavía no haya corrido.
+- Un aviso se anota en la misma transacción que el cambio que lo causa y se envía después (D-64).
 - `demo` usa a los demás módulos por su API pública y se apaga por configuración. Ningún otro módulo sabe que existe.
 
 ### 2.2 Actores y permisos
@@ -225,7 +227,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36, RN-37 | Hecho | `menus`, `week-days` |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho | `menus`, `orders` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Hecho | `stock-settings`, `stock` |
-| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
+| RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 | `closed-days` |
 | RF-15 | El administrador configura el horario de retiro, y la duración y el cupo de los turnos. | RN-04, RN-38 | Hecho. La portada y el pie muestran el horario configurado | `pickup-settings`, `pickup` |
 | RF-16 | Ver el menú de cada día publicado, con la foto de cada plato y lo que queda disponible para reservar. | RN-01, RN-18, RN-27, RN-37 | Hecho | `public-menu` |
 | RF-17 | Filtrar el menú por alérgenos y tipo de dieta (vegetariano, sin gluten). | RN-24 | Hecho | `menu-filters` |
@@ -248,14 +250,14 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-30 | Cancelar un pedido desde la web hasta la hora de cierre. | RN-09, RN-10, RN-11 | Hecho | `cancellations`, `find-change-problem` |
-| RF-31 | Reembolsar automáticamente por el mismo medio de pago. | RN-09, RN-12, RN-29, RN-30, RN-32 | En curso: al cancelar el cliente y al pagar tarde. Faltan un plato no disponible (RF-35) y un día sin atención (RF-37) | `cancellations`, `payments` |
+| RF-31 | Reembolsar automáticamente por el mismo medio de pago. | RN-09, RN-12, RN-29, RN-30, RN-32 | Hecho con pagos simulados. Mercado Pago, en la fase 6 | `cancellations`, `payments`, `shop-failures` |
 | RF-32 | Devolver al stock las viandas canceladas en término. | RN-25 | Hecho | `cancellations` |
 | RF-33 | Cambiar el turno de un pedido. | RN-20 | Hecho | `pickup-time`, `find-change-problem` |
-| RF-34 | El administrador marca un plato reservado como no disponible. | RN-12 | Pendiente (fase 5) | — |
-| RF-35 | El cliente elige otro plato o el reembolso cuando el local no puede cumplir. | RN-12, RN-30 | Pendiente (fase 5) | — |
-| RF-36 | Reembolsar automáticamente a quien no responde a un cambio de plato. | RN-22 | Pendiente (fase 5) | — |
-| RF-37 | Cancelar y reembolsar todos los pedidos de un día en que el local no abre. | RN-32 | Pendiente (fase 5) | — |
-| RF-38 | El administrador ve los reembolsos fallidos y los reintenta. | RN-09, RN-12, RN-32 | Pendiente (fase 5) | — |
+| RF-34 | El administrador marca un plato reservado como no disponible. | RN-12 | Hecho | `shop-failures` |
+| RF-35 | El cliente elige otro plato o el reembolso cuando el local no puede cumplir. | RN-12, RN-30 | Hecho | `shop-failures`, `settle-replacement` |
+| RF-36 | Reembolsar automáticamente a quien no responde a un cambio de plato. | RN-22 | Hecho | `shop-failures`, `scheduled-tasks` |
+| RF-37 | Cancelar y reembolsar todos los pedidos de un día en que el local no abre. | RN-32 | Hecho | `shop-failures`, `closed-days` |
+| RF-38 | El administrador ve los reembolsos fallidos y los reintenta. | RN-09, RN-12, RN-32 | Hecho | `failed-refunds` |
 
 ### 3.5 Retiro y mostrador
 
@@ -279,9 +281,9 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-60 | Enviar un recordatorio por email antes del turno. | RN-23 | Pendiente (fase 5) | — |
-| RF-61 | Avisar por email cuando un plato reservado no está disponible. | RN-12, RN-23 | Pendiente (fase 5) | — |
-| RF-62 | Avisar por email cuando se cancela un día porque el local no abre. | RN-32 | Pendiente (fase 5) | — |
+| RF-60 | Enviar un recordatorio por email antes del turno. | RN-23 | Hecho. Con emails reales en la fase 6 | `reminders` |
+| RF-61 | Avisar por email cuando un plato reservado no está disponible. | RN-12, RN-23 | Hecho. Con emails reales en la fase 6 | `shop-failures` |
+| RF-62 | Avisar por email cuando se cancela un día porque el local no abre. | RN-32 | Hecho. Con emails reales en la fase 6 | `shop-failures` |
 
 ### 3.8 Reportes
 
@@ -301,7 +303,7 @@ Solo con el modo demo activado (D-18).
 | RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | Hecho | `demo/access`, `DemoPage` |
 | RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: en localhost se renueva con un comando. La renovación diaria está lista y empieza al publicar (fase 7). | `demo-data`, `scheduled-tasks` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
-| RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
+| RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de sus cuentas. | RN-23 | Hecho | `demo-emails`, `split-links` |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Hecho | `demo-concurrency`, `one-sale-stock`, `describe-result` |
 | RF-85 | Avisar en todas las pantallas que es una demo y que no hay que cargar datos reales. | — | Hecho | `DemoBanner` |
 
@@ -526,6 +528,7 @@ erDiagram
   DIA_DE_RETIRO ||--o{ PEDIDO : recibe
   PEDIDO ||--|{ LINEA_PEDIDO : contiene
   PEDIDO ||--o{ REEMBOLSO : origina
+  LINEA_PEDIDO ||--o| REEMBOLSO : origina
   PLATO_DEL_DIA ||--o{ LINEA_PEDIDO : "se reserva en"
   VENTA_MOSTRADOR ||--|{ LINEA_VENTA : contiene
   PLATO_DEL_DIA ||--o{ LINEA_VENTA : "se vende en"
@@ -553,12 +556,12 @@ erDiagram
     text codigo_retiro UK
     text estado
     timestamp entregado_en
+    timestamp recordado_en "vacio si falta avisar"
   }
   LINEA_PEDIDO {
     uuid id PK
     uuid pedido_id FK
     uuid plato_del_dia_id FK
-    uuid reemplaza_a_id FK "vacio salvo cambio de plato"
     int cantidad
     numeric precio_unitario
     text estado
@@ -579,6 +582,7 @@ erDiagram
     uuid id PK
     uuid pago_id FK
     uuid pedido_id FK "vacio si se devuelve toda la compra"
+    uuid linea_pedido_id FK, UK "vacio salvo que falte un plato"
     text id_externo UK
     text motivo
     text estado
@@ -610,14 +614,13 @@ erDiagram
   }
 ```
 
-### Demo y pago simulado
+### Avisos, demo y pago simulado
 
-No forman parte del negocio. `USUARIO` está completo en el diagrama anterior.
+`EMAIL_PENDIENTE` es de la aplicación; el resto no forma parte del negocio. `USUARIO` está completo en el diagrama anterior.
 
 ```mermaid
 erDiagram
   USUARIO ||--o| CUENTA_DEMO : "es (demo)"
-  USUARIO ||--o{ EMAIL_DEMO : "recibe (demo)"
   COBRO_SIMULADO ||--o{ REEMBOLSO_SIMULADO : devuelve
 
   CUENTA_DEMO {
@@ -626,9 +629,17 @@ erDiagram
     uuid usuario_id FK
     timestamp creada_en
   }
+  EMAIL_PENDIENTE {
+    uuid id PK
+    text destinatario
+    text asunto
+    text cuerpo
+    timestamp creado_en
+    timestamp vence_en "despues ya no sirve"
+  }
   EMAIL_DEMO {
     uuid id PK
-    uuid usuario_id FK
+    text destinatario "el email de la cuenta"
     text asunto
     text cuerpo
     timestamp creado_en
@@ -643,6 +654,7 @@ erDiagram
     text estado
     numeric monto
     text volver_a
+    boolean rechaza_proximo_reembolso "para probar uno fallido"
     timestamp decidido_en
   }
   REEMBOLSO_SIMULADO {
@@ -658,9 +670,9 @@ erDiagram
 | --- | --- |
 | Compra | Pendiente de pago → Pagada o Vencida |
 | Pedido | Pendiente de pago → Confirmado → Listo → Entregado o No retirado. Cancelado, si lo cancela el cliente, cierra el local o se vence el pago. |
-| Línea de pedido | Vigente → No disponible → Reemplazada o Reembolsada |
+| Línea de pedido | Vigente → Reemplazada o Reembolsada. «No disponible» no se guarda: es una vigente, de un pedido confirmado, cuyo plato dejó de estarlo. |
 | Pago | Pendiente → Acreditado o Rechazado |
-| Reembolso | Pendiente → Hecho o Fallido |
+| Reembolso | Pendiente → Hecho o Fallido. Uno fallido vuelve a pendiente al reintentarlo. |
 
 ### Reglas de los datos
 
@@ -670,7 +682,8 @@ erDiagram
 - Disponible para el mostrador = stock − reservado − vendido en mostrador: puede vender más de lo guardado si nadie lo reservó (RN-05).
 - Al reservar o vender se bloquea la fila del plato del día y, si es un pedido, la del día de retiro (RNF-01). Los pedidos se cuentan después de bloquear.
 - El horario de un día se guarda con su primer pedido y no cambia mientras tenga alguno; sus turnos se calculan a partir de él. El cupo se lee siempre de la configuración (RN-38).
-- Cada compra tiene un solo pago abierto a la vez. Un pago se devuelve entero una sola vez, y un pedido cancelado también.
+- Cada compra tiene un solo pago abierto a la vez. Un pago se devuelve entero una sola vez, un pedido se cancela una sola vez y cada línea se devuelve una sola vez.
+- Al cancelar un pedido se devuelven solo sus líneas vigentes: lo que ya se devolvió de un plato no se cuenta de nuevo.
 - Cada aviso de Mercado Pago se identifica por su `id_externo`: si llega dos veces, se procesa una (RNF-02).
 - Los montos son decimales exactos, y las fechas y horas se interpretan en la zona horaria del local.
 - Better Auth agrega sus propias tablas de sesiones, credenciales e intentos, que no se detallan acá.
@@ -683,9 +696,10 @@ erDiagram
 | `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración del stock |
 | `orders` | Configuración de retiro, Día de retiro, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
 | `payments` | Pago, Reembolso, Cobro simulado, Reembolso simulado |
+| `notifications` | Email pendiente |
 | `demo` | Cuenta de la demo, Email de la demo, Prueba de concurrencia |
 
-`notifications` y `reports` no tienen tablas propias.
+`reports` no tiene tablas propias.
 
 ---
 
@@ -705,18 +719,17 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | Hecho |
 | `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Hecho |
 | `/pago-simulado/:id` | Aprobar o rechazar un pago de mentira. Ocupa el lugar de la pantalla de Mercado Pago | Cliente | RF-23 | Hecho |
-| `/mis-pedidos` | Pedidos propios con su estado, su código, su cambio de turno y su cancelación | Cliente | RF-25, RF-26, RF-30, RF-33 | Hecho |
-| `/mis-pedidos/:id` | Detalle: código y cambio de plato | Cliente | RF-25, RF-35 | Pendiente |
+| `/mis-pedidos` | Pedidos propios con su estado y su código. Permite cambiar el turno, cancelar y elegir qué hacer si falta un plato | Cliente | RF-25, RF-26, RF-30, RF-33, RF-35 | Hecho |
 | `/mostrador` | Buscar por código y entregar | Mostrador | RF-40, RF-41 | Hecho |
 | `/mostrador/venta` | Registrar una venta | Mostrador | RF-43, RF-44 | Hecho |
 | `/cocina` | Producción por plato y turno, y pedidos listos | Cocina | RF-50, RF-51, RF-52 | Hecho |
-| `/admin/menu` | Menú semanal, precios, stock y platos no disponibles, con los platos y sus etiquetas al lado | Administrador | RF-10, RF-11, RF-12, RF-34 | En curso: falta RF-34 (fase 5) |
-| `/admin/local` | Feriados y días sin atención, cuentas de mostrador y cocina, turnos de retiro y porcentaje del mostrador | Administrador | RF-04, RF-13, RF-14, RF-15, RF-37 | En curso: falta RF-37 (fase 5) |
-| `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
+| `/admin/menu` | Menú semanal, precios, stock y platos no disponibles, con los platos y sus etiquetas al lado | Administrador | RF-10, RF-11, RF-12, RF-34 | Hecho |
+| `/admin/local` | Feriados y días sin atención, cuentas de mostrador y cocina, turnos de retiro y porcentaje del mostrador | Administrador | RF-04, RF-13, RF-14, RF-15, RF-37 | Hecho |
+| `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Hecho |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
 | `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | Hecho |
 | `/demo/pago/:id` | Elegir el pago simulado o Mercado Pago de prueba | Cliente | RF-82 | Pendiente |
-| `/demo/emails` | Bandeja de emails | Todos | RF-83 | Pendiente |
+| `/demo/emails` | Bandeja de emails | Todos | RF-83 | Hecho |
 | `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Hecho |
 
 Sin pantalla propia: los permisos por rol (RF-03), los procesos automáticos (RF-31, RF-32, RF-36, RF-42, RF-81) y los emails (RF-60, RF-61, RF-62).
@@ -728,7 +741,7 @@ Mercado Pago y Resend se usan desde el servidor, detrás de un adapter (D-10). D
 | Servicio | Para qué se usa | Autenticación | Límite | Si falla o falta | Requerimientos |
 | --- | --- | --- | --- | --- | --- |
 | Mercado Pago (Checkout Pro) | Cobrar las reservas y reembolsarlas. Se puede pagar con tarjeta [sin tener cuenta](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/overview). | Access Token, solo en el servidor. Los avisos se validan con la firma `x-signature`. | Reembolso total o parcial [hasta 180 días](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/refunds-cancellations) después del pago, con saldo en la cuenta. | No se puede pagar y se informa; el menú y los pedidos ya hechos siguen funcionando. Un reembolso fallido se reintenta (RF-38). | RF-23, RF-24, RF-31, RF-36, RF-37, RF-38 |
-| Resend (apagado en la demo) | Recordatorios, avisos de cambios y recuperación de contraseña. | API key, solo en el servidor. | Plan gratis: [3.000 emails por mes y 100 por día](https://resend.com/pricing). Para escribirle a otras personas exige [un dominio propio](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). | El envío se reintenta; el estado del pedido siempre se ve en la web. | RF-05, RF-60, RF-61, RF-62 |
+| Resend (apagado en la demo) | Recordatorios, avisos de cambios y recuperación de contraseña. | API key, solo en el servidor. | Plan gratis: [3.000 emails por mes y 100 por día](https://resend.com/pricing). Para escribirle a otras personas exige [un dominio propio](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). | El envío se reintenta (D-64); el estado del pedido siempre se ve en la web. | RF-05, RF-60, RF-61, RF-62 |
 | Vercel | Alojar la web y la API, y disparar las tareas programadas (D-50, D-52). | Cuenta del proyecto. Las tareas llegan con una clave propia. | Plan gratis: tareas [como mínimo cada 15 minutos, y pueden salir hasta 15 minutos tarde](https://vercel.com/docs/schedules/limits). Consultado el 29/12/2026. | La web no está disponible; lo avisa el monitoreo. Si solo fallan las tareas, los vencimientos siguen bien (D-16). | RF-36, RF-42, RF-60, RF-81, RNF-06 |
 | Neon | La base publicada. | Dirección con usuario, solo en el servidor. | Plan gratis: [100 horas de cómputo por mes, 1 GB y 5 GB de tráfico](https://neon.com/docs/introduction/plans). Se suspende a los 5 minutos sin uso. | Si se agota el cómputo, la web no funciona hasta el mes siguiente. | RNF-06 |
 | GitHub Actions | CI. | — | [Gratis en repositorios públicos](https://docs.github.com/en/billing/concepts/product-billing/github-actions). | No se controla el cambio; la versión publicada no se afecta. | — |
@@ -744,8 +757,8 @@ Estimado como si el local usara la aplicación, con unas 60 viandas por día. Co
 | Servicio | Cuándo se pide | Consumo | Hasta dónde alcanza |
 | --- | --- | --- | --- |
 | Mercado Pago | Al pagar, al recibir un aviso, al vencer una compra y al reembolsar. | Hasta 42 compras por día. | Sobra para este volumen. |
-| Resend | Un recordatorio por pedido, más cambios y contraseñas. | Hasta 42 recordatorios por día, unos 920 por mes. | Alcanza con margen: aun con los 56 pedidos que admiten los turnos, queda por debajo de 100 por día. |
-| Vercel | En cada visita, una vez por día para renovar los datos y cada 15 minutos para las tareas, de lunes a viernes de 8:00 a 16:00. | Archivos estáticos y una función para toda la API. Unas 1.200 tareas por mes, de 5.000. | Sobra para una demo. |
+| Resend | Un recordatorio por pedido, más las fallas del local y las contraseñas. | Hasta 42 recordatorios por día, unos 920 por mes. | Alcanza con margen: aun con los 56 pedidos que admiten los turnos, queda por debajo de 100 por día. |
+| Vercel | En cada visita, una vez por día para renovar los datos y cada 15 minutos para las tareas, de lunes a viernes de 8:00 a 16:00. | Archivos estáticos y una función para toda la API. Unas 2.300 tareas por mes, de 5.000. | Sobra para una demo. |
 | Neon | En cada visita y en cada llamada de las tareas. | Con 0,25 CU, siempre encendida gastaría unas 182 horas de cómputo por mes. Cada tarea la despierta unos 5 minutos: unas 16 horas por mes, y 44 como máximo si no llegara a dormirse, más las visitas. | Alcanza con ese horario; todo el día, no (R-10). |
 
 ---
@@ -760,7 +773,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Hecho |
 | 3 | **Reservas:** compra, turnos, códigos y pagos simulados, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia. | Hecho |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Hecho |
-| 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | En curso |
+| 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Hecho |
 | 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |
 | 7 | **Reportes, cierre y publicación:** reportes, revisión de los RNF, publicación en Vercel y Neon, y README con el problema, la arquitectura, las decisiones y capturas. (RF-70, RF-71, RF-72, RF-73) | Se cumplen los ocho RNF y la demo se recorre completa con los cuatro roles en una dirección pública. | Pendiente |
 
@@ -828,6 +841,14 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 - **D-60 — «Listo» se puede deshacer hasta que se entrega.** Con las manos ocupadas es fácil tocar el pedido de al lado. Alternativa: pedir confirmación, que suma un toque a cada pedido para evitar un error poco común. · RF-52
 - **D-61 — Se cancela y se anota el reembolso juntos; la plata se pide después.** El pedido cancelado y su reembolso se guardan en una sola transacción, y recién entonces se le pide al proveedor. Si se corta en el medio, la tarea programada lo retoma; si el proveedor lo rechaza, el pedido queda cancelado y el reembolso, fallido. Repetir la cancelación no devuelve dos veces: el pedido ya está cancelado y la base admite un reembolso por pedido. Alternativa: pedir la plata primero y cancelar después, que ante un corte devuelve un pedido que sigue en pie. · RF-30, RF-31, RN-11
 - **D-62 — Se cambia el turno, no el día, y el código queda igual.** El pedido pasa a otro turno con el mismo control de lugares que una compra: si no hay, conserva el que tenía, y dos clientes no se llevan el mismo lugar (probado). Otro día tiene otros platos, precios y stock: para eso se cancela y se pide de nuevo. Alternativa: soltar el turno viejo y después pedir el nuevo, que puede dejar el pedido sin ninguno. · RF-33, RN-20, RNF-01
+- **D-63 — Los reembolsos fallidos se reintentan de a uno.** El administrador ve de qué pedido son y cuánto falta devolver. Tocar dos veces no devuelve dos: el reembolso conserva su id, y el proveedor reconoce el repetido. Alternativas: reintentar solo cada tanto, que insiste sin que nadie arregle la causa, como la falta de saldo; o un botón para todos, que se justifica con más volumen. · RF-38, R-04
+- **D-64 — Los avisos se anotan en una bandeja de salida.** Es el patrón outbox: el email se guarda en la misma transacción que el cambio que lo causa, y se envía después. Si el proveedor no responde, sale en la próxima tarea; si ya no sirve, como un recordatorio después del turno, se descarta y queda registrado. Alternativas: enviarlo dentro de la transacción, que avisa algo que quizás se deshace y la deja esperando a otro servicio; o enviarlo después sin anotarlo, que lo pierde ante un corte. Queda un caso posible: si se corta justo después de enviar, puede llegar dos veces. · RF-60, RF-61, RF-62
+- **D-65 — Las fallas del local se resuelven comparando, no reaccionando.** Una sola tarea busca pedidos pagados que el local no puede cumplir y resuelve la diferencia: avisa, devuelve o cancela. Corre al cerrar un día o marcar un plato, y cada 15 minutos. Así también alcanza a quien terminó de pagar justo después. Alternativa: resolver solo en el momento del cambio, más directo, pero lo que no se vio en ese instante no se arregla nunca. · RF-34, RF-36, RF-37, D-16
+- **D-66 — «No disponible» es un dato del plato de ese día.** Que a un pedido le falte un plato se calcula, no se guarda en cada línea. No se puede deshacer, porque ya hay clientes avisados. No afecta a un pedido listo: esa comida ya está hecha. Alternativa: marcar cada línea reservada, que puede quedar distinta del plato y se olvida de los pedidos nuevos. · RF-34, RF-52
+- **D-67 — Al cambiar un plato, la línea vieja se cierra y se suma otra.** La nueva guarda el menor de los dos precios, así cancelar después no devuelve de más. Se cambia toda la cantidad por un solo plato, sin límite de hora. Si se devuelve lo único que quedaba, el pedido se cancela. Alternativas: pisar la línea, que borra qué se había comprado; o repartir la cantidad entre varios platos, que complica la pantalla para un caso raro. · RF-35, RN-12, RN-30
+- **D-68 — Antes de cerrar un día se dice a cuántos pedidos afecta.** Si hay alguno pagado, la pantalla lo cuenta y pide confirmar; si no hay, cierra directo. Volver a abrir el día no recupera los pedidos: la plata ya se devolvió. Alternativa: no dejar cerrar un día con pedidos, que obligaría a cancelarlos de a uno justo cuando algo salió mal. · RF-37, RN-32
+- **D-69 — `orders` le pide a `identity` a quién escribirle.** Un servicio devuelve solo el nombre y el email. El mostrador sigue sin ver de quién es un pedido (D-55). Alternativa: copiar el email en cada compra, que queda viejo si la persona lo cambia. · RF-60, RF-61, RF-62
+- **D-70 — En la demo, los emails quedan en una bandeja.** `demo` reemplaza al que envía, sin que `notifications` sepa que existe. Cada visitante ve los de sus cuentas, con cualquier rol; los enviados a otras direcciones, como la invitación a un empleado, no se muestran a nadie. Alternativa: una bandeja común, que mostraría los datos de los demás. · RF-83, D-18, RNF-08
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica con la aplicación terminada, en la fase 7, con la base en Neon. Publicar al terminar la fase 3 habría detectado antes los problemas de Vercel, pero mostraría una aplicación a medias; para bajar ese riesgo, la publicación ya está preparada y se probó compilarla. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -851,12 +872,12 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | Código de retiro | 6 caracteres, sin vocales ni 0, 1 o L | `pickup-code.ts` | RF-25 |
 | Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
-| Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
+| Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía. Publicada puede salir más tarde, porque la tarea corre cada 15 minutos | `reminders.service.ts` | RF-60 |
 | Pruebas de concurrencia | 4 por minuto, entre todos los visitantes | `concurrency.service.ts` | RF-84 |
 | Cuentas nuevas en la demo | 20 por minuto, entre todos los visitantes | `demo-access.service.ts` | RF-80 |
 | Inicios de sesión | 3 cada 10 segundos por dirección (valor de Better Auth) | `auth.ts` | RF-02 |
 | Renovación de la demo | Todos los días a las 5:00 | `vercel.json` | RF-81 |
-| Tareas publicadas | Cada 15 minutos, de lunes a viernes: los pagos vencidos, de 8:00 a 16:00, y los pedidos no retirados, de 11:00 a 16:00. Si el local cierra más tarde, hay que alargarlas | `vercel.json` | RF-27, RF-42 |
+| Tareas publicadas | Cada 15 minutos, de lunes a viernes: los pagos vencidos y las fallas del local, de 8:00 a 16:00; los recordatorios, de 10:00 a 15:00, y los pedidos no retirados, de 11:00 a 16:00. Si el local cambia mucho su horario, hay que ajustarlas | `vercel.json` | RF-27, RF-36, RF-42, RF-60 |
 | Tamaño máximo de una foto | 200 KB | `dish-photo.ts` | RF-10 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 
@@ -870,7 +891,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | --- | --- | --- | --- | --- |
 | R-01 | Se vende dos veces la última vianda o el último lugar de un turno. | Media | Alto | Bloqueo en la base y tests de concurrencia (RNF-01). |
 | R-02 | El aviso de un pago llega tarde, repetido o no llega. | Media | Alto | Consultar el pago antes de vencer la compra y procesar cada aviso una sola vez (6.2, RNF-02). |
-| R-03 | Se superan los 100 emails por día del plan gratis, por ejemplo si se cierran varios días juntos con reservas. | Baja | Medio | Repartir los envíos y reintentar al día siguiente los que no son urgentes. |
+| R-03 | Se superan los 100 emails por día del plan gratis, por ejemplo si se cierran varios días juntos con reservas. | Baja | Medio | Los que no salen quedan anotados y se reintentan solos hasta que vencen (D-64). El estado del pedido siempre se ve en la web. |
 | R-04 | No hay saldo en Mercado Pago para reembolsar. | Baja | Alto | El reembolso queda como fallido y el administrador lo reintenta (RF-38). |
 | R-05 | Las etiquetas de alérgenos se cargan mal y alguien se enferma. | Baja | Alto | Etiquetas obligatorias al crear un plato (aunque sea «sin alérgenos») y aviso de consultar en el local ante una alergia. |
 | R-06 | El alcance es grande para una sola persona. | Alta | Medio | Fases que funcionan por separado; desde la fase 4 ya hay algo para mostrar. |

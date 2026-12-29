@@ -31,6 +31,16 @@
       "timezone": "America/Argentina/Buenos_Aires",
       "path": "/api/tasks/close-pickups"
     },
+    "send-reminders": {
+      "schedule": "*/15 10-14 * * 1-5",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "path": "/api/tasks/send-reminders"
+    },
+    "settle-shop-failures": {
+      "schedule": "*/15 8-15 * * 1-5",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "path": "/api/tasks/settle-shop-failures"
+    },
     "renew-demo": {
       "schedule": "0 5 * * *",
       "timezone": "America/Argentina/Buenos_Aires",

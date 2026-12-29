@@ -57,7 +57,21 @@ export const orderMealSchema = z.object({ name: z.string(), quantity: z.int().mi
 
 export type OrderMeal = z.infer<typeof orderMealSchema>;
 
-/** Lo que se devuelve de un pedido, por el mismo medio de pago (RN-09). */
+/** Un plato que el local no puede preparar y espera que el cliente elija qué hacer (RF-35). */
+export const missingMealSchema = orderMealSchema.extend({
+  id: z.uuid(),
+  /** Lo que se pagó por cada vianda: lo que se devuelve si no elige otro plato. */
+  price: priceSchema,
+});
+
+export type MissingMeal = z.infer<typeof missingMealSchema>;
+
+/** El plato que el cliente elige en lugar del que falta. Va la misma cantidad. */
+export const replacementInputSchema = z.object({ dailyDishId: z.uuid() });
+
+export type ReplacementInput = z.infer<typeof replacementInputSchema>;
+
+/** Lo que se devuelve de un pedido, por el mismo medio de pago (RN-09). Puede ser solo una parte (RN-12). */
 export const orderRefundSchema = z.object({
   amount: priceSchema,
   status: z.enum(["pending", "done"]),
@@ -74,8 +88,10 @@ export const customerOrderSchema = z.object({
   status: orderStatusSchema,
   /** Lo que se muestra para retirar (RN-13). Recién existe con el pago acreditado. */
   pickupCode: z.string().nullable(),
+  /** Lo que se retira. No incluye los platos que faltan. */
   meals: z.array(orderMealSchema),
-  /** Lo que costó: es lo que se devuelve si se cancela en término. */
+  missingMeals: z.array(missingMealSchema),
+  /** Lo que cuesta ahora, sin lo que ya se devolvió: es lo que se devuelve si se cancela en término. */
   total: priceSchema,
   refund: orderRefundSchema.nullable(),
 });

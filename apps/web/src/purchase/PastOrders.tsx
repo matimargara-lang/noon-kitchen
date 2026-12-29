@@ -27,13 +27,15 @@ export function PastOrders({ orders }: { orders: CustomerOrder[] }) {
 }
 
 function describeEnding({ status, refund }: CustomerOrder): string {
+  // También uno entregado: pudo faltarle un plato.
+  const refundText = refund ? `. ${describeRefund(refund)}` : "";
   switch (status) {
     case "delivered":
-      return ", entregado";
+      return `, entregado${refundText}`;
     case "not_picked_up":
-      return ", no retirado";
+      return `, no retirado${refundText}`;
     case "cancelled":
-      return refund ? `, cancelado. ${describeRefund(refund)}` : ", cancelado";
+      return `, cancelado${refundText}`;
     default:
       return "";
   }

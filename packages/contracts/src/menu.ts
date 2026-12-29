@@ -40,7 +40,13 @@ export const weeklyMenuSchema = z.object({
   monday: z.iso.date(),
   /** `null` mientras es un borrador: los clientes todavía no lo ven. */
   publishedAt: z.iso.datetime().nullable(),
-  items: z.array(menuItemInputSchema.extend({ id: z.uuid() })),
+  items: z.array(
+    menuItemInputSchema.extend({
+      id: z.uuid(),
+      /** `false` si se avisó que no se puede preparar (RF-34). */
+      isAvailable: z.boolean(),
+    }),
+  ),
 });
 
 export type WeeklyMenu = z.infer<typeof weeklyMenuSchema>;

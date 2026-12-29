@@ -92,7 +92,7 @@ export class StockService {
       const dish = offeredById.get(dailyDishId);
       if (dish?.date !== date) {
         throw new ConflictException(
-          `Un plato del ${formatLongDate(date)} ya no se ofrece. Volvé al menú y elegí otro.`,
+          `Un plato del ${formatLongDate(date)} ya no se ofrece. Elegí otro.`,
         );
       }
       const dishStock = { stock: dish.stock, ...(taken.get(dish.id) ?? NOTHING_TAKEN) };
@@ -120,6 +120,7 @@ function selectOffered(source: DatabaseReader, condition: SQL) {
       and(
         condition,
         eq(dishes.isActive, true),
+        eq(dailyDishes.isAvailable, true),
         isNotNull(weeklyMenus.publishedAt),
         isNull(closedDays.date),
       ),

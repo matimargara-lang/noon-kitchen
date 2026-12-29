@@ -3,7 +3,7 @@ import { ConflictException, Inject, Injectable, NotFoundException, Optional } fr
 import { and, eq, inArray, lt, lte, or } from "drizzle-orm";
 import { DATABASE, type Database, type DatabaseReader } from "../../../shared/database/index.js";
 import { pickupDays } from "../pickup-slots/pickup-days.schema.js";
-import { OrderMealsService } from "../purchases/order-meals.service.js";
+import { mealsOf, OrderMealsService } from "../purchases/order-meals.service.js";
 import { orders } from "../purchases/purchases.schema.js";
 import { checkDelivery } from "./check-delivery.js";
 import { IGNORES_PICKUP_HOURS } from "./ignores-pickup-hours.js";
@@ -20,13 +20,12 @@ export class PickupsService {
   /** Un pedido por su código, y si se puede entregar ahora (RF-40). */
   async find(code: string, now: Date): Promise<PickupOrder> {
     const order = await this.findByCode(this.database, code);
-    const meals = await this.orderMealsService.find(this.database, [order.id]);
     return {
       code,
       date: order.date,
       pickupTime: order.pickupTime,
       isReady: order.status === "ready",
-      meals: meals.get(order.id) ?? [],
+      meals: order.meals,
       delivery: checkDelivery(order, { now, ignoresHours: this.ignoresHours }),
     };
   }
@@ -87,6 +86,10 @@ export class PickupsService {
       .innerJoin(pickupDays, eq(pickupDays.date, orders.date))
       .where(eq(orders.pickupCode, code));
     if (!order) throw new NotFoundException("No hay ningún pedido con ese código.");
-    return order;
+    const { meals, missingMeals } = mealsOf(
+      await this.orderMealsService.find(source, [order]),
+      order.id,
+    );
+    return { ...order, meals, isMissingMeals: missingMeals.length > 0 };
   }
 }

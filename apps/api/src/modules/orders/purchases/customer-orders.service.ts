@@ -5,7 +5,7 @@ import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { PaymentsService, RefundsService } from "../../payments/index.js";
 import { findOrderTotals, totalOf } from "./find-order-totals.js";
 import { isHeld } from "./is-held.js";
-import { OrderMealsService } from "./order-meals.service.js";
+import { mealsOf, OrderMealsService } from "./order-meals.service.js";
 import { PurchasePaymentsService } from "./purchase-payments.service.js";
 import { orders, purchases } from "./purchases.schema.js";
 
@@ -64,12 +64,12 @@ export class CustomerOrdersService {
       .where(condition)
       .orderBy(asc(orders.date), asc(orders.pickupTime));
     const orderIds = found.map((order) => order.id);
-    const mealsByOrder = await this.orderMealsService.find(this.database, orderIds);
+    const contents = await this.orderMealsService.find(this.database, found);
     const totals = await findOrderTotals(this.database, orderIds);
     const refunds = await this.refundsService.findForOrders(orderIds);
     return found.map((order) => ({
       ...order,
-      meals: mealsByOrder.get(order.id) ?? [],
+      ...mealsOf(contents, order.id),
       total: totalOf(totals, order.id),
       refund: refunds.get(order.id) ?? null,
     }));

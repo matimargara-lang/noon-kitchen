@@ -1,4 +1,4 @@
-import { numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Lo que un proveedor real guardaría en su propio sistema. Solo la usan los archivos de esta
@@ -14,6 +14,8 @@ export const simulatedCharges = pgTable("simulated_charges", {
     .notNull()
     .default("pending"),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
+  /** Para probar qué pasa si el proveedor no puede devolver, por ejemplo por falta de saldo. */
+  rejectsNextRefund: boolean("rejects_next_refund").notNull().default(false),
 });
 
 /** Lo que se devolvió de cada cobro, entero o por partes. */

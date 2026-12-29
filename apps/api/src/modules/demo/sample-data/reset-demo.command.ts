@@ -15,7 +15,9 @@ async function run(): Promise<string | null> {
   console.log(
     `Esto borra TODO lo que hay en ${host}${pathname}: cuentas (también la tuya), platos, menús y pedidos.`,
   );
-  console.log("Después carga los datos de ejemplo.");
+  console.log(
+    "Después carga los datos de ejemplo. Van a aparecer 3 reembolsos fallidos: son parte de ellos.",
+  );
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
   const answer = await terminal.question(`Para seguir, escribí «${CONFIRMATION}»: `);
   terminal.close();

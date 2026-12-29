@@ -7,7 +7,6 @@ import {
   integer,
   numeric,
   pgTable,
-  primaryKey,
   text,
   timestamp,
   uuid,
@@ -48,6 +47,8 @@ export const orders = pgTable(
     /** Con qué se retira (RN-13). Se da al confirmar. */
     pickupCode: text("pickup_code").unique(),
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    /** Cuándo se le recordó el turno por email (RF-60). Vacío, si todavía no hizo falta. */
+    remindedAt: timestamp("reminded_at", { withTimezone: true }),
   },
   (table) => [
     index("orders_purchase_id_index").on(table.purchaseId),
@@ -66,15 +67,22 @@ export const orders = pgTable(
 export const orderLines = pgTable(
   "order_lines",
   {
+    id: uuid("id").primaryKey().defaultRandom(),
     orderId: uuid("order_id")
       .notNull()
       .references(() => orders.id),
     dailyDishId: uuid("daily_dish_id").notNull(),
     quantity: integer("quantity").notNull(),
     unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+    /** Solo las activas se preparan, se entregan y cuentan en el total. Las demás quedan de historia. */
+    status: text("status", { enum: ["active", "replaced", "refunded"] })
+      .notNull()
+      .default("active"),
+    /** Cuándo se le avisó al cliente que el plato falta (RF-61). */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
   },
   (table) => [
-    primaryKey({ columns: [table.orderId, table.dailyDishId] }),
+    index("order_lines_order_id_index").on(table.orderId),
     index("order_lines_daily_dish_id_index").on(table.dailyDishId),
     check("order_lines_quantity_check", sql`${table.quantity} > 0`),
   ],

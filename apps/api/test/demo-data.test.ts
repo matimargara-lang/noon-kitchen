@@ -2,6 +2,7 @@ import {
   getShopDate,
   isOpenForOrders,
   type Dish,
+  type FailedRefund,
   type MenuDay,
   type PickupDay,
 } from "@noon-kitchen/contracts";
@@ -119,7 +120,7 @@ it("deja pedidos en todos los estados", async () => {
     .orderBy(orders.status);
 
   expect(rows).toEqual([
-    { status: "cancelled", orderCount: 1 },
+    { status: "cancelled", orderCount: 4 },
     { status: "confirmed", orderCount: 9 },
     { status: "delivered", orderCount: 2 },
     { status: "not_picked_up", orderCount: 1 },
@@ -140,4 +141,21 @@ it("el primer día tiene un plato agotado, una última vianda y un turno complet
     "Tarta de verdura": 12,
   });
   expect(slots.filter((slot) => slot.placesLeft === 0)).toEqual([{ time: "12:30", placesLeft: 0 }]);
+});
+
+it("deja reembolsos fallidos, y el administrador los puede reintentar", async () => {
+  const admin = await enter("admin");
+  const refunds = await read<FailedRefund[]>("failed-refunds", admin);
+  expect(refunds.map(({ orderDate }) => orderDate).toSorted()).toEqual([
+    "2026-12-30",
+    "2026-12-31",
+    null,
+  ]);
+
+  for (const { id } of refunds) {
+    const path = `failed-refunds/${id}/retry`;
+    expect((await app.request(path, { method: "POST", cookie: admin })).status).toBe(204);
+  }
+
+  expect(await read("failed-refunds", admin)).toEqual([]);
 });

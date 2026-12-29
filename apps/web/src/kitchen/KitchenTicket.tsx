@@ -27,10 +27,11 @@ interface KitchenTicketProps {
 
 /** Comanda de un pedido: qué lleva, con qué código se rotula y si ya está listo (RF-52). */
 export function KitchenTicket({ order, onOutdated }: KitchenTicketProps) {
-  const { id, code, status, meals } = order;
+  const { id, code, status, meals, missingMeals } = order;
   const { problem, isBusy, apply } = useChange();
   const isReady = status === "ready";
-  const canChange = isReady || status === "confirmed";
+  const isWaiting = missingMeals.length > 0;
+  const canChange = isReady || (status === "confirmed" && !isWaiting);
 
   async function handleToggle(): Promise<void> {
     await apply(() => saveReadiness(id, !isReady), "");
@@ -49,6 +50,12 @@ export function KitchenTicket({ order, onOutdated }: KitchenTicketProps) {
       </div>
       <div className="mt-2 flex-1">
         <MealList meals={meals} />
+        {isWaiting && (
+          <div className="mt-3">
+            <p className="font-bold">No disponible, espera al cliente:</p>
+            <MealList meals={missingMeals} />
+          </div>
+        )}
       </div>
       {canChange && (
         <div className="mt-3">

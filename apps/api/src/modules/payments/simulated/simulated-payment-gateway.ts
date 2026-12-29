@@ -41,6 +41,7 @@ export class SimulatedPaymentGateway implements PaymentGateway {
 
   /** Como un proveedor real, no devuelve dos veces el mismo pedido ni más de lo que cobró. */
   async refund({ reference, externalId, amount }: RefundRequest): Promise<void> {
+    if (await this.takeRejection(externalId)) throw new Error("No hay saldo para devolver.");
     await this.database.transaction(async (transaction) => {
       const [charge] = await transaction
         .select({ amount: simulatedCharges.amount })
@@ -64,5 +65,15 @@ export class SimulatedPaymentGateway implements PaymentGateway {
         .insert(simulatedRefunds)
         .values({ reference, chargeId: externalId, amount });
     });
+  }
+
+  /** Si este reembolso tiene que fallar. Gasta la marca: el próximo intento sale bien. */
+  private async takeRejection(chargeId: string): Promise<boolean> {
+    const marked = await this.database
+      .update(simulatedCharges)
+      .set({ rejectsNextRefund: false })
+      .where(and(eq(simulatedCharges.id, chargeId), eq(simulatedCharges.rejectsNextRefund, true)))
+      .returning({ id: simulatedCharges.id });
+    return marked.length > 0;
   }
 }

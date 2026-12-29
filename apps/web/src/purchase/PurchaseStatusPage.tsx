@@ -1,4 +1,4 @@
-import type { PurchaseDetail } from "@noon-kitchen/contracts";
+import type { OrderMeal, PurchaseDetail } from "@noon-kitchen/contracts";
 import { useEffect, useEffectEvent } from "react";
 import { useParams } from "react-router";
 import { useLoaded } from "../api/use-loaded.js";
@@ -65,7 +65,14 @@ function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
       <ul className="mt-6 grid w-full gap-5">
         {purchase.orders.map((order) => (
           <li key={order.id}>
-            <OrderTicket order={order} />
+            <OrderTicket order={order}>
+              {order.missingMeals.length > 0 && (
+                <p className="mt-4 font-semibold">
+                  No vamos a poder preparar {listMeals(order.missingMeals)}. Elegí qué hacer en «Mis
+                  pedidos».
+                </p>
+              )}
+            </OrderTicket>
           </li>
         ))}
       </ul>
@@ -74,6 +81,13 @@ function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
       </div>
     </MessagePage>
   );
+}
+
+const LIST = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** «1 × Tarta de verdura y 2 × Bowl». */
+function listMeals(meals: OrderMeal[]): string {
+  return LIST.format(meals.map(({ name, quantity }) => `${quantity} × ${name}`));
 }
 
 /** `activeCount`: cuántos de sus pedidos siguen en pie. */

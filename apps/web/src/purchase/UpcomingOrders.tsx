@@ -6,6 +6,7 @@ import { formatPrice } from "../ui/format-price.js";
 import { useChange } from "../ui/use-change.js";
 import { CancelOrderDialog } from "./CancelOrderDialog.js";
 import { ChangeTimeDialog } from "./ChangeTimeDialog.js";
+import { MissingMealSection } from "./MissingMealSection.js";
 import { OrderOptions } from "./OrderOptions.js";
 import { OrderTicket } from "./OrderTicket.js";
 import { cancelOrder, changePickupTime } from "./purchase-api.js";
@@ -22,7 +23,7 @@ interface OpenDialog {
   orderId: string;
 }
 
-/** Pedidos que faltan retirar, con la opción de cambiar su horario o cancelarlos (RF-30 y RF-33). */
+/** Pedidos que faltan retirar y lo que se puede hacer con cada uno (RF-30, RF-33 y RF-35). */
 export function UpcomingOrders({ orders, onChanged }: UpcomingOrdersProps) {
   const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
   const { notice, problem, isBusy, apply, clear } = useChange();
@@ -63,6 +64,17 @@ export function UpcomingOrders({ orders, onChanged }: UpcomingOrdersProps) {
           {orders.map((order) => (
             <li key={order.id}>
               <OrderTicket order={order}>
+                {order.missingMeals.map((meal) => (
+                  <MissingMealSection
+                    key={meal.id}
+                    order={order}
+                    meal={meal}
+                    problem={problem}
+                    isBusy={isBusy}
+                    onOpen={clear}
+                    onApply={applyToOrder}
+                  />
+                ))}
                 <OrderOptions
                   order={order}
                   onChangeTime={() => handleOpen("time", order.id)}

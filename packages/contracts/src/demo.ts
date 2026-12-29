@@ -10,6 +10,16 @@ export const demoEntrySchema = z.object({ role: z.enum(DEMO_ROLES) });
 
 export type DemoEntry = z.infer<typeof demoEntrySchema>;
 
+/** Un email que se habría enviado (RF-83). */
+export const demoEmailSchema = z.object({
+  id: z.uuid(),
+  subject: z.string(),
+  body: z.string(),
+  sentAt: z.iso.datetime(),
+});
+
+export type DemoEmail = z.infer<typeof demoEmailSchema>;
+
 /** Una de las compras simultáneas de la prueba. */
 const concurrencyAttemptSchema = z.object({
   /** Número de la persona, de 1 a 20. */

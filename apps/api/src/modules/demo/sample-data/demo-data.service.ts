@@ -9,6 +9,7 @@ import { SampleHistoryService } from "./sample-history.service.js";
 import { SampleMenusService, type SampleDay } from "./sample-menus.service.js";
 import { SAMPLE_PURCHASES } from "./sample-purchases.js";
 import { SamplePurchasesService } from "./sample-purchases.service.js";
+import { SampleRefundsService } from "./sample-refunds.service.js";
 
 const PICKUP_SETTINGS: PickupSettings = {
   opensAt: "11:30",
@@ -33,6 +34,7 @@ export class DemoDataService {
     private readonly sampleHistoryService: SampleHistoryService,
     private readonly sampleMenusService: SampleMenusService,
     private readonly samplePurchasesService: SamplePurchasesService,
+    private readonly sampleRefundsService: SampleRefundsService,
   ) {}
 
   /**
@@ -56,6 +58,7 @@ export class DemoDataService {
     const { lastDay, openDays } = await this.sampleMenusService.create(now);
     await this.sampleHistoryService.create(lastDay, now);
     await this.samplePurchasesService.create(SAMPLE_PURCHASES, openDays, now);
+    await this.sampleRefundsService.create(openDays, now);
     await this.finishFirstOrders(openDays, now);
   }
 

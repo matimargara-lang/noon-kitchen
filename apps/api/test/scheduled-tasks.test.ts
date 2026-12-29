@@ -24,10 +24,10 @@ async function readScheduledPaths(): Promise<string[]> {
 
 it("todas las tareas de vercel.json existen y aceptan la clave", async () => {
   const paths = await readScheduledPaths();
+  expect(paths).toHaveLength(5);
 
-  const responses = await Promise.all(paths.map((path) => demo.runTask(path)));
-
-  expect(responses.map((response) => response.status)).toEqual([204, 204, 204]);
+  // De a una: la que renueva la demo vacía las tablas, y corre a la madrugada, sin las otras.
+  for (const path of paths) expect((await demo.runTask(path)).status).toBe(204);
 });
 
 it("ninguna tarea acepta un pedido sin la clave, ni siquiera del administrador", async () => {
@@ -37,7 +37,7 @@ it("ninguna tarea acepta un pedido sin la clave, ni siquiera del administrador",
     paths.map((path) => demo.request(path, { method: "POST", cookie: demo.adminCookie })),
   );
 
-  expect(responses.map((response) => response.status)).toEqual([401, 401, 401]);
+  expect(responses.map((response) => response.status)).toEqual(paths.map(() => 401));
 });
 
 it("la renovación deja solo los platos de ejemplo", async () => {

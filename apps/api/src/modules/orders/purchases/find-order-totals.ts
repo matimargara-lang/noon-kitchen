@@ -1,8 +1,8 @@
-import { inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DatabaseReader } from "../../../shared/database/index.js";
 import { orderLines } from "./purchases.schema.js";
 
-/** Cuánto se pagó por cada pedido, con los precios del momento de la compra (RN-33). */
+/** Cuánto cuesta cada pedido, con los precios del momento de la compra (RN-33) y sin lo ya devuelto. */
 export async function findOrderTotals(
   source: DatabaseReader,
   orderIds: string[],
@@ -14,7 +14,7 @@ export async function findOrderTotals(
       total: sql<string>`sum(${orderLines.quantity} * ${orderLines.unitPrice})::text`,
     })
     .from(orderLines)
-    .where(inArray(orderLines.orderId, orderIds))
+    .where(and(inArray(orderLines.orderId, orderIds), eq(orderLines.status, "active")))
     .groupBy(orderLines.orderId);
   return new Map(rows.map((row) => [row.orderId, row.total]));
 }

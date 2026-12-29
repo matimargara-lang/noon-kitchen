@@ -41,7 +41,7 @@ const OPTIONS: RoleOption[] = [
   {
     role: "admin",
     title: "Administrador",
-    text: "Armá el menú de la semana, cargá platos y configurá los turnos del local.",
+    text: "Armá el menú de la semana, cerrá un día o marcá un plato que se terminó, y reintentá los reembolsos que fallaron.",
     action: "Entrar como administrador",
   },
 ];
@@ -81,6 +81,11 @@ export function DemoPage() {
       <p className="mt-3 max-w-prose">
         Para ver un pedido de punta a punta, seguí el orden: reservalo como cliente, preparalo en la
         cocina y entregalo en el mostrador.
+      </p>
+      <p className="mt-3 max-w-prose">
+        También podés ver qué pasa cuando el local no cumple: con un pedido pagado, entrá como
+        administrador y cerrá ese día o marcá su plato como no disponible. El aviso te llega a «Ver
+        mis emails», arriba de todo: la demo no envía ninguno de verdad.
       </p>
       <p role="alert" className="mt-4 font-semibold text-danger empty:hidden">
         {problem}

@@ -17,7 +17,7 @@ export class OrderTakenMeals implements TakenMeals {
     const reservedRows = await source
       .select({
         id: orderLines.dailyDishId,
-        meals: sql<number>`coalesce(sum(${orderLines.quantity}) filter (where ${isHeld(now)}), 0)::int`,
+        meals: sql<number>`coalesce(sum(${orderLines.quantity}) filter (where ${orderLines.status} = 'active' and ${isHeld(now)}), 0)::int`,
       })
       .from(orderLines)
       .innerJoin(orders, eq(orders.id, orderLines.orderId))

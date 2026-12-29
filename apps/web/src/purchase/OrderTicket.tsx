@@ -23,9 +23,12 @@ export function OrderTicket({ order, children }: OrderTicketProps) {
         <SectionTitle>{formatLongDate(date)}</SectionTitle>
         <p className="mt-1 font-semibold">{describePickup(order)}</p>
         {order.status === "ready" && <p>Ya está listo: podés retirarlo antes de tu turno.</p>}
-        <div className="mt-4">
-          <MealList meals={meals} />
-        </div>
+        {canPickUp && order.refund && <p>{describeRefund(order.refund)}</p>}
+        {meals.length > 0 && (
+          <div className="mt-4">
+            <MealList meals={meals} />
+          </div>
+        )}
         {children}
       </div>
       {pickupCode !== null && canPickUp && (

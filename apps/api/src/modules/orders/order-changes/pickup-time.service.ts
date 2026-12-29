@@ -35,7 +35,11 @@ export class PickupTimeService {
         { date: order.date, time: pickupTime },
         now,
       );
-      await transaction.update(orders).set({ pickupTime }).where(eq(orders.id, ownOrder.orderId));
+      await transaction
+        .update(orders)
+        // Si ya se le había recordado el turno viejo, hace falta recordarle el nuevo.
+        .set({ pickupTime, remindedAt: null })
+        .where(eq(orders.id, ownOrder.orderId));
     });
   }
 }

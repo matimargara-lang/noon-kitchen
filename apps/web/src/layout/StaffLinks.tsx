@@ -14,6 +14,7 @@ export const STAFF_LINKS: Partial<Record<Role, StaffLink[]>> = {
   admin: [
     { to: "/admin/menu", label: "Menú" },
     { to: "/admin/local", label: "Local" },
+    { to: "/admin/reembolsos", label: "Reembolsos" },
   ],
   kitchen: [{ to: "/cocina", label: "Producción" }],
   counter: [

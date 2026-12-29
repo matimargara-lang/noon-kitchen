@@ -120,6 +120,20 @@
       "when": 1798570804393,
       "tag": "0016_cancelaciones",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798572521420,
+      "tag": "0017_reembolsos_fallidos",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798573286023,
+      "tag": "0018_avisos_y_fallas_del_local",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,14 @@
 import { sql } from "drizzle-orm";
-import { index, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 /**
  * Cada intento de pagar una compra. `purchaseId` apunta a `purchases`, que es de otro módulo:
@@ -43,9 +52,11 @@ export const refunds = pgTable(
       .references(() => payments.id),
     /**
      * Vacío si se devuelve el pago entero. Apunta a `orders`, que es de otro módulo: su clave
-     * foránea también se crea a mano. Único: un pedido cancelado se devuelve una sola vez.
+     * foránea también se crea a mano, igual que la de `orderLineId`.
      */
-    orderId: uuid("order_id").unique(),
+    orderId: uuid("order_id"),
+    /** Si se devuelve un solo plato, o la diferencia por cambiarlo. Único: se devuelve una vez. */
+    orderLineId: uuid("order_line_id").unique(),
     status: text("status", { enum: ["pending", "done", "failed"] })
       .notNull()
       .default("pending"),
@@ -56,5 +67,11 @@ export const refunds = pgTable(
     uniqueIndex("refunds_one_whole_payment_index")
       .on(table.paymentId)
       .where(sql`${table.orderId} is null`),
+    index("refunds_order_id_index").on(table.orderId),
+    // Un pedido se cancela una sola vez, aunque antes se le haya devuelto algún plato.
+    uniqueIndex("refunds_one_cancellation_index")
+      .on(table.orderId)
+      .where(sql`${table.orderLineId} is null`),
+    check("refunds_line_check", sql`${table.orderLineId} is null or ${table.orderId} is not null`),
   ],
 );

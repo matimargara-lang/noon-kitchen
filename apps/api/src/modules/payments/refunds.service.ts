@@ -1,6 +1,6 @@
 import type { OrderRefund } from "@noon-kitchen/contracts";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../shared/database/index.js";
 import { PAYMENT_GATEWAY, type PaymentGateway } from "./gateway/payment-gateway.js";
 import { payments, refunds } from "./payments.schema.js";
@@ -8,8 +8,22 @@ import { payments, refunds } from "./payments.schema.js";
 interface OrderRefundRequest {
   purchaseId: string;
   orderId: string;
+  /** Si se devuelve un solo plato del pedido, o la diferencia por cambiarlo. */
+  orderLineId?: string;
   amount: string;
 }
+
+/** Un reembolso que el proveedor rechazó, con el cobro del que sale. */
+export interface FailedPaymentRefund {
+  id: string;
+  amount: string;
+  /** `null` si se devuelve el pago entero. */
+  orderId: string | null;
+  paidAt: Date;
+  chargeId: string;
+}
+
+type RefundStatus = (typeof refunds.$inferSelect)["status"];
 
 /**
  * Plata que se devuelve. Siempre en dos partes: se anota junto con el cambio que la causa y se le
@@ -34,17 +48,19 @@ export class RefundsService {
     await transaction.insert(refunds).values({ paymentId, amount: payment.amount });
   }
 
-  /** Anota que hay que devolver un solo pedido de una compra pagada (RN-11). */
-  async requestForOrder(
+  /** Anota que hay que devolver un pedido, o una parte, de una compra pagada (RN-11 y RN-12). */
+  async request(
     transaction: Transaction,
-    { purchaseId, orderId, amount }: OrderRefundRequest,
+    { purchaseId, orderId, orderLineId, amount }: OrderRefundRequest,
   ): Promise<void> {
     const [payment] = await transaction
       .select({ id: payments.id })
       .from(payments)
       .where(and(eq(payments.purchaseId, purchaseId), eq(payments.status, "approved")));
     if (!payment) throw new Error("La compra no tiene un pago acreditado para devolver.");
-    await transaction.insert(refunds).values({ paymentId: payment.id, orderId, amount });
+    await transaction
+      .insert(refunds)
+      .values({ paymentId: payment.id, orderId, orderLineId, amount });
   }
 
   /** Le pide al proveedor los reembolsos anotados. Se puede repetir: no devuelve dos veces. */
@@ -59,9 +75,50 @@ export class RefundsService {
       await this.database
         .update(refunds)
         .set({ status })
-        // Si otra vuelta ya lo resolvió, vale lo que anotó esa.
-        .where(and(eq(refunds.id, id), eq(refunds.status, "pending")));
+        // Con dos vueltas a la vez, una falla no tapa que la otra ya devolvió la plata.
+        .where(
+          and(eq(refunds.id, id), status === "done" ? undefined : eq(refunds.status, "pending")),
+        );
     }
+  }
+
+  /** Los que el proveedor rechazó, desde el pago más viejo (RF-38). */
+  async findFailed(): Promise<FailedPaymentRefund[]> {
+    const rows = await this.database
+      .select({
+        id: refunds.id,
+        amount: refunds.amount,
+        orderId: refunds.orderId,
+        paidAt: payments.approvedAt,
+        chargeId: payments.externalId,
+      })
+      .from(refunds)
+      .innerJoin(payments, eq(payments.id, refunds.paymentId))
+      .where(eq(refunds.status, "failed"))
+      .orderBy(asc(payments.approvedAt), asc(refunds.id));
+    return rows.map(({ paidAt, chargeId, ...refund }) => {
+      if (paidAt === null || chargeId === null) {
+        throw new Error("Hay un reembolso de un pago que no se acreditó.");
+      }
+      return { ...refund, paidAt, chargeId };
+    });
+  }
+
+  /**
+   * Vuelve a pedir un reembolso fallido y devuelve cómo quedó, o `null` si no existe. Queda
+   * pendiente mientras tanto: si se corta, lo retoma la tarea programada.
+   */
+  async retry(id: string): Promise<RefundStatus | null> {
+    await this.database
+      .update(refunds)
+      .set({ status: "pending" })
+      .where(and(eq(refunds.id, id), eq(refunds.status, "failed")));
+    await this.sendPending();
+    const [refund] = await this.database
+      .select({ status: refunds.status })
+      .from(refunds)
+      .where(eq(refunds.id, id));
+    return refund?.status ?? null;
   }
 
   /** Cómo va la devolución del pago entero de una compra. `null`: no hay nada que devolver. */
@@ -74,15 +131,20 @@ export class RefundsService {
     return refund ? toCustomerStatus(refund.status) : null;
   }
 
-  /** Lo que se devolvió de cada pedido. Los que no tienen reembolso no aparecen. */
+  /** Lo que se devolvió de cada pedido, sumando sus platos. Los que no tienen reembolso no aparecen. */
   async findForOrders(orderIds: string[]): Promise<Map<string, OrderRefund>> {
     const rows = await this.database
-      .select({ orderId: refunds.orderId, amount: refunds.amount, status: refunds.status })
+      .select({
+        orderId: refunds.orderId,
+        amount: sql<string>`sum(${refunds.amount})::text`,
+        isDone: sql<boolean>`bool_and(${refunds.status} = 'done')`,
+      })
       .from(refunds)
-      .where(inArray(refunds.orderId, orderIds));
+      .where(inArray(refunds.orderId, orderIds))
+      .groupBy(refunds.orderId);
     return new Map(
-      rows.flatMap(({ orderId, amount, status }) =>
-        orderId === null ? [] : [[orderId, { amount, status: toCustomerStatus(status) }]],
+      rows.flatMap(({ orderId, amount, isDone }) =>
+        orderId === null ? [] : [[orderId, { amount, status: isDone ? "done" : "pending" }]],
       ),
     );
   }
@@ -108,6 +170,6 @@ export class RefundsService {
 }
 
 /** Uno fallido lo reintenta el local (RF-38): para el cliente, sigue en camino. */
-function toCustomerStatus(status: (typeof refunds.$inferSelect)["status"]): OrderRefund["status"] {
+function toCustomerStatus(status: RefundStatus): OrderRefund["status"] {
   return status === "done" ? "done" : "pending";
 }

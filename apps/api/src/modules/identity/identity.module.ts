@@ -10,6 +10,7 @@ import { SESSION_READER } from "./access/session-reader.js";
 import { GuestAccounts } from "./accounts/guest-accounts.service.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AUTH, createAuth } from "./auth/auth.js";
+import { ContactsService } from "./contacts/contacts.service.js";
 import { PasswordLinks } from "./staff/password-links.js";
 import { StaffController } from "./staff/staff.controller.js";
 import { StaffService } from "./staff/staff.service.js";
@@ -25,6 +26,7 @@ import { StaffService } from "./staff/staff.service.js";
         createAuth(database, readEnv(), emailSender),
       inject: [DATABASE, EMAIL_SENDER],
     },
+    ContactsService,
     GuestAccounts,
     PasswordLinks,
     StaffService,
@@ -33,6 +35,6 @@ import { StaffService } from "./staff/staff.service.js";
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
-  exports: [GuestAccounts, SESSION_READER],
+  exports: [ContactsService, GuestAccounts, SESSION_READER],
 })
 export class IdentityModule {}

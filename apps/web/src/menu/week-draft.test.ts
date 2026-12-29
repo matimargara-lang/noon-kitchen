@@ -34,7 +34,12 @@ it("señala el plato y el dato que están mal", () => {
 });
 
 it("repite la semana anterior sin los días cerrados ni los platos dados de baja", () => {
-  const offer = { id: "33333333-3333-4333-8333-333333333333", price: "7000.50", stock: 10 };
+  const offer = {
+    id: "33333333-3333-4333-8333-333333333333",
+    price: "7000.50",
+    stock: 10,
+    isAvailable: true,
+  };
   const previous: WeeklyMenu = {
     ...EMPTY_WEEK,
     items: [
@@ -62,6 +67,7 @@ it("sugiere el precio de la misma semana antes que el de la anterior", () => {
         dishId: SALAD,
         price: "7000.00",
         stock: 10,
+        isAvailable: true,
       },
     ],
   };

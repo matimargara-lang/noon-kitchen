@@ -10,8 +10,7 @@ interface CloseDayFormProps {
   /** Fecha de hoy en el local: no se puede cerrar un día que ya pasó. */
   today: string;
   isBusy: boolean;
-  /** Devuelve si se pudo guardar, para vaciar el formulario. */
-  onClose: (day: ClosedDay) => Promise<boolean>;
+  onClose: (day: ClosedDay) => void;
 }
 
 export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
@@ -21,7 +20,7 @@ export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
     message: "Elegí una fecha desde hoy.",
   });
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const form = event.currentTarget;
     const day = upcomingDaySchema.safeParse(Object.fromEntries(new FormData(form)));
@@ -32,7 +31,7 @@ export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
       return;
     }
     setFieldErrors({});
-    if (await onClose(day.data)) form.reset();
+    onClose(day.data);
   }
 
   return (
@@ -40,7 +39,7 @@ export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
       <h3 className="text-lg font-bold">Cerrar un día</h3>
       <form
         noValidate
-        onSubmit={(event) => void handleSubmit(event)}
+        onSubmit={handleSubmit}
         className="mt-5 grid grow grid-rows-[auto_1fr_auto] items-start gap-5 @md:grid-cols-2 @md:grid-rows-[1fr_auto]"
       >
         <TextField

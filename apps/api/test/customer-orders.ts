@@ -17,11 +17,12 @@ type TwoOrders = [monday: CustomerOrder, tuesday: CustomerOrder];
 export interface CustomerOrders {
   customerId: string;
   /**
-   * Compra una vianda de $ 8.000 para el lunes y otra para el martes, a las 12:00. Publica una
+   * Compra una vianda de cada plato para el lunes y para el martes, a las 12:00: una de $ 8.000 por día. Publica una
    * semana nueva, salvo que se le pida una donde ya compró.
    */
   buy: (monday?: string) => Promise<TwoOrders>;
   buyAndPay: (monday?: string) => Promise<TwoOrders>;
+  pay: (purchaseId: string) => Promise<void>;
   find: (purchaseId: string) => Promise<TwoOrders>;
 }
 
@@ -46,10 +47,10 @@ export async function prepareCustomerOrders(
     const response = await app.request("purchases", {
       method: "POST",
       body: {
-        orders: menu.items.map(({ id, date }) => ({
+        orders: [...Map.groupBy(menu.items, (item) => item.date)].map(([date, items]) => ({
           date,
           pickupTime: "12:00",
-          meals: [{ dailyDishId: id, quantity: 1 }],
+          meals: items.map(({ id }) => ({ dailyDishId: id, quantity: 1 })),
         })),
       },
       cookie: app.customerCookie,
@@ -71,7 +72,7 @@ export async function prepareCustomerOrders(
     return [monday, tuesday];
   }
 
-  return { customerId, buy, buyAndPay, find };
+  return { customerId, buy, buyAndPay, pay: (purchaseId) => pay(app, purchaseId), find };
 }
 
 async function createDish(app: TestApp): Promise<string> {

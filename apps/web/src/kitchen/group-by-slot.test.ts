@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { groupBySlot } from "./group-by-slot.js";
 
 function createOrder(pickupTime: string, meals: OrderMeal[]): KitchenOrder {
-  return { id: "pedido", code: "BCD234", pickupTime, status: "confirmed", meals };
+  return { id: "pedido", code: "BCD234", pickupTime, status: "confirmed", meals, missingMeals: [] };
 }
 
 it("suma los platos de cada turno, sin mezclarlos con los de otro", () => {

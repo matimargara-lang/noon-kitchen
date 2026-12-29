@@ -11,6 +11,7 @@ function createOrder(date: string, status: CustomerOrder["status"] = "confirmed"
     status,
     pickupCode: null,
     meals: [],
+    missingMeals: [],
     total: "8000.00",
     refund: null,
   };
