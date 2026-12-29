@@ -455,35 +455,20 @@ Escenario: Veinte compras a la vez
 
 Se guardan los hechos. Lo disponible de cada plato y los lugares libres de un turno se calculan a partir de ellos. «Cliente» es un usuario con ese rol.
 
+Está en tres diagramas para que se lea. Una tabla sin columnas es de otro diagrama.
+
+### Menú
+
+Qué se ofrece cada día.
+
 ```mermaid
 erDiagram
-  USUARIO ||--o{ COMPRA : hace
-  USUARIO ||--o{ VENTA_MOSTRADOR : registra
   MENU_SEMANAL ||--o{ PLATO_DEL_DIA : incluye
   PLATO ||--o{ PLATO_DEL_DIA : "se ofrece como"
   PLATO ||--o{ PLATO_ETIQUETA : tiene
   ETIQUETA ||--o{ PLATO_ETIQUETA : clasifica
   PLATO ||--o| FOTO_PLATO : "se muestra con"
-  USUARIO ||--o| CUENTA_DEMO : "es (demo)"
-  USUARIO ||--o{ EMAIL_DEMO : "recibe (demo)"
-  COMPRA ||--|{ PEDIDO : agrupa
-  COMPRA ||--o{ PAGO : "se intenta pagar con"
-  PAGO ||--o{ REEMBOLSO : devuelve
-  COBRO_SIMULADO ||--o{ REEMBOLSO_SIMULADO : devuelve
-  DIA_DE_RETIRO ||--o{ PEDIDO : recibe
-  PEDIDO ||--|{ LINEA_PEDIDO : contiene
-  PEDIDO ||--o{ REEMBOLSO : origina
-  PLATO_DEL_DIA ||--o{ LINEA_PEDIDO : "se reserva en"
-  VENTA_MOSTRADOR ||--|{ LINEA_VENTA : contiene
-  PLATO_DEL_DIA ||--o{ LINEA_VENTA : "se vende en"
 
-  USUARIO {
-    uuid id PK
-    text nombre
-    text email UK
-    text rol "cliente, mostrador, cocina, administrador"
-    boolean activo
-  }
   PLATO {
     uuid id PK
     text nombre
@@ -522,17 +507,35 @@ erDiagram
     date fecha PK
     text motivo
   }
-  DIA_DE_RETIRO {
-    date fecha PK
-    time empieza
-    time termina
-    int minutos_por_turno
+  CONFIGURACION_STOCK {
+    int porcentaje_mostrador
   }
-  CONFIGURACION_RETIRO {
-    time empieza
-    time termina
-    int minutos_por_turno
-    int cupo
+```
+
+### Compras y ventas
+
+Qué se reservó, se pagó, se devolvió y se vendió. `PLATO_DEL_DIA` está completo en el diagrama anterior.
+
+```mermaid
+erDiagram
+  USUARIO ||--o{ COMPRA : hace
+  USUARIO ||--o{ VENTA_MOSTRADOR : registra
+  COMPRA ||--|{ PEDIDO : agrupa
+  COMPRA ||--o{ PAGO : "se intenta pagar con"
+  PAGO ||--o{ REEMBOLSO : devuelve
+  DIA_DE_RETIRO ||--o{ PEDIDO : recibe
+  PEDIDO ||--|{ LINEA_PEDIDO : contiene
+  PEDIDO ||--o{ REEMBOLSO : origina
+  PLATO_DEL_DIA ||--o{ LINEA_PEDIDO : "se reserva en"
+  VENTA_MOSTRADOR ||--|{ LINEA_VENTA : contiene
+  PLATO_DEL_DIA ||--o{ LINEA_VENTA : "se vende en"
+
+  USUARIO {
+    uuid id PK
+    text nombre
+    text email UK
+    text rol "cliente, mostrador, cocina, administrador"
+    boolean activo
   }
   COMPRA {
     uuid id PK
@@ -581,18 +584,17 @@ erDiagram
     text estado
     numeric monto
   }
-  COBRO_SIMULADO {
-    uuid id PK
-    uuid referencia UK "el pago, sin clave foranea"
-    text estado
-    numeric monto
-    text volver_a
-    timestamp decidido_en
+  DIA_DE_RETIRO {
+    date fecha PK
+    time empieza
+    time termina
+    int minutos_por_turno
   }
-  REEMBOLSO_SIMULADO {
-    uuid referencia PK "el reembolso, sin clave foranea"
-    uuid cobro_id FK
-    numeric monto
+  CONFIGURACION_RETIRO {
+    time empieza
+    time termina
+    int minutos_por_turno
+    int cupo
   }
   VENTA_MOSTRADOR {
     uuid id PK "lo elige quien vende (D-59)"
@@ -606,14 +608,22 @@ erDiagram
     int cantidad
     numeric precio_unitario
   }
+```
+
+### Demo y pago simulado
+
+No forman parte del negocio. `USUARIO` está completo en el diagrama anterior.
+
+```mermaid
+erDiagram
+  USUARIO ||--o| CUENTA_DEMO : "es (demo)"
+  USUARIO ||--o{ EMAIL_DEMO : "recibe (demo)"
+  COBRO_SIMULADO ||--o{ REEMBOLSO_SIMULADO : devuelve
+
   CUENTA_DEMO {
     uuid visitante_id PK
     text rol PK
     uuid usuario_id FK
-    timestamp creada_en
-  }
-  PRUEBA_CONCURRENCIA {
-    int id PK "elige la semana de la prueba"
     timestamp creada_en
   }
   EMAIL_DEMO {
@@ -623,8 +633,22 @@ erDiagram
     text cuerpo
     timestamp creado_en
   }
-  CONFIGURACION_STOCK {
-    int porcentaje_mostrador
+  PRUEBA_CONCURRENCIA {
+    int id PK "elige la semana de la prueba"
+    timestamp creada_en
+  }
+  COBRO_SIMULADO {
+    uuid id PK
+    uuid referencia UK "el pago, sin clave foranea"
+    text estado
+    numeric monto
+    text volver_a
+    timestamp decidido_en
+  }
+  REEMBOLSO_SIMULADO {
+    uuid referencia PK "el reembolso, sin clave foranea"
+    uuid cobro_id FK
+    numeric monto
   }
 ```
 
