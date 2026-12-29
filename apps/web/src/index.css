@@ -35,6 +35,15 @@
   --color-danger: #b3261e;
 }
 
+/* Menú de la barra, debajo del botón que lo abre. Sin soporte de anclas, a una altura fija. */
+@utility below-button {
+  top: 5.5rem;
+  @supports (top: anchor(bottom)) {
+    position-anchor: auto;
+    top: calc(anchor(bottom) + 1.25rem);
+  }
+}
+
 @layer base {
   html {
     /* La barra queda fija arriba: sin esto taparía el campo o el título al que se salta. */
