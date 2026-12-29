@@ -1,10 +1,15 @@
 import {
+  checkoutSchema,
+  customerOrderSchema,
   menuDaySchema,
   pendingPurchaseSchema,
   pickupDaySchema,
+  purchaseDetailSchema,
+  type CustomerOrder,
   type MenuDay,
   type PendingPurchase,
   type PickupDay,
+  type PurchaseDetail,
   type PurchaseInput,
 } from "@noon-kitchen/contracts";
 import { z } from "zod";
@@ -35,4 +40,24 @@ export async function fetchPurchaseOptions(
 
 export async function createPurchase(input: PurchaseInput): Promise<PendingPurchase> {
   return sendAndRead({ method: "POST", path: "purchases", body: input }, pendingPurchaseSchema);
+}
+
+/** Abre el pago de una compra y devuelve la dirección donde se paga. */
+export async function startPayment(purchaseId: string): Promise<string> {
+  const { url } = await sendAndRead(
+    { method: "POST", path: `purchases/${purchaseId}/payment` },
+    checkoutSchema,
+  );
+  return url;
+}
+
+export async function fetchPurchase(
+  purchaseId: string,
+  signal?: AbortSignal,
+): Promise<PurchaseDetail> {
+  return fetchJson(`purchases/${encodeURIComponent(purchaseId)}`, purchaseDetailSchema, signal);
+}
+
+export async function fetchOrders(signal?: AbortSignal): Promise<CustomerOrder[]> {
+  return fetchJson("orders", z.array(customerOrderSchema), signal);
 }

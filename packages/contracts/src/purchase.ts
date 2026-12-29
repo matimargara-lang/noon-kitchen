@@ -52,6 +52,32 @@ export const pendingPurchaseSchema = z.object({
 
 export type PendingPurchase = z.infer<typeof pendingPurchaseSchema>;
 
+/** Pedido de un día, como lo ve quien lo compró (RF-26). */
+export const customerOrderSchema = z.object({
+  id: z.uuid(),
+  purchaseId: z.uuid(),
+  date: serviceDateSchema,
+  pickupTime: timeSchema,
+  status: z.enum(["pending_payment", "confirmed", "cancelled"]),
+  /** Lo que se muestra para retirar (RN-13). Recién existe con el pago acreditado. */
+  pickupCode: z.string().nullable(),
+  meals: z.array(z.object({ name: z.string(), quantity: z.int().min(1) })),
+});
+
+export type CustomerOrder = z.infer<typeof customerOrderSchema>;
+
+/** Una compra y cómo salió su pago (RF-23 y RF-24). */
+export const purchaseDetailSchema = pendingPurchaseSchema.extend({
+  status: z.enum(["pending_payment", "paid", "expired"]),
+  /** Se rechazaron todos los intentos de pago. Mientras no venza, se puede probar de nuevo. */
+  wasRejected: z.boolean(),
+  /** Un pago que no se pudo usar, por ejemplo por llegar tarde, y se devuelve entero (RN-29). */
+  refund: z.enum(["pending", "done"]).nullable(),
+  orders: z.array(customerOrderSchema),
+});
+
+export type PurchaseDetail = z.infer<typeof purchaseDetailSchema>;
+
 const CENTS_PER_PESO = 100;
 
 /** Suma precios por cantidad. Cuenta en centavos enteros: con decimales, el total podría no ser exacto. */

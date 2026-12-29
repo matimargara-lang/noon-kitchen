@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.31 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.32 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -115,7 +115,7 @@ Reglas de la arquitectura:
 
 - Un módulo usa a otro solo por su API pública; nunca lee sus tablas ni sus archivos internos.
 - Ningún módulo conoce a un proveedor: `payments` y `notifications` dependen de su interfaz. Qué adapter se usa se elige por configuración.
-- `payments` avisa el resultado de un pago con un evento; `orders` decide qué hacer con el pedido.
+- `payments` no conoce a `orders`: `orders` le pregunta cómo salió un pago y decide qué hacer con el pedido (D-41).
 - `catalog` no conoce a `orders`: le pide cuántas viandas hay reservadas por una interfaz propia (D-39).
 - Tomar las viandas y el lugar en el turno es una sola transacción: se guardan los dos o ninguno (RNF-01).
 - Los vencimientos, los recordatorios y el cierre de las 15:00 son tareas que se pueden repetir sin efectos dobles (D-16). Una compra vencida o un pedido fuera de hora se reconocen por su fecha, aunque la tarea todavía no haya corrido.
@@ -149,7 +149,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Estilos | Tailwind CSS | Diseño pensado primero para celular. |
 | Base de datos | PostgreSQL | Todos los datos, con transacciones y bloqueos para stock y cupos. |
 | Acceso a datos | Drizzle ORM | Esquema en TypeScript y migraciones versionadas. |
-| Tareas programadas | `@nestjs/schedule` | Vencimiento de pagos, recordatorios y pedidos no retirados (D-16). |
+| Tareas programadas | Un reloj de Node (`start-tasks.ts`) | Vencimiento de pagos, recordatorios y pedidos no retirados (D-16). |
 | Autenticación | Better Auth | Cuentas y sesiones. Los permisos por rol los controla el servidor. |
 | Validación | Zod | Mismas reglas en el formulario y en el servidor. |
 | Tests | Vitest · Testcontainers · Playwright | Lógica, integración contra un PostgreSQL real y recorridos completos. |
@@ -237,11 +237,11 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | Hecho | `purchases`, `purchase` |
 | RF-21 | Elegir un turno con cupo para cada día. | RN-04 | Hecho | `pickup-slots`, `SlotPicker` |
 | RF-22 | Mostrar las condiciones de cancelación y retiro antes de pagar. | RN-16 | Hecho | `PurchaseForm` |
-| RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Pendiente (fase 3) | — |
-| RF-24 | Confirmar la reserva automáticamente al acreditarse el pago. | RN-05, RN-06 | Pendiente (fase 3) | — |
-| RF-25 | Dar un código de retiro por cada pedido confirmado. | RN-13 | Pendiente (fase 3) | — |
-| RF-26 | Ver los pedidos propios con su estado. | RN-31 | Pendiente (fase 3) | — |
-| RF-27 | Guardar las viandas y el turno mientras el cliente paga, y liberarlos si se vence el plazo. | RN-29 | En curso: falta el pago (fase 3) | `purchases`, `is-held` |
+| RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Hecho con pagos simulados. Mercado Pago, en la fase 6 | `payments`, `simulated-payment` |
+| RF-24 | Confirmar la reserva automáticamente al acreditarse el pago. | RN-05, RN-06 | Hecho | `purchase-payments` |
+| RF-25 | Dar un código de retiro por cada pedido confirmado. | RN-13 | Hecho | `pickup-code`, `OrderTicket` |
+| RF-26 | Ver los pedidos propios con su estado. | RN-31 | Hecho. El estado «listo» llega con la cocina (fase 4) | `customer-orders`, `MyOrdersPage` |
+| RF-27 | Guardar las viandas y el turno mientras el cliente paga, y liberarlos si se vence el plazo. | RN-29 | Hecho | `purchases`, `is-held`, `purchase-payments` |
 
 ### 3.4 Cancelaciones y cambios
 
@@ -563,9 +563,11 @@ erDiagram
     uuid id PK
     uuid compra_id FK
     text proveedor "mercado_pago, simulado"
+    text url_de_pago
     text id_externo UK
     text estado
     numeric monto
+    timestamp creado_en
     timestamp acreditado_en
   }
   REEMBOLSO {
@@ -576,6 +578,15 @@ erDiagram
     text motivo
     text estado
     numeric monto
+  }
+  COBRO_SIMULADO {
+    uuid id PK
+    uuid referencia UK "el pago, sin clave foranea"
+    text estado
+    numeric monto
+    text volver_a
+    timestamp decidido_en
+    timestamp devuelto_en
   }
   VENTA_MOSTRADOR {
     uuid id PK
@@ -620,6 +631,7 @@ erDiagram
 - Disponible para la web = stock − reservado − vendido en mostrador − guardado para el mostrador que todavía no se vendió (RN-18).
 - Al reservar o vender se bloquea la fila del plato del día y, si es un pedido, la del día de retiro (RNF-01). Los pedidos se cuentan después de bloquear.
 - El horario de un día se guarda con su primer pedido y no cambia mientras tenga alguno; sus turnos se calculan a partir de él. El cupo se lee siempre de la configuración (RN-38).
+- Cada compra tiene un solo pago abierto a la vez, y cada pago se devuelve una sola vez.
 - Cada aviso de Mercado Pago se identifica por su `id_externo`: si llega dos veces, se procesa una (RNF-02).
 - Los montos son decimales exactos, y las fechas y horas se interpretan en la zona horaria del local.
 - Better Auth agrega sus propias tablas de sesiones y credenciales, que no se detallan acá.
@@ -631,7 +643,7 @@ erDiagram
 | `identity` | Usuario |
 | `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración |
 | `orders` | Configuración de retiro, Día de retiro, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
-| `payments` | Pago, Reembolso |
+| `payments` | Pago, Reembolso, Cobro simulado |
 | `demo` | Email de la demo |
 
 `notifications` y `reports` no tienen tablas propias.
@@ -651,9 +663,10 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Hecho |
 | `/recuperar` | Pedir un enlace para cambiar la contraseña | Todos | RF-05 | Hecho |
 | `/nueva-contrasena` | Elegir la contraseña desde el enlace del email | Todos | RF-04, RF-05 | Hecho |
-| `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | En curso: falta el pago |
-| `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Pendiente |
-| `/mis-pedidos` | Pedidos propios con su estado | Cliente | RF-26 | Pendiente |
+| `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | Hecho |
+| `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Hecho |
+| `/pago-simulado/:id` | Aprobar o rechazar un pago de mentira. Ocupa el lugar de la pantalla de Mercado Pago | Cliente | RF-23 | Hecho |
+| `/mis-pedidos` | Pedidos propios con su estado y su código | Cliente | RF-25, RF-26 | Hecho |
 | `/mis-pedidos/:id` | Detalle: código, cambio de turno, cancelación y cambio de plato | Cliente | RF-25, RF-30, RF-33, RF-35 | Pendiente |
 | `/mostrador` | Buscar por código y entregar | Mostrador | RF-40, RF-41 | Pendiente |
 | `/mostrador/venta` | Registrar una venta | Mostrador | RF-43, RF-44 | Pendiente |
@@ -734,7 +747,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-10 — Adapters para los servicios externos.** Cada proveedor va detrás de una interfaz propia (`PaymentGateway`, `EmailSender`), con un adapter real y otro simulado para desarrollo y tests. La base de datos no lleva adapter. Alternativa: llamar al proveedor directo desde los módulos. Motivo: sumar, cambiar o sacar un servicio sin tocar las reglas de negocio. · Sección 6.2
 - **D-11 — NestJS con React.** Alternativa: Next.js. Motivo: hay mucho trabajo de backend (tareas programadas, avisos de pago y concurrencia), y los módulos y la inyección de dependencias de NestJS encajan con D-09 y D-10. · Sección 2.4
 - **D-14 — Demo con pagos de prueba.** La aplicación usa credenciales de prueba de Mercado Pago y datos ficticios, y lo aclara a la vista. Alternativa: cobrar de verdad. Motivo: es un proyecto de portafolio y el negocio no existe. · RF-23
-- **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara `@nestjs/schedule` cada minuto; publicada, GitHub Actions llama cada 10 minutos a una ruta protegida con una clave, solo en el horario del local. Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
+- **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara un reloj de Node cada minuto: es una sola tarea y no justifica sumar `@nestjs/schedule`; publicada, GitHub Actions llama cada 10 minutos a una ruta protegida con una clave, solo en el horario del local. Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
 - **D-20 — Un repositorio con varios paquetes.** `apps/api` (NestJS), `apps/web` (React) y `packages/contracts` (lo que usan los dos: validaciones y límites), con los workspaces de pnpm. Alternativas: un solo paquete, que mezcla las dependencias del servidor y del navegador; o dos repositorios, que obligan a publicar lo compartido y a coordinar versiones. Motivo: cada regla compartida se cambia en un solo lugar y en el mismo commit. · D-09, RN-28
 - **D-21 — Rutas cerradas por defecto.** Un control único revisa todas las rutas de la API: la que no dice quién puede usarla queda cerrada, incluso para el administrador. El control vive en `identity`; las marcas (`@Public`, `@AllowRoles`), en `shared`, para que ningún módulo dependa de `identity`. Alternativa: proteger cada ruta a mano. Motivo: si alguien se olvida, la ruta falla cerrada y se nota, en lugar de quedar abierta sin que nadie lo sepa. · RF-03, RNF-03
 - **D-22 — El primer administrador se crea con un comando.** `pnpm admin:create` escribe directo en la base, y ninguna ruta de la API permite crear ese rol. Alternativas: que lo sea la primera persona que se registra, o una página oculta. Motivo: en las dos podría quedarse con el rol alguien ajeno al local; el comando exige tener acceso a la base. · RF-03, RF-04
@@ -756,6 +769,9 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-38 — Reservar bloquea filas de la base.** La compra bloquea sus platos y sus días de retiro, siempre en el mismo orden, cuenta lo ocupado y recién ahí guarda. Quien llega al mismo tiempo espera unos milisegundos. Alternativas: controlar sin bloquear, que vende de más (probado); o reintentar cuando dos compras chocan, que rinde mejor con mucho volumen pero es más difícil de seguir. · RNF-01, RF-20, RF-21, RF-27
 - **D-39 — El catálogo pregunta por los pedidos sin conocerlos.** Para descontar lo reservado define una interfaz (`ReservedMeals`), que `orders` implementa. Así la dependencia sigue en un solo sentido. Alternativas: que `catalog` use a `orders`, que crea un círculo; o un contador de reservas en cada plato, que puede quedar distinto de los pedidos. · Sección 2.1, RN-18, RN-34, RN-35
 - **D-40 — Lo elegido se guarda en el navegador hasta comprar.** Se puede armar el pedido sin cuenta, y sigue ahí al recargar. Solo guarda qué plato y cuántos: el precio y lo disponible salen siempre del menú. Elegir no aparta viandas; eso pasa al tocar «Ir a pagar». Alternativa: guardarlo en la base, que permite seguir en otro dispositivo pero obliga a tener cuenta para empezar. · RF-20, RF-27, RN-29
+- **D-41 — `orders` pregunta por el pago, y lo confirma en una sola transacción.** Al volver el cliente, antes de vender y una vez por minuto, `orders` le pregunta a `payments` cómo salió. En la misma transacción se guarda el resultado y se confirma el pedido o se anota el reembolso, así que un corte no deja un cobro sin pedido. Un aviso de Mercado Pago (fase 6) solo va a disparar esa misma consulta. Alternativa: que `payments` avise con un evento, que se pierde si la aplicación se corta justo después de cobrar. · RF-24, RF-27, RNF-02
+- **D-42 — Una vianda vencida no se vende sin preguntar antes si se pagó.** Al empezar una compra se ponen al día las vencidas. Si el proveedor no responde, no se vende. Lo que se acredita después de vencer, o de una compra ya reemplazada, se devuelve entero. Alternativa: soltar las viandas por fecha y arreglar los choques con reembolsos, que deja sin comida a quien pagó a tiempo. · RN-29, RN-39, RF-27
+- **D-43 — El pago simulado imita a un proveedor real.** Tiene su pantalla, su tabla y su propia dirección, y el resto de la aplicación lo usa por la misma interfaz que va a usar Mercado Pago. No pide datos de tarjeta, para que nadie escriba los suyos. Alternativa: marcar la compra como pagada con un botón, que no prueba rechazos, demoras ni reembolsos. · D-10, D-14, RF-23
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -775,6 +791,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Stock guardado para el mostrador | 30 % por plato | `web-availability.ts` | RF-13 |
 | Máximo de viandas por pedido | 10 | `order.ts` | RF-20 |
 | Plazo para pagar | 10 minutos | `purchases.service.ts` | RF-27 |
+| Cuánto se sigue consultando un pago abierto | 24 horas | `purchase-payments.service.ts` | RF-27 |
+| Código de retiro | 6 caracteres, sin vocales ni 0, 1 o L | `pickup-code.ts` | RF-25 |
 | Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |

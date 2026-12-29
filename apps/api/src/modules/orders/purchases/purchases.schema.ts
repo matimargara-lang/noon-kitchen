@@ -46,6 +46,8 @@ export const orders = pgTable(
     status: text("status", { enum: ["pending_payment", "confirmed", "cancelled"] })
       .notNull()
       .default("pending_payment"),
+    /** Con qué se retira (RN-13). Se da al confirmar. */
+    pickupCode: text("pickup_code").unique(),
   },
   (table) => [
     index("orders_purchase_id_index").on(table.purchaseId),

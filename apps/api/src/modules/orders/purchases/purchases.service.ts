@@ -11,6 +11,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
 import { StockService } from "../../catalog/index.js";
 import { PickupSlotsService } from "../pickup-slots/pickup-slots.service.js";
+import { PurchasePaymentsService } from "./purchase-payments.service.js";
 import { orderLines, orders, purchases } from "./purchases.schema.js";
 
 /** Cuánto se guardan las viandas y los turnos mientras el cliente paga (RN-29). */
@@ -23,6 +24,7 @@ export class PurchasesService {
     @Inject(DATABASE) private readonly database: Database,
     private readonly stockService: StockService,
     private readonly pickupSlotsService: PickupSlotsService,
+    private readonly purchasePaymentsService: PurchasePaymentsService,
   ) {}
 
   /**
@@ -37,6 +39,7 @@ export class PurchasesService {
     // Siempre en el mismo orden: dos compras que se cruzan esperan, en vez de trabarse entre sí.
     const ordersByDate = input.orders.toSorted((a, b) => a.date.localeCompare(b.date));
 
+    await this.purchasePaymentsService.settleBeforeSelling(userId, now);
     return this.database.transaction(async (transaction) => {
       await this.releasePending(transaction, userId);
 

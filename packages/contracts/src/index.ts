@@ -28,11 +28,23 @@ export {
   type PickupDay,
 } from "./pickup.js";
 export {
+  checkoutSchema,
+  simulatedChargeSchema,
+  simulatedDecisionSchema,
+  type Checkout,
+  type SimulatedCharge,
+  type SimulatedDecision,
+} from "./payment.js";
+export {
+  customerOrderSchema,
   getTotal,
   pendingPurchaseSchema,
+  purchaseDetailSchema,
   purchaseInputSchema,
+  type CustomerOrder,
   type OrderInput,
   type PendingPurchase,
+  type PurchaseDetail,
   type PurchaseInput,
 } from "./purchase.js";
 export { ROLES, roleSchema, type Role } from "./role.js";

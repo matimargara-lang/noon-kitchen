@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import { UserError } from "../api/send-json.js";
 import { signOut } from "../session/session-api.js";
 import { useSession } from "../session/session-context.js";
@@ -32,7 +32,12 @@ export function SessionMenu() {
 
   return (
     <>
-      <span className="max-w-full truncate px-3 py-2 text-page/80 lg:max-w-40">
+      {session.user.role === "customer" && (
+        <NavLink to="/mis-pedidos" viewTransition className={BAR_ITEM_STYLE}>
+          Mis pedidos
+        </NavLink>
+      )}
+      <span className="max-w-full truncate px-3 py-2 text-page/80 xl:max-w-40">
         {session.user.name}
       </span>
       <button type="button" onClick={() => void handleSignOut()} className={BAR_ITEM_STYLE}>
@@ -40,7 +45,7 @@ export function SessionMenu() {
       </button>
       <p
         role="alert"
-        className="m-2 rounded-2xl bg-white px-4 py-3 font-semibold text-danger empty:hidden lg:absolute lg:top-full lg:right-0 lg:m-0 lg:mt-2 lg:shadow-lg"
+        className="m-2 rounded-2xl bg-white px-4 py-3 font-semibold text-danger empty:hidden xl:absolute xl:top-full xl:right-0 xl:m-0 xl:mt-2 xl:shadow-lg"
       >
         {problem}
       </p>

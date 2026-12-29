@@ -5,6 +5,7 @@ import { DishPhotosController } from "./dishes/dish-photos.controller.js";
 import { DishPhotosService } from "./dishes/dish-photos.service.js";
 import { DishesController } from "./dishes/dishes.controller.js";
 import { DishesService } from "./dishes/dishes.service.js";
+import { DishNamesService } from "./menus/dish-names.service.js";
 import { MenusController } from "./menus/menus.controller.js";
 import { MenusService } from "./menus/menus.service.js";
 import { PublicMenuController } from "./menus/public-menu.controller.js";
@@ -22,12 +23,13 @@ import { StockService } from "./menus/stock.service.js";
   ],
   providers: [
     ClosedDaysService,
+    DishNamesService,
     DishesService,
     DishPhotosService,
     MenusService,
     PublicMenuService,
     StockService,
   ],
-  exports: [StockService],
+  exports: [DishNamesService, StockService],
 })
 export class CatalogModule {}

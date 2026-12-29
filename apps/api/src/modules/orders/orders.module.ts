@@ -6,6 +6,8 @@ import { PickupSettingsController } from "./pickup-settings/pickup-settings.cont
 import { PickupSettingsService } from "./pickup-settings/pickup-settings.service.js";
 import { PickupSlotsController } from "./pickup-slots/pickup-slots.controller.js";
 import { PickupSlotsService } from "./pickup-slots/pickup-slots.service.js";
+import { CustomerOrdersService } from "./purchases/customer-orders.service.js";
+import { PurchasePaymentsService } from "./purchases/purchase-payments.service.js";
 import { PurchasesController } from "./purchases/purchases.controller.js";
 import { PurchasesService } from "./purchases/purchases.service.js";
 import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
@@ -14,6 +16,12 @@ import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
 @Module({
   imports: [CatalogModule, NotificationsModule, PaymentsModule, ReservedMealsModule],
   controllers: [PickupSettingsController, PickupSlotsController, PurchasesController],
-  providers: [PickupSettingsService, PickupSlotsService, PurchasesService],
+  providers: [
+    CustomerOrdersService,
+    PickupSettingsService,
+    PickupSlotsService,
+    PurchasePaymentsService,
+    PurchasesService,
+  ],
 })
 export class OrdersModule {}

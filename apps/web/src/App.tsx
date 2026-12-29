@@ -10,7 +10,10 @@ import { LocalPage } from "./local/LocalPage.js";
 import { MenuPage } from "./menu/MenuPage.js";
 import { ForgotPasswordPage } from "./session/ForgotPasswordPage.js";
 import { NewPasswordPage } from "./session/NewPasswordPage.js";
+import { MyOrdersPage } from "./purchase/MyOrdersPage.js";
 import { PurchasePage } from "./purchase/PurchasePage.js";
+import { PurchaseStatusPage } from "./purchase/PurchaseStatusPage.js";
+import { SimulatedPaymentPage } from "./simulated-payment/SimulatedPaymentPage.js";
 import { RequireRole } from "./session/RequireRole.js";
 import { SignInPage } from "./session/SignInPage.js";
 import { SignUpPage } from "./session/SignUpPage.js";
@@ -38,6 +41,30 @@ export function App() {
             <Route path="/crear-cuenta" element={<SignUpPage />} />
             <Route path="/recuperar" element={<ForgotPasswordPage />} />
             <Route path="/nueva-contrasena" element={<NewPasswordPage />} />
+            <Route
+              path="/compra/:id"
+              element={
+                <RequireRole role="customer">
+                  <PurchaseStatusPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/mis-pedidos"
+              element={
+                <RequireRole role="customer">
+                  <MyOrdersPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/pago-simulado/:id"
+              element={
+                <RequireRole role="customer">
+                  <SimulatedPaymentPage />
+                </RequireRole>
+              }
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<PageLayout width="wide" />}>

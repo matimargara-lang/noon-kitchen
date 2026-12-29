@@ -1,41 +1,32 @@
-import { getShopTime, type PendingPurchase } from "@noon-kitchen/contracts";
-import { useState } from "react";
+import { useNavigate } from "react-router";
+import { UserError } from "../api/send-json.js";
 import { useLoaded } from "../api/use-loaded.js";
 import { Button } from "../ui/Button.js";
 import { ButtonLink } from "../ui/ButtonLink.js";
-import { formatPrice } from "../ui/format-price.js";
 import { LoadedContent } from "../ui/LoadedContent.js";
 import { MessagePage } from "../ui/MessagePage.js";
 import { matchCart } from "./cart.js";
 import { getCart, saveCart } from "./cart-store.js";
-import { fetchPurchaseOptions } from "./purchase-api.js";
+import { fetchPurchaseOptions, startPayment } from "./purchase-api.js";
 import { PurchaseForm } from "./PurchaseForm.js";
 import { useCart } from "./use-cart.js";
 
 /** Pantalla para revisar lo elegido y comprarlo. */
 export function PurchasePage() {
   const { items, remove } = useCart();
-  const [purchase, setPurchase] = useState<PendingPurchase | null>(null);
+  const navigate = useNavigate();
   const { loaded, reload } = useLoaded((signal) =>
     fetchPurchaseOptions([...new Set(getCart().map((item) => item.date))], signal),
   );
 
-  function handleDone(done: PendingPurchase): void {
-    setPurchase(done);
+  async function handleDone(purchaseId: string): Promise<void> {
+    const checkoutUrl = await openCheckout(purchaseId);
+    // Reemplaza a esta pantalla: si vuelve atrás desde el pago, encuentra su compra y no un pedido vacío.
+    await navigate(`/compra/${purchaseId}`, { replace: true });
     saveCart([]);
+    if (checkoutUrl !== null) window.location.assign(checkoutUrl);
   }
 
-  if (purchase) {
-    return (
-      <MessagePage title="Guardamos tu lugar">
-        <p>
-          Tenés hasta las {getShopTime(new Date(purchase.expiresAt))} para pagar{" "}
-          {formatPrice(purchase.total)}.
-        </p>
-        <p>Todavía no se puede pagar en la web. A esa hora, el pedido se cancela solo.</p>
-      </MessagePage>
-    );
-  }
   if (items.length === 0) return <EmptyCart />;
 
   return (
@@ -86,6 +77,16 @@ export function PurchasePage() {
       </LoadedContent>
     </>
   );
+}
+
+/** Dónde se paga. `null` si no se pudo abrir: la compra ya está guardada y se paga desde su pantalla. */
+async function openCheckout(purchaseId: string): Promise<string | null> {
+  try {
+    return await startPayment(purchaseId);
+  } catch (error: unknown) {
+    if (!(error instanceof UserError)) throw error;
+    return null;
+  }
 }
 
 function EmptyCart() {

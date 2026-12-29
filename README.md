@@ -14,7 +14,7 @@ La aplicación permitirá elegir los platos y un turno de retiro, y pagar por ad
 
 ## Estado
 
-En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, ver el menú de cada día y filtrarlo por alérgenos y dieta. **Todavía no se puede reservar**: es lo que sigue.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar y recibir un código por cada pedido. **Los pagos son simulados**: Mercado Pago llega más adelante.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
@@ -72,7 +72,7 @@ flowchart LR
 
 - **Monolito modular y no microservicios.** El stock, el turno y el pedido tienen que guardarse juntos o no guardarse. Con una sola base alcanza una transacción.
 - **Rutas cerradas por defecto.** Si alguien olvida indicar quién puede usar una ruta de la API, no entra nadie. Un olvido se nota enseguida en lugar de abrir un hueco de seguridad.
-- **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que van a evitar vender dos veces la misma vianda.
+- **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que evitan vender dos veces la misma vianda.
 
 Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.md#8-decisiones).
 

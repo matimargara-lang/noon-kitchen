@@ -1,4 +1,4 @@
-import { ORDER_CUTOFF_TIME, type PendingPurchase } from "@noon-kitchen/contracts";
+import { ORDER_CUTOFF_TIME } from "@noon-kitchen/contracts";
 import { useRef, useState, type SubmitEvent } from "react";
 import { UserError } from "../api/send-json.js";
 import { Button } from "../ui/Button.js";
@@ -14,7 +14,8 @@ interface PurchaseFormProps {
   pickupDays: PurchaseOptions["pickupDays"];
   /** Algo cambió mientras se elegía: hay que volver a traer el menú y los turnos. */
   onOutdated: () => Promise<void>;
-  onDone: (purchase: PendingPurchase) => void;
+  /** La compra quedó guardada y hay que ir a pagarla. */
+  onDone: (purchaseId: string) => Promise<void>;
 }
 
 /** Repaso del pedido, con el horario de cada día y las condiciones antes de pagar (RF-20 a RF-22). */
@@ -53,7 +54,7 @@ export function PurchaseForm({ orders, pickupDays, onOutdated, onDone }: Purchas
           meals: lines.map(({ dish, quantity }) => ({ dailyDishId: dish.id, quantity })),
         })),
       });
-      onDone(purchase);
+      await onDone(purchase.id);
     } catch (error: unknown) {
       if (!(error instanceof UserError)) throw error;
       setProblem(error.message);

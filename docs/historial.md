@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.32 | 29/12/2026 | Se puede pagar con un pago simulado, y cada pedido confirmado tiene su código (RF-23 a RF-27). Se suman D-41, D-42 y D-43. `payments` ya no avisa con un evento y las tareas no usan `@nestjs/schedule`. |
 | 1.31 | 29/12/2026 | La bandeja 3D pasa de tres menús de ejemplo a cinco, uno por día (D-33). |
 | 1.30 | 29/12/2026 | Se puede armar el pedido, elegir los turnos y ver las condiciones en la web (RF-20, RF-21, RF-22). Se suma D-40. |
 | 1.29 | 29/12/2026 | La API guarda compras y ocupa viandas y turnos por 10 minutos (RF-20, RF-21, RF-27). Se suman RN-39, D-38 y D-39. El turno deja de ser una tabla: se guarda el horario de cada día. |
