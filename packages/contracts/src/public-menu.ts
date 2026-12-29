@@ -8,6 +8,7 @@ export const offeredDishSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   description: z.string(),
+  photoId: z.uuid().nullable(),
   price: priceSchema,
   /** Cuántas viandas se pueden reservar en la web. El stock real no se informa. */
   available: z.int().min(0),

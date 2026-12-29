@@ -1,15 +1,30 @@
 import type { OfferedDish } from "@noon-kitchen/contracts";
 import { describeAllergens } from "../dishes/describe-tags.js";
+import { DishPhoto } from "../dishes/DishPhoto.js";
+import { QuantityField } from "../purchase/QuantityField.js";
 import { formatPrice } from "../ui/format-price.js";
 
 const LOW_AVAILABILITY = 3;
 
-export function DishCard({ dish }: { dish: OfferedDish }) {
+interface DishCardProps {
+  dish: OfferedDish;
+  date: string;
+  /** Si se puede agregar al pedido: no después de las 11 del mismo día, ni si lo mira el equipo. */
+  canOrder: boolean;
+}
+
+export function DishCard({ dish, date, canOrder }: DishCardProps) {
   const diets = dish.tags.filter((tag) => tag.type === "diet");
 
   return (
-    <li className="flex flex-col border-t-2 border-ink pt-5 break-words">
-      <h3 className="font-title text-[1.75rem] leading-tight font-extrabold tracking-tight">
+    <li className="flex flex-col break-words">
+      {/* Un menú publicado antes de RN-37 puede tener platos sin foto: el hueco alinea las tarjetas. */}
+      {dish.photoId === null ? (
+        <div className="aspect-4/3 rounded-xl bg-quiet" />
+      ) : (
+        <DishPhoto photoId={dish.photoId} />
+      )}
+      <h3 className="mt-4 font-title text-[1.75rem] leading-tight font-extrabold tracking-tight">
         {dish.name}
       </h3>
       <p className="mt-2 text-muted">{dish.description}</p>
@@ -26,13 +41,16 @@ export function DishCard({ dish }: { dish: OfferedDish }) {
         </ul>
       )}
       <p className="mt-3 text-[0.95rem] text-muted">{describeAllergens(dish.tags)}</p>
-      <div className="mt-auto pt-5">
-        <p className="text-2xl font-bold">{formatPrice(dish.price)}</p>
-        <p
-          className={`font-semibold ${dish.available > LOW_AVAILABILITY ? "text-success" : "text-danger"}`}
-        >
-          {describeAvailability(dish.available)}
-        </p>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
+        <div>
+          <p className="text-2xl font-bold">{formatPrice(dish.price)}</p>
+          <p
+            className={`font-semibold ${dish.available > LOW_AVAILABILITY ? "text-success" : "text-danger"}`}
+          >
+            {describeAvailability(dish.available)}
+          </p>
+        </div>
+        {canOrder && dish.available > 0 && <QuantityField date={date} dish={dish} />}
       </div>
     </li>
   );

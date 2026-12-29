@@ -33,6 +33,27 @@ export function getShopDate(now: Date): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: SHOP_TIME_ZONE }).format(now);
 }
 
+/** Hora en el local, como `11:30`. */
+export function getShopTime(now: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: SHOP_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(now);
+}
+
+const LONG_DATE = new Intl.DateTimeFormat("es-AR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** `"2027-01-04"` → «lunes, 4 de enero». */
+export function formatLongDate(date: string): string {
+  return LONG_DATE.format(toUtcDate(date));
+}
+
 /** Lunes de la semana de esa fecha. El domingo pertenece a la semana que termina. */
 export function getMondayOf(date: string): string {
   const daysSinceMonday = (toUtcDate(date).getUTCDay() - MONDAY + DAYS_IN_WEEK) % DAYS_IN_WEEK;

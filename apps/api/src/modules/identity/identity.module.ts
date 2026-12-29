@@ -7,6 +7,7 @@ import { AccessGuard } from "./access/access.guard.js";
 import { BetterAuthSessionReader } from "./access/better-auth-session-reader.js";
 import { OriginGuard } from "./access/origin.guard.js";
 import { SESSION_READER } from "./access/session-reader.js";
+import { GuestAccounts } from "./accounts/guest-accounts.service.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AUTH, createAuth } from "./auth/auth.js";
 import { PasswordLinks } from "./staff/password-links.js";
@@ -24,6 +25,7 @@ import { StaffService } from "./staff/staff.service.js";
         createAuth(database, readEnv(), emailSender),
       inject: [DATABASE, EMAIL_SENDER],
     },
+    GuestAccounts,
     PasswordLinks,
     StaffService,
     { provide: SESSION_READER, useClass: BetterAuthSessionReader },
@@ -31,5 +33,6 @@ import { StaffService } from "./staff/staff.service.js";
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
+  exports: [GuestAccounts, SESSION_READER],
 })
 export class IdentityModule {}

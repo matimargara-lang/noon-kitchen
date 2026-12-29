@@ -6,6 +6,15 @@ export {
   type ClosedDayInput,
 } from "./closed-day.js";
 export {
+  concurrencyResultSchema,
+  DEMO_ROLES,
+  demoEntrySchema,
+  type ConcurrencyAttempt,
+  type ConcurrencyResult,
+  type DemoEntry,
+  type DemoRole,
+} from "./demo.js";
+export {
   dishActivationSchema,
   dishInputSchema,
   dishSchema,
@@ -15,8 +24,40 @@ export {
   type DishInput,
   type Tag,
 } from "./dish.js";
+export { dishPhotoSchema, MAX_PHOTO_KB } from "./dish-photo.js";
 export { healthStatusSchema, type HealthStatus } from "./health.js";
 export { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
+export {
+  getSlotTimes,
+  isOpenForOrders,
+  ORDER_CUTOFF_TIME,
+  pickupSettingsSchema,
+  pickupDaySchema,
+  shopHoursSchema,
+  type PickupSettings,
+  type PickupDay,
+  type ShopHours,
+} from "./pickup.js";
+export {
+  checkoutSchema,
+  simulatedChargeSchema,
+  simulatedDecisionSchema,
+  type Checkout,
+  type SimulatedCharge,
+  type SimulatedDecision,
+} from "./payment.js";
+export {
+  customerOrderSchema,
+  getTotal,
+  pendingPurchaseSchema,
+  purchaseDetailSchema,
+  purchaseInputSchema,
+  type CustomerOrder,
+  type OrderInput,
+  type PendingPurchase,
+  type PurchaseDetail,
+  type PurchaseInput,
+} from "./purchase.js";
 export { ROLES, roleSchema, type Role } from "./role.js";
 export {
   menuInputSchema,
@@ -29,14 +70,17 @@ export {
 } from "./menu.js";
 export {
   addDays,
+  formatLongDate,
   getDaysLeft,
   getMondayOf,
   getServiceDays,
   getShopDate,
+  getShopTime,
   mondaySchema,
   serviceDateSchema,
 } from "./week.js";
 export { menuDaySchema, offeredDishSchema, type MenuDay, type OfferedDish } from "./public-menu.js";
+export { getCounterStock, stockSettingsSchema, type StockSettings } from "./stock.js";
 export {
   newPasswordSchema,
   STAFF_ROLES,

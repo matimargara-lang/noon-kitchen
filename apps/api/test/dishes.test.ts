@@ -1,6 +1,6 @@
-import type { Dish, Tag } from "@noon-kitchen/contracts";
+import { MAX_PHOTO_KB, type Dish, type Tag } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { startTestApp, type TestApp } from "./test-app.js";
+import { createPhoto, startTestApp, type TestApp } from "./test-app.js";
 
 let app: TestApp;
 let request: TestApp["request"];
@@ -25,6 +25,7 @@ afterAll(async () => {
 });
 
 const SALAD = {
+  photo: createPhoto(0),
   name: "Ensalada de estación",
   description: "Hojas verdes y tomate.",
   allergens: { kind: "none" },
@@ -47,6 +48,7 @@ it("crea un plato con sus alérgenos y su dieta", async () => {
     description: "Con masa casera.",
     allergens: { kind: "contains", tagIds: [glutenId, milkId] },
     dietTagIds: [vegetarianId],
+    photo: createPhoto(0),
   });
 
   expect(await findDish(id)).toEqual({
@@ -54,12 +56,75 @@ it("crea un plato con sus alérgenos y su dieta", async () => {
     name: "Tarta de verdura",
     description: "Con masa casera.",
     isActive: true,
+    photoId: expect.any(String) as string,
     tags: [
       { id: glutenId, name: "Gluten", type: "allergen" },
       { id: milkId, name: "Leche", type: "allergen" },
       { id: vegetarianId, name: "Vegetariano", type: "diet" },
     ],
   });
+});
+
+it("guarda la foto y la muestra a cualquiera, para que el navegador no la vuelva a pedir", async () => {
+  const id = await createDish({ ...SALAD, photo: createPhoto(1) });
+  const photoId = (await findDish(id))?.photoId ?? "";
+
+  const response = await request(`dish-photos/${photoId}`);
+
+  expect(response.headers.get("content-type")).toBe("image/jpeg");
+  expect(response.headers.get("cache-control")).toContain("immutable");
+  expect(Buffer.from(await response.arrayBuffer()).toString("base64")).toBe(createPhoto(1));
+});
+
+it("conserva la foto si se edita otra cosa, y le da otra dirección si se cambia", async () => {
+  const id = await createDish({ ...SALAD, photo: createPhoto(1) });
+  const firstId = (await findDish(id))?.photoId;
+  const edit = (body: object) =>
+    request(`dishes/${id}`, { method: "PUT", body, cookie: adminCookie });
+
+  await edit({ ...SALAD, name: "Con otro nombre", photo: null });
+  expect(await findDish(id)).toMatchObject({ name: "Con otro nombre", photoId: firstId });
+
+  await edit({ ...SALAD, photo: createPhoto(2) });
+  const secondId = (await findDish(id))?.photoId;
+  expect(secondId).not.toBe(firstId);
+  expect((await request(`dish-photos/${secondId}`)).status).toBe(200);
+
+  const old = await request(`dish-photos/${firstId}`);
+  expect(old.status).toBe(404);
+  expect(old.headers.get("cache-control")).toBeNull();
+});
+
+it("no crea un plato sin foto", async () => {
+  const response = await request("dishes", {
+    method: "POST",
+    body: { ...SALAD, name: "Sin foto", photo: null },
+    cookie: adminCookie,
+  });
+
+  expect(response.status).toBe(400);
+  const list = await request("dishes", { cookie: adminCookie });
+  expect(await list.text()).not.toContain("Sin foto");
+});
+
+it("acepta una foto del tamaño máximo", async () => {
+  const response = await request("dishes", {
+    method: "POST",
+    body: { ...SALAD, photo: createPhoto(3, MAX_PHOTO_KB * 1024) },
+    cookie: adminCookie,
+  });
+
+  expect(response.status).toBe(201);
+});
+
+it("rechaza un archivo que no es JPEG", async () => {
+  const response = await request("dishes", {
+    method: "POST",
+    body: { ...SALAD, photo: Buffer.from("<svg/>").toString("base64") },
+    cookie: adminCookie,
+  });
+
+  expect(response.status).toBe(400);
 });
 
 it("no guarda un plato que no dice nada sobre los alérgenos", async () => {

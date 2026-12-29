@@ -4,8 +4,10 @@ import { TextLink } from "../ui/TextLink.js";
 import { AccountPage } from "./AccountPage.js";
 import { signUp } from "./session-api.js";
 import { useAccountForm } from "./use-account-form.js";
+import { useReturnPath } from "./use-return-path.js";
 
 export function SignUpPage() {
+  const returnTo = useReturnPath();
   const { fieldErrors, problem, isSending, handleSubmit } = useAccountForm(
     newAccountSchema,
     signUp,
@@ -21,7 +23,10 @@ export function SignUpPage() {
       onSubmit={handleSubmit}
       footer={
         <>
-          ¿Ya tenés cuenta? <TextLink to="/ingresar">Iniciá sesión</TextLink>
+          ¿Ya tenés cuenta?{" "}
+          <TextLink to="/ingresar" state={{ returnTo }}>
+            Iniciá sesión
+          </TextLink>
         </>
       }
     >

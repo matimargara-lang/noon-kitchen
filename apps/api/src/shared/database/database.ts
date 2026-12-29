@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -6,6 +7,9 @@ export const DATABASE = Symbol("DATABASE");
 
 /** Conexión compartida. Cada módulo la usa solo para leer y escribir sus propias tablas. */
 export type Database = NodePgDatabase & { $client: Pool };
+
+/** Para leer adentro o afuera de una transacción. */
+export type DatabaseReader = Pick<Database, "select">;
 
 /** Lo que se puede hacer adentro de una transacción. */
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -22,5 +26,7 @@ export function createDatabase(url: string): Database {
   pool.on("error", (error) => {
     console.error("Se perdió una conexión con la base:", error.message);
   });
+  // Vercel duerme la función entre pedidos: antes de eso cierra las conexiones sin usar. Afuera de Vercel no hace nada.
+  attachDatabasePool(pool);
   return drizzle(pool);
 }

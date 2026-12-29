@@ -25,6 +25,7 @@ it("arma un plato con alérgenos y dieta", () => {
     description: "Casera.",
     allergens: { kind: "contains", tagIds: [GLUTEN_ID] },
     dietTagIds: [VEGETARIAN_ID],
+    photo: null,
   });
 });
 

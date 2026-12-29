@@ -23,6 +23,7 @@
     "db:down": "docker compose down",
     "db:generate": "pnpm build:contracts && pnpm -C apps/api db:generate",
     "db:migrate": "pnpm build:contracts && pnpm -C apps/api db:migrate",
+    "demo:reset": "pnpm build:contracts && pnpm -C apps/api demo:reset",
     "admin:create": "pnpm -C apps/api admin:create"
   },
   "devDependencies": {

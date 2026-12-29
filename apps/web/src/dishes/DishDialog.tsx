@@ -7,7 +7,9 @@ import { ChoiceField } from "../ui/ChoiceField.js";
 import { Dialog } from "../ui/Dialog.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { TextField } from "../ui/TextField.js";
-import { UNSAVED_CHANGES_QUESTION, useReloadWarning } from "../ui/use-unsaved-changes-warning.js";
+import { UNSAVED_CHANGES_QUESTION, useReloadWarning } from "../ui/use-reload-warning.js";
+import { describePhotoProblem, type PhotoChoice } from "./photo-choice.js";
+import { PhotoField } from "./PhotoField.js";
 import { DISH_FIELDS, readDishForm } from "./read-dish-form.js";
 import { TagCheckboxes } from "./TagCheckboxes.js";
 
@@ -25,6 +27,7 @@ type AllergensAnswer = DishInput["allergens"]["kind"];
 export function DishDialog({ dish, tags, onSave, onClose }: DishDialogProps) {
   const allergensNoteId = useId();
   const [allergensAnswer, setAllergensAnswer] = useState(() => initialAnswer(dish));
+  const [photoChoice, setPhotoChoice] = useState<PhotoChoice>({ kind: "none" });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -32,21 +35,31 @@ export function DishDialog({ dish, tags, onSave, onClose }: DishDialogProps) {
   useReloadWarning(hasChanges);
 
   const selectedTagIds = new Set(dish?.tags.map((tag) => tag.id));
+  const hasPhoto = Boolean(dish?.photoId);
   const allergensError = fieldErrors.allergens?.[0];
+
+  // Un archivo ilegible se avisa al elegirlo; que falte la foto, recién al guardar.
+  const photoError =
+    photoChoice.kind === "unreadable" || (fieldErrors.photo && photoChoice.kind !== "reading")
+      ? describePhotoProblem(photoChoice, hasPhoto)
+      : null;
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const form = event.currentTarget;
     setProblem(null);
 
-    const input = dishInputSchema.safeParse(readDishForm(new FormData(form)));
-    if (!input.success) {
-      const errors: FieldErrors = z.flattenError(input.error).fieldErrors;
-      setFieldErrors(errors);
+    const photo = photoChoice.kind === "ready" ? photoChoice.photo : null;
+    const input = dishInputSchema.safeParse({ ...readDishForm(new FormData(form)), photo });
+    const errors: FieldErrors = input.success ? {} : z.flattenError(input.error).fieldErrors;
+    // Va aparte del esquema: que falte depende de si el plato ya tiene una.
+    const photoProblem = describePhotoProblem(photoChoice, hasPhoto);
+    if (photoProblem) errors.photo = [photoProblem];
+    setFieldErrors(errors);
+    if (!input.success || photoProblem) {
       focusFirstInvalidField(form, errors);
       return;
     }
-    setFieldErrors({});
 
     setIsSaving(true);
     try {
@@ -102,6 +115,13 @@ export function DishDialog({ dish, tags, onSave, onClose }: DishDialogProps) {
           isMultiline
           defaultValue={dish?.description}
           errors={fieldErrors.description}
+        />
+        <PhotoField
+          name={DISH_FIELDS.photo}
+          currentPhotoId={dish?.photoId ?? null}
+          choice={photoChoice}
+          error={photoError}
+          onChange={setPhotoChoice}
         />
         <fieldset aria-describedby={allergensError ? allergensNoteId : undefined}>
           <legend className="font-semibold">Alérgenos</legend>

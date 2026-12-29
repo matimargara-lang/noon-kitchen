@@ -6,6 +6,20 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.38 | 29/12/2026 | Se publica con la aplicación terminada, en la fase 7, y no al cerrar la fase 3 (D-17). La fase 3 queda hecha. D-27 pasa al historial: la había reemplazado D-39. |
+| 1.37 | 29/12/2026 | Queda listo para publicar en Vercel: dos servicios en un proyecto, intentos contados en la base, tareas con clave y renovación diaria (RF-81). Se suman D-50 a D-53; cambian D-16, R-08 y la medida de RNF-08. Se cierran P-14 y P-15. |
+| 1.36 | 29/12/2026 | Una pantalla de la demo lanza 20 compras a la vez sobre la última vianda y muestra que solo una la consigue (RF-84). Se suma D-49. |
+| 1.35 | 29/12/2026 | La demo tiene datos de ejemplo y un comando que los vuelve a su estado inicial (RF-81). Se suman D-47 y D-48. |
+| 1.34 | 29/12/2026 | Se puede entrar a la demo como cliente o administrador sin registrarse, y todas las pantallas avisan que es una demo (RF-80 y RF-85). Se suman D-45 y D-46. |
+| 1.33 | 29/12/2026 | El administrador cambia el porcentaje guardado para el mostrador, y la portada y el pie muestran el horario configurado (RF-13 y RF-15). Se suma D-44. |
+| 1.32 | 29/12/2026 | Se puede pagar con un pago simulado, y cada pedido confirmado tiene su código (RF-23 a RF-27). Se suman D-41, D-42 y D-43. `payments` ya no avisa con un evento y las tareas no usan `@nestjs/schedule`. |
+| 1.31 | 29/12/2026 | La bandeja 3D pasa de tres menús de ejemplo a cinco, uno por día (D-33). |
+| 1.30 | 29/12/2026 | Se puede armar el pedido, elegir los turnos y ver las condiciones en la web (RF-20, RF-21, RF-22). Se suma D-40. |
+| 1.29 | 29/12/2026 | La API guarda compras y ocupa viandas y turnos por 10 minutos (RF-20, RF-21, RF-27). Se suman RN-39, D-38 y D-39. El turno deja de ser una tabla: se guarda el horario de cada día. |
+| 1.28 | 29/12/2026 | El administrador configura los turnos de retiro (RF-15), con la regla para los días con pedidos (RN-38) y la decisión de calcularlos (D-37). La pantalla de configuración pasa a ser parte de «Local». |
+| 1.27 | 29/12/2026 | El menú muestra la foto de cada plato (RF-16). |
+| 1.26 | 29/12/2026 | La foto de cada plato es obligatoria (RN-37). |
+| 1.25 | 29/12/2026 | Las fotos de los platos se guardan en PostgreSQL (D-36). |
 | 1.24 | 28/12/2026 | Termina la fase 2 y empieza la 3. |
 | 1.23 | 28/12/2026 | El menú de los días que ya pasaron no se cambia (RN-36), y la semana se arma en un tablero (D-35). |
 | 1.22 | 28/12/2026 | El administrador pasa de cuatro pantallas a dos: Menú y Local (D-34). |
@@ -54,6 +68,8 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | P-11 | ¿Qué pasa si el local no abre un día con reservas? | Reembolso total y aviso por email. | RN-32, RF-37, RF-62 |
 | P-12 | ¿Qué rendimiento, disponibilidad y accesibilidad se esperan? | Se fijaron tres métricas. | RNF-05 a RNF-07 |
 | P-13 | ¿Dónde se hospeda la aplicación? | En Vercel, con la base en Neon. | D-17 |
+| P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Aparte, en el mismo proyecto y con la misma dirección. | D-50 |
+| P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? | En PostgreSQL. | D-51 |
 | P-16 | ¿Qué se puede cambiar de un menú ya publicado? | Todo, sin tocar lo que ya se reservó. | RN-33, RN-34, RN-35 |
 
 ## Decisiones reemplazadas
@@ -63,6 +79,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | D-12 | Tareas programadas con pg-boss. | Necesita un servidor siempre encendido, y Vercel no lo ofrece. | D-16 |
 | D-13 | Hosting en Railway. | El proyecto se muestra en localhost; si se publica, va en Vercel. | D-15 |
 | D-15 | Solo localhost, con Vercel opcional. | Un link que se puede probar es más útil en el portafolio. | D-17 |
+| D-27 | `catalog` lleva la cuenta de viandas tomadas, y `orders` le avisa. | Un contador puede quedar distinto de los pedidos reales. | D-39 |
 
 ## Riesgos que ya no aplican
 

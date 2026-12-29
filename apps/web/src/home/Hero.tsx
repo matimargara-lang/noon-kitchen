@@ -1,4 +1,6 @@
 import { useSectionLink } from "../layout/use-section-link.js";
+import { describeHours } from "../pickup/describe-hours.js";
+import { useShopHours } from "../pickup/shop-hours-context.js";
 import { ButtonLink } from "../ui/ButtonLink.js";
 import { Sunrise } from "./Sunrise.js";
 import { TrayStage } from "./TrayStage.js";
@@ -6,6 +8,7 @@ import { TrayStage } from "./TrayStage.js";
 /** Portada: qué es Noon Kitchen y cómo empezar. */
 export function Hero({ trayMenu }: { trayMenu: number }) {
   const getLinkProps = useSectionLink();
+  const { hours } = useShopHours();
 
   return (
     <section className="relative isolate">
@@ -18,7 +21,8 @@ export function Hero({ trayMenu }: { trayMenu: number }) {
             sin la fila.
           </h1>
           <p className="mx-auto mt-5 mb-6 max-w-[22rem] text-[1.06rem] leading-relaxed min-[50rem]:mx-0">
-            Elegí tu vianda, pagá online y retirala en el local de 11:30 a 15.
+            Elegí tu vianda, pagá online y retirala en el local{hours && ` ${describeHours(hours)}`}
+            .
           </p>
           <div className="pointer-events-auto inline-block">
             <ButtonLink {...getLinkProps("menu")}>Elegir mi vianda</ButtonLink>

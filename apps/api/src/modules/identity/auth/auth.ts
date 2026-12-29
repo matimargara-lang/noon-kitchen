@@ -8,6 +8,7 @@ import type { Database } from "../../../shared/database/index.js";
 import type { EmailSender } from "../../notifications/index.js";
 import { credentials, sessions, users, verifications } from "../accounts/accounts.schema.js";
 import { buildPasswordLink, revokePasswordLinks } from "./password-link.js";
+import { rateLimits } from "./rate-limits.schema.js";
 import { sendPasswordReset } from "./send-password-reset.js";
 
 const PASSWORD_RESET_SECONDS = 60 * 60;
@@ -40,8 +41,22 @@ export function createAuth(database: Database, env: Env, emailSender: EmailSende
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(database, {
       provider: "pg",
-      schema: { user: users, session: sessions, account: credentials, verification: verifications },
+      schema: {
+        user: users,
+        session: sessions,
+        account: credentials,
+        verification: verifications,
+        rateLimit: rateLimits,
+      },
     }),
+    // Better Auth trae los límites: por ejemplo, 3 inicios de sesión cada 10 segundos por dirección.
+    rateLimit: {
+      enabled: true,
+      // En memoria, cada copia de la aplicación en Vercel llevaría su propia cuenta (D-51).
+      storage: "database",
+      // La web la pide en cada pantalla y no se puede adivinar nada con ella: contarla solo cargaría la base.
+      customRules: { "/get-session": false },
+    },
     advanced: {
       database: { generateId: "uuid" },
       // Better Auth apaga este control en los tests si no se lo indica: así se prueba lo mismo que se publica.

@@ -25,7 +25,20 @@ interface SendOptions {
 }
 
 /** Manda un cambio a la API. Si no sale bien, lanza un `UserError` con un mensaje para mostrar. */
-export async function sendJson({ method, path, body, messages }: SendOptions): Promise<void> {
+export async function sendJson(options: SendOptions): Promise<void> {
+  await send(options);
+}
+
+/** Como `sendJson`, para los cambios que devuelven algo. */
+export async function sendAndRead<Data>(
+  options: SendOptions,
+  schema: z.ZodType<Data>,
+): Promise<Data> {
+  const response = await send(options);
+  return schema.parse(await response.json());
+}
+
+async function send({ method, path, body, messages }: SendOptions): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
@@ -36,7 +49,7 @@ export async function sendJson({ method, path, body, messages }: SendOptions): P
   } catch (error: unknown) {
     throw new UserError(CONNECTION_PROBLEM, { cause: error });
   }
-  if (response.ok) return;
+  if (response.ok) return response;
   const { status } = response;
   if (status === 409) {
     const conflict = conflictSchema.safeParse(await response.json().catch(() => null));

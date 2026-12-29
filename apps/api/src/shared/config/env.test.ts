@@ -11,6 +11,32 @@ it("usa las direcciones de desarrollo si no se indican otras", () => {
   });
 });
 
+it("deja el modo demo apagado si no se lo prende", () => {
+  const env = { DATABASE_URL, BETTER_AUTH_SECRET };
+
+  expect(readEnv(env).DEMO_MODE).toBe(false);
+  expect(readEnv({ ...env, DEMO_MODE: "true" }).DEMO_MODE).toBe(true);
+});
+
+it("en Vercel usa la dirección pública del proyecto", () => {
+  const env = {
+    DATABASE_URL,
+    BETTER_AUTH_SECRET,
+    CRON_SECRET: "clave-de-las-tareas",
+    VERCEL: "1",
+    VERCEL_PROJECT_PRODUCTION_URL: "noon-kitchen.vercel.app",
+  };
+
+  expect(readEnv(env).WEB_URL).toBe("https://noon-kitchen.vercel.app");
+  expect(readEnv({ ...env, WEB_URL: "https://viandas.example" }).WEB_URL).toBe(
+    "https://viandas.example",
+  );
+});
+
+it("en Vercel no arranca sin la clave de las tareas", () => {
+  expect(() => readEnv({ DATABASE_URL, BETTER_AUTH_SECRET, VERCEL: "1" })).toThrow("CRON_SECRET");
+});
+
 it("no arranca con una clave de sesión corta", () => {
   expect(() => readEnv({ DATABASE_URL, BETTER_AUTH_SECRET: "corta" })).toThrow(
     "BETTER_AUTH_SECRET",

@@ -7,7 +7,7 @@ const PIE = createDish("Tarta", [GLUTEN]);
 const CHICKEN = createDish("Pollo", []);
 
 function createDish(name: string, tags: Tag[]): OfferedDish {
-  return { id: name, name, description: "", price: "8000.00", available: 5, tags };
+  return { id: name, name, description: "", photoId: null, price: "8000.00", available: 5, tags };
 }
 
 function createDay(day: Partial<MenuDay>): MenuDay {

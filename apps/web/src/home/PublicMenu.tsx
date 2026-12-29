@@ -1,6 +1,7 @@
-import type { MenuDay } from "@noon-kitchen/contracts";
+import { isOpenForOrders, ORDER_CUTOFF_TIME, type MenuDay } from "@noon-kitchen/contracts";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+import { useCanOrder } from "../purchase/use-can-order.js";
 import { formatLongDate } from "../ui/format-date.js";
 import { SectionTitle } from "../ui/SectionTitle.js";
 import { describeDayOption, findDateWithDishes, toDayOption } from "./day-options.js";
@@ -72,6 +73,9 @@ interface DayContentProps {
 }
 
 function DayContent({ day, dishes, otherDate }: DayContentProps) {
+  const isCustomer = useCanOrder();
+  const isOpen = isOpenForOrders(day.date, new Date());
+
   if (day.closedReason !== null) return <p>Ese día no abrimos: {day.closedReason}.</p>;
   if (day.dishes.length === 0) return <p>No hay platos para ese día.</p>;
   if (dishes.length === 0) {
@@ -87,10 +91,17 @@ function DayContent({ day, dishes, otherDate }: DayContentProps) {
     );
   }
   return (
-    <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {dishes.map((dish) => (
-        <DishCard key={dish.id} dish={dish} />
-      ))}
-    </ul>
+    <>
+      {!isOpen && (
+        <p className="mb-6 font-semibold">
+          Las reservas para hoy cerraron a las {ORDER_CUTOFF_TIME}. Podés pedir para otro día.
+        </p>
+      )}
+      <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {dishes.map((dish) => (
+          <DishCard key={dish.id} dish={dish} date={day.date} canOrder={isCustomer && isOpen} />
+        ))}
+      </ul>
+    </>
   );
 }

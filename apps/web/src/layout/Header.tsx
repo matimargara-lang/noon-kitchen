@@ -1,5 +1,6 @@
 import { useId, type MouseEvent } from "react";
 import { Link } from "react-router";
+import { CartLink } from "../purchase/CartLink.js";
 import { useSession } from "../session/session-context.js";
 import { AdminLinks } from "./AdminLinks.js";
 import { Logo } from "./Logo.js";
@@ -25,11 +26,14 @@ export function Header() {
         <Link to="/" viewTransition className="shrink-0 rounded-xl">
           <Logo />
         </Link>
+        <div className="ml-auto xl:order-last xl:ml-0">
+          <CartLink />
+        </div>
         <button
           type="button"
           popoverTarget={panelId}
           aria-label="Más opciones"
-          className="grid size-11 place-items-center rounded-2xl hover:bg-tray-light lg:hidden"
+          className="grid size-11 place-items-center rounded-2xl hover:bg-tray-light xl:hidden"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 stroke-current stroke-2">
             <path d="M4 8h16M4 16h16" strokeLinecap="round" />
@@ -40,9 +44,9 @@ export function Header() {
           id={panelId}
           popover="auto"
           onClick={closeAfterNavigating}
-          className="fixed inset-x-[4.5%] top-22 w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:overflow-visible lg:p-0 lg:shadow-none"
+          className="fixed inset-x-[4.5%] top-22 w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex xl:static xl:flex xl:flex-1 xl:flex-row xl:items-center xl:overflow-visible xl:p-0 xl:shadow-none"
         >
-          <nav aria-label="Principal" className="flex flex-col lg:mx-auto lg:flex-row">
+          <nav aria-label="Principal" className="flex flex-col xl:mx-auto xl:flex-row">
             {isAdmin ? <AdminLinks /> : <SectionLinks />}
           </nav>
           <SessionMenu />

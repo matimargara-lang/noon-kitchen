@@ -6,6 +6,7 @@ import { AllowRoles } from "../../../shared/auth/index.js";
 import { createDatabase, DatabaseModule } from "../../../shared/database/index.js";
 import { readEnv } from "../../../shared/config/env.js";
 import { createAdmin } from "../accounts/create-admin.js";
+import { createAddress } from "../../../../test/test-app.js";
 import { IdentityModule } from "../index.js";
 
 @Controller()
@@ -48,7 +49,12 @@ afterAll(async () => {
 function post(path: string, body: object, headers: Record<string, string> = {}): Promise<Response> {
   return fetch(`${url}/${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: WEB_URL, ...headers },
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": createAddress(),
+      origin: WEB_URL,
+      ...headers,
+    },
     body: JSON.stringify(body),
   });
 }
