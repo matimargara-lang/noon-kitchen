@@ -88,7 +88,7 @@ Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.
 
 ## Publicarlo
 
-Todavía no está publicado: se hace con la aplicación terminada. La web y la API van juntas en Vercel, con la base en Neon. 
+Todavía no está publicado: se hace con la aplicación terminada. La web y la API van juntas en Vercel, con la base en Neon.
 
 ## Documentación
 
