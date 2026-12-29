@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Roles con los que se puede probar la demo. Mostrador y cocina se suman con sus pantallas (fase 4). */
-export const DEMO_ROLES = ["customer", "admin"] as const;
+/** Roles con los que se puede probar la demo, en el orden en que pasa un pedido por ellos. */
+export const DEMO_ROLES = ["customer", "kitchen", "counter", "admin"] as const;
 
 export type DemoRole = (typeof DEMO_ROLES)[number];
 

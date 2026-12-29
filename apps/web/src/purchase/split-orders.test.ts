@@ -25,6 +25,20 @@ it("pone primero el pedido más cercano y, de los que pasaron, el más reciente"
   expect(past.map((order) => order.date)).toEqual(["2027-01-05", "2027-01-04"]);
 });
 
+it("uno entregado o no retirado hoy ya no espera el retiro, y uno listo sí", () => {
+  const { upcoming, past } = splitOrders(
+    [
+      createOrder("2027-01-06", "delivered"),
+      createOrder("2027-01-06", "not_picked_up"),
+      createOrder("2027-01-06", "ready"),
+    ],
+    "2027-01-06",
+  );
+
+  expect(upcoming.map((order) => order.status)).toEqual(["ready"]);
+  expect(past).toHaveLength(2);
+});
+
 it("separa el que espera el pago", () => {
   const { unpaid, upcoming } = splitOrders(
     [createOrder("2027-01-06", "pending_payment")],

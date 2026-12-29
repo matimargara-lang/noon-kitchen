@@ -6,6 +6,7 @@ import { AppModule } from "../src/app.module.js";
 import { configureApp } from "../src/configure-app.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
 import { EMAIL_SENDER, type Email, type EmailSender } from "../src/modules/notifications/index.js";
+import { IGNORES_PICKUP_HOURS } from "../src/modules/orders/index.js";
 import { DATABASE, type Database } from "../src/shared/database/index.js";
 import { copyDatabase } from "./copy-database.js";
 
@@ -20,6 +21,12 @@ interface RequestOptions {
   /** Dirección de internet de quien hace el pedido. Si no se indica, es siempre una distinta. */
   address?: string;
   authorization?: string;
+}
+
+interface TestAppOptions {
+  isDemo?: boolean;
+  /** Con los datos de la demo, pero respetando el horario de retiro como en el local. */
+  keepsPickupHours?: boolean;
 }
 
 /** La aplicación completa, encendida para un archivo de tests. */
@@ -43,7 +50,7 @@ export interface TestApp {
  */
 export async function startTestApp(
   name: string,
-  { isDemo = false }: { isDemo?: boolean } = {},
+  { isDemo = false, keepsPickupHours = false }: TestAppOptions = {},
 ): Promise<TestApp> {
   process.env.DATABASE_URL = await copyDatabase(name);
   const sentEmails: Email[] = [];
@@ -53,12 +60,13 @@ export async function startTestApp(
       return Promise.resolve();
     },
   };
-  const testingModule = await Test.createTestingModule({
+  const builder = Test.createTestingModule({
     imports: [AppModule.register({ DEMO_MODE: isDemo })],
   })
     .overrideProvider(EMAIL_SENDER)
-    .useValue(emailSender)
-    .compile();
+    .useValue(emailSender);
+  if (keepsPickupHours) builder.overrideProvider(IGNORES_PICKUP_HOURS).useValue(false);
+  const testingModule = await builder.compile();
   const app = testingModule.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.listen(0);

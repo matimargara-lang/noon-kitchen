@@ -6,6 +6,8 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.40 | 29/12/2026 | Termina la fase 4: la cocina ve qué preparar y marca los pedidos listos, los que nadie retira se marcan solos y el mostrador registra ventas con el mismo stock que la web (RF-42 a RF-44 y RF-50 a RF-52). La demo suma la cocina y entrega a cualquier hora. Se agregan D-56 a D-60 y P-18; D-39 pasa a contar también lo vendido. |
+| 1.39 | 29/12/2026 | Empieza la fase 4: el mostrador busca un pedido por su código y lo entrega (RF-40 y RF-41, sin el control de «listo»). La demo suma ese rol. Se agregan D-54 y D-55. |
 | 1.38 | 29/12/2026 | Se publica con la aplicación terminada, en la fase 7, y no al cerrar la fase 3 (D-17). La fase 3 queda hecha. D-27 pasa al historial: la había reemplazado D-39. |
 | 1.37 | 29/12/2026 | Queda listo para publicar en Vercel: dos servicios en un proyecto, intentos contados en la base, tareas con clave y renovación diaria (RF-81). Se suman D-50 a D-53; cambian D-16, R-08 y la medida de RNF-08. Se cierran P-14 y P-15. |
 | 1.36 | 29/12/2026 | Una pantalla de la demo lanza 20 compras a la vez sobre la última vianda y muestra que solo una la consigue (RF-84). Se suma D-49. |

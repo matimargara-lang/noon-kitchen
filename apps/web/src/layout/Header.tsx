@@ -2,10 +2,10 @@ import { useId, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { CartLink } from "../purchase/CartLink.js";
 import { useSession } from "../session/session-context.js";
-import { AdminLinks } from "./AdminLinks.js";
 import { Logo } from "./Logo.js";
 import { SectionLinks } from "./SectionLinks.js";
 import { SessionMenu } from "./SessionMenu.js";
+import { STAFF_LINKS, StaffLinks } from "./StaffLinks.js";
 import { useIsScrolled } from "./use-is-scrolled.js";
 
 /** Barra fija con la marca, las secciones y las opciones de cada persona. */
@@ -13,7 +13,7 @@ export function Header() {
   const { session } = useSession();
   const panelId = useId();
   const isScrolled = useIsScrolled();
-  const isAdmin = session.status === "signed-in" && session.user.role === "admin";
+  const staffLinks = session.status === "signed-in" ? STAFF_LINKS[session.user.role] : undefined;
   // Al bajar se apoya en el borde de arriba: si quedara flotando, asomaría contenido por encima.
   const placement = isScrolled ? "-translate-y-3 rounded-b-3xl shadow-lg" : "rounded-3xl";
 
@@ -47,7 +47,7 @@ export function Header() {
           className="fixed inset-x-[4.5%] top-22 w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex xl:static xl:flex xl:flex-1 xl:flex-row xl:items-center xl:overflow-visible xl:p-0 xl:shadow-none"
         >
           <nav aria-label="Principal" className="flex flex-col xl:mx-auto xl:flex-row">
-            {isAdmin ? <AdminLinks /> : <SectionLinks />}
+            {staffLinks ? <StaffLinks links={staffLinks} /> : <SectionLinks />}
           </nav>
           <SessionMenu />
         </div>

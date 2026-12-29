@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
+import { MAX_MEALS_PER_ORDER, orderMealCountSchema, orderStatusSchema } from "./order.js";
 import { timeSchema } from "./pickup.js";
 import { priceSchema } from "./menu.js";
 import { serviceDateSchema } from "./week.js";
@@ -52,16 +52,21 @@ export const pendingPurchaseSchema = z.object({
 
 export type PendingPurchase = z.infer<typeof pendingPurchaseSchema>;
 
+/** Un plato de un pedido y cuántas viandas lleva. */
+export const orderMealSchema = z.object({ name: z.string(), quantity: z.int().min(1) });
+
+export type OrderMeal = z.infer<typeof orderMealSchema>;
+
 /** Pedido de un día, como lo ve quien lo compró (RF-26). */
 export const customerOrderSchema = z.object({
   id: z.uuid(),
   purchaseId: z.uuid(),
   date: serviceDateSchema,
   pickupTime: timeSchema,
-  status: z.enum(["pending_payment", "confirmed", "cancelled"]),
+  status: orderStatusSchema,
   /** Lo que se muestra para retirar (RN-13). Recién existe con el pago acreditado. */
   pickupCode: z.string().nullable(),
-  meals: z.array(z.object({ name: z.string(), quantity: z.int().min(1) })),
+  meals: z.array(orderMealSchema),
 });
 
 export type CustomerOrder = z.infer<typeof customerOrderSchema>;

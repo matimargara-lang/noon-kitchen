@@ -87,6 +87,11 @@ export class PurchasePaymentsService {
     await this.settleUnpaid(or(lte(purchases.expiresAt, now), eq(purchases.userId, userId)), now);
   }
 
+  /** Pone al día las compras sin pagar que vencieron. */
+  async settleExpired(now: Date): Promise<void> {
+    await this.settleUnpaid(lte(purchases.expiresAt, now), now);
+  }
+
   /** Pone al día las compras sin pagar de un cliente. */
   async settleUnpaidOf(userId: string, now: Date): Promise<void> {
     await this.settleUnpaid(eq(purchases.userId, userId), now);

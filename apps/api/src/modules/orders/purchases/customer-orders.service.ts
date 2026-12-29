@@ -1,19 +1,19 @@
 import type { CustomerOrder, PurchaseDetail } from "@noon-kitchen/contracts";
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, asc, eq, type SQL } from "drizzle-orm";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
-import { DishNamesService } from "../../catalog/index.js";
 import { PaymentsService } from "../../payments/index.js";
 import { isHeld } from "./is-held.js";
+import { OrderMealsService } from "./order-meals.service.js";
 import { PurchasePaymentsService } from "./purchase-payments.service.js";
-import { orderLines, orders, purchases } from "./purchases.schema.js";
+import { orders, purchases } from "./purchases.schema.js";
 
 /** Lo que cada cliente ve de sus compras. Siempre filtra por quien pregunta (RNF-03). */
 @Injectable()
 export class CustomerOrdersService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
-    private readonly dishNamesService: DishNamesService,
+    private readonly orderMealsService: OrderMealsService,
     private readonly paymentsService: PaymentsService,
     private readonly purchasePaymentsService: PurchasePaymentsService,
   ) {}
@@ -35,7 +35,7 @@ export class CustomerOrdersService {
     };
   }
 
-  /** Pedidos confirmados y los que esperan el pago, por fecha. Los que vencieron no aparecen (RF-26). */
+  /** Pedidos pagados y los que esperan el pago, por fecha. Los que vencieron no aparecen (RF-26). */
   async findAll(userId: string, now: Date): Promise<CustomerOrder[]> {
     await this.purchasePaymentsService.settleUnpaidOf(userId, now);
     return this.findOrders(and(eq(purchases.userId, userId), isHeld(now)));
@@ -55,29 +55,10 @@ export class CustomerOrdersService {
       .innerJoin(purchases, eq(purchases.id, orders.purchaseId))
       .where(condition)
       .orderBy(asc(orders.date), asc(orders.pickupTime));
-    const lines = await this.database
-      .select()
-      .from(orderLines)
-      .where(
-        inArray(
-          orderLines.orderId,
-          found.map((order) => order.id),
-        ),
-      );
-    const names = await this.dishNamesService.find(lines.map((line) => line.dailyDishId));
-    const linesByOrder = Map.groupBy(lines, (line) => line.orderId);
-
-    return found.map((order) => ({
-      ...order,
-      meals: (linesByOrder.get(order.id) ?? [])
-        .map(({ dailyDishId, quantity }) => ({ name: nameOf(names, dailyDishId), quantity }))
-        .sort((a, b) => a.name.localeCompare(b.name, "es")),
-    }));
+    const mealsByOrder = await this.orderMealsService.find(
+      this.database,
+      found.map((order) => order.id),
+    );
+    return found.map((order) => ({ ...order, meals: mealsByOrder.get(order.id) ?? [] }));
   }
-}
-
-function nameOf(names: ReadonlyMap<string, string>, dailyDishId: string): string {
-  const name = names.get(dailyDishId);
-  if (name === undefined) throw new Error("El catálogo no informó el nombre de un plato.");
-  return name;
 }

@@ -26,6 +26,11 @@
       "timezone": "America/Argentina/Buenos_Aires",
       "path": "/api/tasks/settle-purchases"
     },
+    "close-pickups": {
+      "schedule": "*/15 11-15 * * 1-5",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "path": "/api/tasks/close-pickups"
+    },
     "renew-demo": {
       "schedule": "0 5 * * *",
       "timezone": "America/Argentina/Buenos_Aires",

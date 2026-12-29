@@ -46,7 +46,7 @@ export class PurchasesService {
       const meals = ordersByDate.flatMap(({ date, meals }) =>
         meals.map((meal) => ({ ...meal, date })),
       );
-      const prices = await this.stockService.takeMeals(transaction, meals, now);
+      const prices = await this.stockService.takeMeals(transaction, { seller: "web", meals }, now);
       for (const { date, pickupTime } of ordersByDate) {
         await this.pickupSlotsService.takePlace(transaction, { date, time: pickupTime }, now);
       }

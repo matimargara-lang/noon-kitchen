@@ -8,6 +8,8 @@ import { demoAccounts } from "./demo-accounts.schema.js";
 
 const GUEST_NAMES: Record<DemoRole, string> = {
   customer: "Cliente de prueba",
+  kitchen: "Cocina de prueba",
+  counter: "Mostrador de prueba",
   admin: "Admin de prueba",
 };
 

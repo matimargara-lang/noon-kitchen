@@ -27,7 +27,7 @@ it("todas las tareas de vercel.json existen y aceptan la clave", async () => {
 
   const responses = await Promise.all(paths.map((path) => demo.runTask(path)));
 
-  expect(responses.map((response) => response.status)).toEqual([204, 204]);
+  expect(responses.map((response) => response.status)).toEqual([204, 204, 204]);
 });
 
 it("ninguna tarea acepta un pedido sin la clave, ni siquiera del administrador", async () => {
@@ -37,7 +37,7 @@ it("ninguna tarea acepta un pedido sin la clave, ni siquiera del administrador",
     paths.map((path) => demo.request(path, { method: "POST", cookie: demo.adminCookie })),
   );
 
-  expect(responses.map((response) => response.status)).toEqual([401, 401]);
+  expect(responses.map((response) => response.status)).toEqual([401, 401, 401]);
 });
 
 it("la renovación deja solo los platos de ejemplo", async () => {
