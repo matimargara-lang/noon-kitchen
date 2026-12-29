@@ -34,15 +34,27 @@ export const payments = pgTable(
 );
 
 /** Plata que se devuelve. Se anota antes de pedirla: si algo se corta, queda pendiente y se retoma. */
-export const refunds = pgTable("refunds", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  // Único por ahora: solo se devuelven pagos enteros. Los parciales llegan con las cancelaciones.
-  paymentId: uuid("payment_id")
-    .notNull()
-    .unique()
-    .references(() => payments.id),
-  status: text("status", { enum: ["pending", "done", "failed"] })
-    .notNull()
-    .default("pending"),
-  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
-});
+export const refunds = pgTable(
+  "refunds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    paymentId: uuid("payment_id")
+      .notNull()
+      .references(() => payments.id),
+    /**
+     * Vacío si se devuelve el pago entero. Apunta a `orders`, que es de otro módulo: su clave
+     * foránea también se crea a mano. Único: un pedido cancelado se devuelve una sola vez.
+     */
+    orderId: uuid("order_id").unique(),
+    status: text("status", { enum: ["pending", "done", "failed"] })
+      .notNull()
+      .default("pending"),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+  },
+  (table) => [
+    index("refunds_payment_id_index").on(table.paymentId),
+    uniqueIndex("refunds_one_whole_payment_index")
+      .on(table.paymentId)
+      .where(sql`${table.orderId} is null`),
+  ],
+);

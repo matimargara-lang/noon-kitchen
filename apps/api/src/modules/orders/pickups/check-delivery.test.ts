@@ -70,7 +70,7 @@ it("dice cuándo se entregó uno que ya se llevaron, también en la demo", () =>
 it("no se entrega un pedido cancelado", () => {
   expect(checkDelivery({ ...ORDER, status: "cancelled" }, inDemo("13:00"))).toEqual({
     status: "blocked",
-    reason: "Este pedido no está confirmado.",
+    reason: "Este pedido se canceló.",
   });
 });
 

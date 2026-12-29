@@ -14,5 +14,14 @@ export const simulatedCharges = pgTable("simulated_charges", {
     .notNull()
     .default("pending"),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
-  refundedAt: timestamp("refunded_at", { withTimezone: true }),
+});
+
+/** Lo que se devolvió de cada cobro, entero o por partes. */
+export const simulatedRefunds = pgTable("simulated_refunds", {
+  /** Id del reembolso para quien lo pide. Es la clave: con el mismo no se devuelve dos veces. */
+  reference: uuid("reference").primaryKey(),
+  chargeId: uuid("charge_id")
+    .notNull()
+    .references(() => simulatedCharges.id),
+  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
 });

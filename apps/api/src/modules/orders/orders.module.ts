@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import { CatalogModule } from "../catalog/index.js";
 import { NotificationsModule } from "../notifications/index.js";
 import { PaymentsModule } from "../payments/index.js";
+import { CancellationsController } from "./cancellations/cancellations.controller.js";
+import { CancellationsService } from "./cancellations/cancellations.service.js";
 import { CounterSalesController } from "./counter-sales/counter-sales.controller.js";
 import { CounterSalesService } from "./counter-sales/counter-sales.service.js";
 import { KitchenController } from "./kitchen/kitchen.controller.js";
@@ -26,6 +28,7 @@ import { TakenMealsModule } from "./taken-meals/taken-meals.module.js";
 @Module({
   imports: [CatalogModule, NotificationsModule, PaymentsModule, TakenMealsModule],
   controllers: [
+    CancellationsController,
     ClosePickupsController,
     CounterSalesController,
     KitchenController,
@@ -37,6 +40,7 @@ import { TakenMealsModule } from "./taken-meals/taken-meals.module.js";
     ShopHoursController,
   ],
   providers: [
+    CancellationsService,
     CounterSalesService,
     CustomerOrdersService,
     KitchenService,

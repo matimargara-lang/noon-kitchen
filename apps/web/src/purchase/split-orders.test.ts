@@ -11,6 +11,8 @@ function createOrder(date: string, status: CustomerOrder["status"] = "confirmed"
     status,
     pickupCode: null,
     meals: [],
+    total: "8000.00",
+    refund: null,
   };
 }
 
@@ -47,4 +49,11 @@ it("separa el que espera el pago", () => {
 
   expect(unpaid).toHaveLength(1);
   expect(upcoming).toHaveLength(0);
+});
+
+it("uno cancelado va con los anteriores, aunque sea de un día que todavía no llegó", () => {
+  const { upcoming, past } = splitOrders([createOrder("2027-01-07", "cancelled")], "2027-01-06");
+
+  expect(upcoming).toHaveLength(0);
+  expect(past).toHaveLength(1);
 });

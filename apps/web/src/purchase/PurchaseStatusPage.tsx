@@ -56,15 +56,12 @@ function PurchaseStatus({ purchaseId }: { purchaseId: string }) {
 }
 
 function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
-  const isSingle = purchase.orders.length === 1;
+  const activeCount = purchase.orders.filter((order) => order.status !== "cancelled").length;
+  const { title, text } = describePaidPurchase(activeCount);
 
   return (
-    <MessagePage title={isSingle ? "Tu pedido está confirmado" : "Tus pedidos están confirmados"}>
-      <p>
-        {isSingle
-          ? "Mostrá este código en el sector de retiros, sin hacer la fila."
-          : "Cada día tiene su código. Mostralo en el sector de retiros, sin hacer la fila."}
-      </p>
+    <MessagePage title={title}>
+      <p>{text}</p>
       <ul className="mt-6 grid w-full gap-5">
         {purchase.orders.map((order) => (
           <li key={order.id}>
@@ -77,6 +74,24 @@ function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
       </div>
     </MessagePage>
   );
+}
+
+/** `activeCount`: cuántos de sus pedidos siguen en pie. */
+function describePaidPurchase(activeCount: number): { title: string; text: string } {
+  switch (activeCount) {
+    case 0:
+      return { title: "Tu compra se canceló", text: "Ya no hay nada para retirar." };
+    case 1:
+      return {
+        title: "Tu pedido está confirmado",
+        text: "Mostrá este código en el sector de retiros, sin hacer la fila.",
+      };
+    default:
+      return {
+        title: "Tus pedidos están confirmados",
+        text: "Cada día tiene su código. Mostralo en el sector de retiros, sin hacer la fila.",
+      };
+  }
 }
 
 function ExpiredPurchase({ refund }: { refund: PurchaseDetail["refund"] }) {

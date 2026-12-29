@@ -34,7 +34,8 @@ export function checkDelivery(
     const day = formatLongDate(getShopDate(deliveredAt));
     return blocked(`Ya se entregó el ${day} a las ${getShopTime(deliveredAt)}.`);
   }
-  if (status === "pending_payment" || status === "cancelled") {
+  if (status === "cancelled") return blocked("Este pedido se canceló.");
+  if (status === "pending_payment") {
     return blocked("Este pedido no está confirmado.");
   }
 

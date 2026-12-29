@@ -14,7 +14,7 @@ import {
 } from "@noon-kitchen/contracts";
 import { z } from "zod";
 import { fetchJson } from "../api/fetch-json.js";
-import { sendAndRead } from "../api/send-json.js";
+import { sendAndRead, sendJson } from "../api/send-json.js";
 
 /** Lo que hace falta para comprar: el menú actual y los turnos de cada día elegido. */
 export interface PurchaseOptions {
@@ -60,4 +60,9 @@ export async function fetchPurchase(
 
 export async function fetchOrders(signal?: AbortSignal): Promise<CustomerOrder[]> {
   return fetchJson("orders", z.array(customerOrderSchema), signal);
+}
+
+/** Cancela un pedido en término. Repetirlo no devuelve la plata dos veces. */
+export async function cancelOrder(orderId: string): Promise<void> {
+  await sendJson({ method: "POST", path: `orders/${encodeURIComponent(orderId)}/cancellation` });
 }
