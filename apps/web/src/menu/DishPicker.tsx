@@ -27,7 +27,8 @@ export function DishPicker({ date, dishes, onAdd, onCancel }: DishPickerProps) {
           onAdd(selectedIds);
         }}
       >
-        <ul className="divide-y divide-line/40">
+        {/* El margen evita que los botones, fijos abajo, tapen el plato que tiene el foco. */}
+        <ul className="divide-y divide-line/40 [&_input]:scroll-mb-32">
           {dishes.map(({ id, name, tags }) => (
             <li key={id} className="py-2">
               <ChoiceField

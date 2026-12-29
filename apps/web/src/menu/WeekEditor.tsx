@@ -38,27 +38,32 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => toDraft(menu));
   const [hasChanges, setHasChanges] = useState(false);
-  const [errors, setErrors] = useState(NO_ERRORS);
+  /** Los errores se muestran después de intentar guardar, y se van a medida que se corrigen. */
+  const [showsErrors, setShowsErrors] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [isSending, setIsSending] = useState(false);
+  const [sending, setSending] = useState<"save" | "publish" | null>(null);
   /** Día para el que se están eligiendo platos, o `null` si la ventana está cerrada. */
   const [pickingDate, setPickingDate] = useState<string | null>(null);
   useUnsavedChangesWarning(hasChanges);
 
   const today = getShopDate(new Date());
+  const editableItems = draft.filter((item) => item.date >= today);
+  const result = readDraft(editableItems);
+  const errors = showsErrors && !result.ok ? result.errors : NO_ERRORS;
   const days = toWeekDays({ menu, closedDays, draft, errors, today });
   /** Día que se ve cuando la semana no entra completa. */
   const [selectedDate, setSelectedDate] = useState(() => getStartingDate(days));
 
   const isPublished = menu.publishedAt !== null;
   const isOver = getDaysLeft(menu.monday, today).length === 0;
-  const editableItems = draft.filter((item) => item.date >= today);
+  const isSending = sending !== null;
 
   function changeDraft(next: DraftItem[]): void {
     setDraft(next);
     setHasChanges(true);
     setNotice(null);
+    setProblem(null);
   }
 
   // Solo con la semana vacía: así no pisa nada de lo que ya se cargó.
@@ -102,6 +107,8 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
     flushSync(() => {
       changeDraft([...draft, ...added]);
       setPickingDate(null);
+      // Un plato recién agregado todavía no tiene stock: no es un error hasta que se intente guardar.
+      setShowsErrors(false);
     });
     const [first] = added;
     if (first) focusField(fieldNameOf(keyOf(first), first.price === "" ? "price" : "stock"));
@@ -115,21 +122,20 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   async function send({ andPublish }: { andPublish: boolean }): Promise<void> {
     setNotice(null);
     setProblem(null);
-    const result = readDraft(editableItems);
     if (!result.ok) {
       // Primero se muestra el día con el error: un campo oculto no puede recibir el foco.
       flushSync(() => {
-        setErrors(result.errors);
+        setShowsErrors(true);
         setProblem("Revisá los datos marcados.");
         setSelectedDate(findFirstDate(editableItems, result.errors) ?? selectedDate);
       });
       if (formRef.current) focusFirstInvalidField(formRef.current, toFieldErrors(result.errors));
       return;
     }
-    setErrors(NO_ERRORS);
+    setShowsErrors(false);
     if (andPublish && !window.confirm(PUBLISH_QUESTION)) return;
 
-    setIsSending(true);
+    setSending(andPublish ? "publish" : "save");
     try {
       await saveMenu(menu.monday, result.input);
       setHasChanges(false);
@@ -140,7 +146,7 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
       if (!(error instanceof UserError)) throw error;
       setProblem(error.message);
     } finally {
-      setIsSending(false);
+      setSending(null);
     }
   }
 
@@ -210,14 +216,14 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
                 variant={isPublished ? "primary" : "secondary"}
                 disabled={isSending || !hasChanges}
               >
-                {isPublished ? "Guardar cambios" : "Guardar borrador"}
+                {getSaveLabel({ isSaving: sending === "save", isPublished })}
               </Button>
               {!isPublished && (
                 <Button
                   disabled={isSending || editableItems.length === 0}
                   onClick={() => void send({ andPublish: true })}
                 >
-                  Publicar menú
+                  {sending === "publish" ? "Publicando…" : "Publicar menú"}
                 </Button>
               )}
             </div>
@@ -252,6 +258,11 @@ function describeWeek({ isOver, isPublished }: { isOver: boolean; isPublished: b
   return isPublished
     ? "Publicado. Lo que guardes lo ven los clientes."
     : "Borrador. Los clientes todavía no lo ven.";
+}
+
+function getSaveLabel(options: { isSaving: boolean; isPublished: boolean }): string {
+  if (options.isSaving) return "Guardando…";
+  return options.isPublished ? "Guardar cambios" : "Guardar borrador";
 }
 
 function describeResult(options: { andPublish: boolean; isPublished: boolean }): string {

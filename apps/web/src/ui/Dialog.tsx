@@ -31,6 +31,11 @@ export function Dialog({ title, onCancel, children }: DialogProps) {
         event.preventDefault();
         onCancel();
       }}
+      onClose={(event) => {
+        // Si se insiste con Escape, el navegador la cierra aunque ya se haya decidido que no.
+        const dialog = event.currentTarget;
+        if (!dialog.open && dialog.isConnected) dialog.showModal();
+      }}
       className="m-auto max-h-[92dvh] w-[min(36rem,94vw)] overscroll-contain rounded-3xl bg-gold-light p-5 text-ink backdrop:bg-ink/60 motion-safe:animate-appear motion-safe:backdrop:animate-appear sm:p-8"
     >
       <div id={titleId}>

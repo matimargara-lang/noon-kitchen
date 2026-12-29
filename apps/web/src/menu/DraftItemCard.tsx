@@ -72,14 +72,16 @@ interface SmallFieldProps {
 }
 
 function SmallField(props: SmallFieldProps) {
-  const errorId = useId();
+  const id = useId();
+  const errorId = `${id}-error`;
 
   return (
     <div className="min-w-0">
-      <span aria-hidden="true" className="text-sm whitespace-nowrap text-muted">
+      <label htmlFor={id} className="block text-sm whitespace-nowrap text-muted">
         {props.label}
-      </span>
+      </label>
       <input
+        id={id}
         type="text"
         name={props.name}
         inputMode={props.inputMode}
@@ -89,7 +91,7 @@ function SmallField(props: SmallFieldProps) {
         aria-describedby={props.error ? errorId : undefined}
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
-        className={`block min-h-11 w-full ${FIELD_STYLE}`}
+        className={`block min-h-11 w-full tabular-nums ${FIELD_STYLE}`}
       />
       {props.error && (
         <p id={errorId} className="mt-1 text-sm text-danger">

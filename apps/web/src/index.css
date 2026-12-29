@@ -47,6 +47,14 @@
     font-weight: 500;
   }
 
+  /* Tocar dos veces seguidas un botón no agranda la página. */
+  a,
+  button,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;

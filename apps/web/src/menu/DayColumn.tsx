@@ -31,7 +31,7 @@ export function DayColumn({ day, dishes, errors, onAdd, onChange, onRemove }: Da
       tabIndex={-1}
       aria-label={formatLongDate(date)}
       // La barra de guardar queda fija abajo: el margen evita que tape lo que tiene el foco.
-      className={`@container flex h-full flex-col rounded-3xl p-4 outline-none [&_*]:scroll-mb-32 ${isOpen ? "bg-gold-light" : "bg-quiet"}`}
+      className={`@container flex h-full flex-col rounded-3xl p-4 break-words [&_*]:scroll-mb-40 ${isOpen ? "bg-gold-light" : "bg-quiet"}`}
     >
       <SectionTitle>{formatWeekday(date)}</SectionTitle>
       <p className="text-sm text-muted">{formatShortDate(date)}</p>
