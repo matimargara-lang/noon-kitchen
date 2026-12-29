@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.30 | 29/12/2026 | Se puede armar el pedido, elegir los turnos y ver las condiciones en la web (RF-20, RF-21, RF-22). Se suma D-40. |
 | 1.29 | 29/12/2026 | La API guarda compras y ocupa viandas y turnos por 10 minutos (RF-20, RF-21, RF-27). Se suman RN-39, D-38 y D-39. El turno deja de ser una tabla: se guarda el horario de cada día. |
 | 1.28 | 29/12/2026 | El administrador configura los turnos de retiro (RF-15), con la regla para los días con pedidos (RN-38) y la decisión de calcularlos (D-37). La pantalla de configuración pasa a ser parte de «Local». |
 | 1.27 | 29/12/2026 | El menú muestra la foto de cada plato (RF-16). |

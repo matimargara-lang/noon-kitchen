@@ -9,5 +9,5 @@ const VARIANT_STYLES: Record<ButtonVariant, string> = {
 
 /** Aspecto compartido por `Button`, que hace algo, y `ButtonLink`, que lleva a otro lugar. */
 export function getButtonStyle(variant: ButtonVariant): string {
-  return `font-bold disabled:opacity-50 ${VARIANT_STYLES[variant]}`;
+  return `font-bold disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50 ${VARIANT_STYLES[variant]}`;
 }

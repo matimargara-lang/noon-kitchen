@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.29 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.30 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -234,9 +234,9 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | En curso: la API está; falta la pantalla (fase 3) | `purchases` |
-| RF-21 | Elegir un turno con cupo para cada día. | RN-04 | En curso: la API está; falta la pantalla (fase 3) | `pickup-slots` |
-| RF-22 | Mostrar las condiciones de cancelación y retiro antes de pagar. | RN-16 | Pendiente (fase 3) | — |
+| RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | Hecho | `purchases`, `purchase` |
+| RF-21 | Elegir un turno con cupo para cada día. | RN-04 | Hecho | `pickup-slots`, `SlotPicker` |
+| RF-22 | Mostrar las condiciones de cancelación y retiro antes de pagar. | RN-16 | Hecho | `PurchaseForm` |
 | RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Pendiente (fase 3) | — |
 | RF-24 | Confirmar la reserva automáticamente al acreditarse el pago. | RN-05, RN-06 | Pendiente (fase 3) | — |
 | RF-25 | Dar un código de retiro por cada pedido confirmado. | RN-13 | Pendiente (fase 3) | — |
@@ -651,7 +651,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/crear-cuenta` | Alta de cliente | Cliente | RF-01 | Hecho |
 | `/recuperar` | Pedir un enlace para cambiar la contraseña | Todos | RF-05 | Hecho |
 | `/nueva-contrasena` | Elegir la contraseña desde el enlace del email | Todos | RF-04, RF-05 | Hecho |
-| `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | Pendiente |
+| `/compra` | Compra: platos y turno de cada día, condiciones y pago | Cliente | RF-20, RF-21, RF-22, RF-23 | En curso: falta el pago |
 | `/compra/:id` | Resultado del pago, con los códigos de retiro | Cliente | RF-24, RF-25, RF-27 | Pendiente |
 | `/mis-pedidos` | Pedidos propios con su estado | Cliente | RF-26 | Pendiente |
 | `/mis-pedidos/:id` | Detalle: código, cambio de turno, cancelación y cambio de plato | Cliente | RF-25, RF-30, RF-33, RF-35 | Pendiente |
@@ -755,6 +755,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-37 — Los turnos se calculan, no se crean por adelantado.** Salen del horario y la duración que configura el administrador, y ese horario se guarda con el primer pedido del día. Los lugares libres se cuentan a partir de los pedidos. Alternativas: una tarea que cree los turnos de cada día, que si falla no deja reservar; o un contador de lugares, que puede quedar distinto de los pedidos reales. · RN-04, RN-38, RF-15, RF-21
 - **D-38 — Reservar bloquea filas de la base.** La compra bloquea sus platos y sus días de retiro, siempre en el mismo orden, cuenta lo ocupado y recién ahí guarda. Quien llega al mismo tiempo espera unos milisegundos. Alternativas: controlar sin bloquear, que vende de más (probado); o reintentar cuando dos compras chocan, que rinde mejor con mucho volumen pero es más difícil de seguir. · RNF-01, RF-20, RF-21, RF-27
 - **D-39 — El catálogo pregunta por los pedidos sin conocerlos.** Para descontar lo reservado define una interfaz (`ReservedMeals`), que `orders` implementa. Así la dependencia sigue en un solo sentido. Alternativas: que `catalog` use a `orders`, que crea un círculo; o un contador de reservas en cada plato, que puede quedar distinto de los pedidos. · Sección 2.1, RN-18, RN-34, RN-35
+- **D-40 — Lo elegido se guarda en el navegador hasta comprar.** Se puede armar el pedido sin cuenta, y sigue ahí al recargar. Solo guarda qué plato y cuántos: el precio y lo disponible salen siempre del menú. Elegir no aparta viandas; eso pasa al tocar «Ir a pagar». Alternativa: guardarlo en la base, que permite seguir en otro dispositivo pero obliga a tener cuenta para empezar. · RF-20, RF-27, RN-29
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

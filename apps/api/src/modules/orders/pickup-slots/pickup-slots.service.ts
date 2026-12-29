@@ -1,4 +1,4 @@
-import { formatLongDate, getSlotTimes, type PickupSlot } from "@noon-kitchen/contracts";
+import { formatLongDate, getSlotTimes, type PickupDay } from "@noon-kitchen/contracts";
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { and, count, eq } from "drizzle-orm";
 import {
@@ -25,17 +25,18 @@ export class PickupSlotsService {
   ) {}
 
   /** Turnos de un día, con los lugares que quedan en cada uno (RF-21). */
-  async find(date: string, now: Date): Promise<PickupSlot[]> {
+  async find(date: string, now: Date): Promise<PickupDay> {
     const { slotCapacity, ...hours } = await this.pickupSettingsService.find();
     const taken = await this.countOrders(this.database, date, now);
     const [day] = await this.database.select().from(pickupDays).where(eq(pickupDays.date, date));
 
-    const times = getSlotTimes(day && taken.size > 0 ? day : hours);
-    return times.map((time) => ({
+    const schedule = day && taken.size > 0 ? day : hours;
+    const slots = getSlotTimes(schedule).map((time) => ({
       time,
       // Puede haber más pedidos que lugares si el cupo bajó después (RN-38).
       placesLeft: Math.max(0, slotCapacity - (taken.get(time) ?? 0)),
     }));
+    return { closesAt: schedule.closesAt, slots };
   }
 
   /**

@@ -1,4 +1,4 @@
-import { serviceDateSchema, type PickupSlot } from "@noon-kitchen/contracts";
+import { serviceDateSchema, type PickupDay } from "@noon-kitchen/contracts";
 import { Controller, Get, Param } from "@nestjs/common";
 import { AllowRoles } from "../../../shared/auth/index.js";
 import { PickupSlotsService } from "./pickup-slots.service.js";
@@ -10,7 +10,7 @@ export class PickupSlotsController {
   constructor(private readonly pickupSlotsService: PickupSlotsService) {}
 
   @Get(":date")
-  async find(@Param("date", { schema: serviceDateSchema }) date: string): Promise<PickupSlot[]> {
+  async find(@Param("date", { schema: serviceDateSchema }) date: string): Promise<PickupDay> {
     return this.pickupSlotsService.find(date, new Date());
   }
 }

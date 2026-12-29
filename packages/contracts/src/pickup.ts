@@ -50,9 +50,12 @@ export type PickupSettings = z.infer<typeof pickupSettingsSchema>;
 export type PickupHours = Omit<PickupSettings, "slotCapacity">;
 
 /** Turno de un día, como lo ve quien compra. */
-export const pickupSlotSchema = z.object({ time: timeSchema, placesLeft: z.int().min(0) });
+const pickupSlotSchema = z.object({ time: timeSchema, placesLeft: z.int().min(0) });
 
-export type PickupSlot = z.infer<typeof pickupSlotSchema>;
+/** Turnos de un día y hasta qué hora se puede retirar si se llega tarde (RN-14). */
+export const pickupDaySchema = z.object({ closesAt: timeSchema, slots: z.array(pickupSlotSchema) });
+
+export type PickupDay = z.infer<typeof pickupDaySchema>;
 
 /** Si todavía se puede reservar para ese día: hasta las 11:00 del mismo día (RN-02). */
 export function isOpenForOrders(date: string, now: Date): boolean {

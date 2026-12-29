@@ -10,6 +10,7 @@ import { LocalPage } from "./local/LocalPage.js";
 import { MenuPage } from "./menu/MenuPage.js";
 import { ForgotPasswordPage } from "./session/ForgotPasswordPage.js";
 import { NewPasswordPage } from "./session/NewPasswordPage.js";
+import { PurchasePage } from "./purchase/PurchasePage.js";
 import { RequireRole } from "./session/RequireRole.js";
 import { SignInPage } from "./session/SignInPage.js";
 import { SignUpPage } from "./session/SignUpPage.js";
@@ -40,6 +41,14 @@ export function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<PageLayout width="wide" />}>
+            <Route
+              path="/compra"
+              element={
+                <RequireRole role="customer">
+                  <PurchasePage />
+                </RequireRole>
+              }
+            />
             <Route
               path="/admin/menu"
               element={

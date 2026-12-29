@@ -23,9 +23,9 @@ export {
   isOpenForOrders,
   ORDER_CUTOFF_TIME,
   pickupSettingsSchema,
-  pickupSlotSchema,
+  pickupDaySchema,
   type PickupSettings,
-  type PickupSlot,
+  type PickupDay,
 } from "./pickup.js";
 export {
   getTotal,
@@ -52,6 +52,7 @@ export {
   getMondayOf,
   getServiceDays,
   getShopDate,
+  getShopTime,
   mondaySchema,
   serviceDateSchema,
 } from "./week.js";

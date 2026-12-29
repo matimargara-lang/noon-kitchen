@@ -1,5 +1,6 @@
 import { useId, type MouseEvent } from "react";
 import { Link } from "react-router";
+import { CartLink } from "../purchase/CartLink.js";
 import { useSession } from "../session/session-context.js";
 import { AdminLinks } from "./AdminLinks.js";
 import { Logo } from "./Logo.js";
@@ -25,6 +26,9 @@ export function Header() {
         <Link to="/" viewTransition className="shrink-0 rounded-xl">
           <Logo />
         </Link>
+        <div className="ml-auto lg:order-last lg:ml-0">
+          <CartLink />
+        </div>
         <button
           type="button"
           popoverTarget={panelId}

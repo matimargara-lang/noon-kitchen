@@ -2,8 +2,8 @@ import {
   addDays,
   type MenuDay,
   type PendingPurchase,
+  type PickupDay,
   type PickupSettings,
-  type PickupSlot,
   type WeeklyMenu,
 } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -29,7 +29,8 @@ let app: TestApp;
 let saladId: string;
 let customerIds: string[];
 // Los demás archivos comparten la base: estas semanas, lejanas, solo se usan acá.
-let nextMonday = "2091-01-01";
+// Antes que las semanas de public-menu.test.ts: ese test mira todo lo publicado después de las suyas.
+let nextMonday = "2080-01-01";
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
@@ -117,8 +118,11 @@ async function findAvailable(date: string): Promise<number | undefined> {
   return days[0]?.dishes[0]?.available;
 }
 
-async function findSlot(date: string, time: string): Promise<PickupSlot | undefined> {
-  const slots = await app.get(PickupSlotsService).find(date, new Date());
+async function findSlot(
+  date: string,
+  time: string,
+): Promise<PickupDay["slots"][number] | undefined> {
+  const { slots } = await app.get(PickupSlotsService).find(date, new Date());
   return slots.find((slot) => slot.time === time);
 }
 
