@@ -88,7 +88,7 @@ Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.
 
 ## Publicarlo
 
-La web y la API se publican juntas en Vercel, con la base en Neon. Los pasos están en [la guía para publicar](docs/publicar.md).
+Todavía no está publicado: se hace con la aplicación terminada. La web y la API van juntas en Vercel, con la base en Neon. 
 
 ## Documentación
 

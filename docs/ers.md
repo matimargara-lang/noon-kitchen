@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.37 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.38 (29/12/2026) · **App:** — · **Sigue:** fase 4 (Operación del local).
 
 Reglas del documento:
 
@@ -223,7 +223,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | --- | --- | --- | --- | --- |
 | RF-10 | El administrador crea, edita y da de baja platos, con su foto y sus etiquetas de alérgenos (obligatorias las dos) y de dieta. | RN-24, RN-37 | Hecho | `dishes`, `read-dish-form`, `dish-photo` |
 | RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36, RN-37 | Hecho | `menus`, `week-days` |
-| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho. Controlar RN-34 llega con las reservas (fase 3) | `menus` |
+| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho | `menus`, `orders` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Hecho | `stock-settings`, `stock` |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
 | RF-15 | El administrador configura el horario de retiro, y la duración y el cupo de los turnos. | RN-04, RN-38 | Hecho. La portada y el pie muestran el horario configurado | `pickup-settings`, `pickup` |
@@ -299,7 +299,7 @@ Solo con el modo demo activado (D-18).
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: cliente y administrador. Mostrador y cocina, con sus pantallas (fase 4) | `demo/access`, `DemoPage` |
-| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: corre sola cada día en la versión publicada; falta publicarla. En localhost se renueva con un comando. Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data`, `scheduled-tasks` |
+| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: en localhost se renueva con un comando. La renovación diaria está lista y empieza al publicar (fase 7). Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data`, `scheduled-tasks` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Hecho | `demo-concurrency`, `one-sale-stock`, `describe-result` |
@@ -723,17 +723,17 @@ Estimado como si el local usara la aplicación, con unas 60 viandas por día. Co
 
 ## 7. Fases
 
-Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servicios reales llegan recién en la fase 6: hasta entonces se usan los adapters simulados (D-10).
+Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la aplicación terminada (D-17). Los servicios reales llegan recién en la fase 6: hasta entonces se usan los adapters simulados (D-10).
 
 | Fase | Qué incluye | Terminada cuando | Estado |
 | --- | --- | --- | --- |
 | 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | Hecho |
 | 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Hecho |
-| 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | En curso |
+| 3 | **Reservas:** compra, turnos, códigos y pagos simulados, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia. | Hecho |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Pendiente |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Pendiente |
 | 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |
-| 7 | **Reportes y cierre:** reportes, revisión de los RNF, y README con el problema, la arquitectura, las decisiones y capturas. (RF-70, RF-71, RF-72, RF-73) | Se cumplen los ocho RNF y la demo se recorre completa con los cuatro roles. | Pendiente |
+| 7 | **Reportes, cierre y publicación:** reportes, revisión de los RNF, publicación en Vercel y Neon, y README con el problema, la arquitectura, las decisiones y capturas. (RF-70, RF-71, RF-72, RF-73) | Se cumplen los ocho RNF y la demo se recorre completa con los cuatro roles en una dirección pública. | Pendiente |
 
 ---
 
@@ -764,7 +764,6 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-24 — React Router para las pantallas.** Alternativa: mostrar una u otra con una variable de estado. Motivo: cada pantalla tiene su dirección, así que funcionan el botón de volver, recargar y compartir un enlace. · Sección 6.1
 - **D-25 — Los alérgenos se declaran siempre.** Al cargar un plato se marcan los que tiene o se elige «No contiene alérgenos»; sin una de las dos, no se guarda. Alternativas: aceptar la lista vacía, o mostrarle al cliente «sin información». Motivo: una lista vacía no distingue «no tiene» de «me olvidé», y el dato es de salud. «Sin gluten» no es una etiqueta: se deduce de que el plato no contiene gluten, para que no puedan contradecirse. · RF-10, RF-17, R-05
 - **D-26 — El precio y el stock son de cada día.** Viven en el plato del día y no en el plato. Alternativa: un precio único por plato. Motivo: subir un precio no puede cambiar una semana ya publicada. Los precios viajan como texto y se guardan como `numeric`, porque un `number` de JavaScript no es exacto con decimales; la librería de cálculo se elige cuando haya que sumar (fase 3). · RF-11, RF-12
-- **D-27 — `catalog` lleva la cuenta de viandas tomadas.** `orders` le avisa cada vez que toma o devuelve una, en la misma transacción que guarda el pedido. Alternativas: que `catalog` use a `orders` (dependencia circular) o que lea su tabla (la misma dependencia, escondida). Motivo: los módulos siguen dependiendo en un solo sentido. Se programa en la fase 3. · RN-34, RN-35
 - **D-28 — Los días cerrados son una lista aparte, y mandan sobre el menú.** Un feriado y un cierre decidido por Martín son lo mismo: una fecha con un motivo. Cerrar un día no borra sus platos: se ocultan, y vuelven si se reabre. Alternativa: una marca en el menú de la semana. Motivo: permite cargar el año entero antes de que existan los menús. · RF-14, RN-03
 - **D-29 — La API informa solo lo que el cliente necesita.** El menú público dice cuántas viandas se pueden reservar, y no el stock ni lo guardado para el mostrador. Los platos dados de baja no se muestran. Los filtros se aplican en la web y no quedan en la dirección, porque hablan de la salud de quien mira. Alternativa: mandar todo y ocultarlo en la pantalla. Motivo: cualquiera puede leer lo que responde la API. · RF-16, RF-17, RNF-03
 - **D-30 — Al equipo se lo invita por email.** El administrador crea la cuenta sin contraseña, y la persona la elige desde un enlace que vence a las 48 horas y sirve una sola vez. En la base se guarda solo el hash del enlace. Quitar el acceso cierra las sesiones y anula los enlaces, sin borrar la cuenta. Alternativas: que el administrador invente la contraseña, o cambiarle el rol a una cuenta de cliente. Motivo: solo esa persona conoce su contraseña, y el enlace prueba que el email es suyo. Suma la dependencia de `identity` a `notifications`. · RF-04, RNF-03
@@ -791,7 +790,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-51 — Los intentos se cuentan en PostgreSQL.** Better Auth guarda cuántas veces se llamó a cada ruta desde cada dirección: 3 inicios de sesión cada 10 segundos. En la demo, además, se crean hasta 20 cuentas por minuto entre todos los visitantes. Alternativas: contar en memoria, que en Vercel da una cuenta distinta en cada copia de la aplicación; o Redis, más rápido, pero otro servicio para mantener. · RF-02, RF-80, RNF-03
 - **D-52 — Las tareas publicadas las dispara Vercel Schedules.** Llama a `/api/tasks/…` con la clave `CRON_SECRET`; sin ella no pasa nadie, ni el administrador. Una tarea que llega dos veces no rompe nada: la renovación espera su turno. También está en beta, y se cambia sin tocar el código. Alternativas: GitHub Actions, que era el plan y se apaga a los 60 días sin actividad en el repositorio; o los Cron Jobs de Vercel, que en el plan gratis corren una vez por día. · RF-27, RF-81, RNF-08
 - **D-53 — Se publica solo `main`, y las tablas se actualizan al compilar.** Así nadie se conecta a la base publicada desde su computadora ni se olvida una migración. Si la migración falla, sigue en pie la versión anterior; por eso una migración no puede romper el código que ya está publicado. Las otras ramas no se publican, porque usarían la misma base. Alternativas: correr las migraciones a mano, o una base por rama, que se justifica con más gente en el proyecto. · RNF-06
-- **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
+- **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica con la aplicación terminada, en la fase 7, con la base en Neon. Publicar al terminar la fase 3 habría detectado antes los problemas de Vercel, pero mostraría una aplicación a medias; para bajar ese riesgo, la publicación ya está preparada y se probó compilarla. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
 

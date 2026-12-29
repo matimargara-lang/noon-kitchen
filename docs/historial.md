@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.38 | 29/12/2026 | Se publica con la aplicación terminada, en la fase 7, y no al cerrar la fase 3 (D-17). La fase 3 queda hecha. D-27 pasa al historial: la había reemplazado D-39. |
 | 1.37 | 29/12/2026 | Queda listo para publicar en Vercel: dos servicios en un proyecto, intentos contados en la base, tareas con clave y renovación diaria (RF-81). Se suman D-50 a D-53; cambian D-16, R-08 y la medida de RNF-08. Se cierran P-14 y P-15. |
 | 1.36 | 29/12/2026 | Una pantalla de la demo lanza 20 compras a la vez sobre la última vianda y muestra que solo una la consigue (RF-84). Se suma D-49. |
 | 1.35 | 29/12/2026 | La demo tiene datos de ejemplo y un comando que los vuelve a su estado inicial (RF-81). Se suman D-47 y D-48. |
@@ -78,6 +79,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | D-12 | Tareas programadas con pg-boss. | Necesita un servidor siempre encendido, y Vercel no lo ofrece. | D-16 |
 | D-13 | Hosting en Railway. | El proyecto se muestra en localhost; si se publica, va en Vercel. | D-15 |
 | D-15 | Solo localhost, con Vercel opcional. | Un link que se puede probar es más útil en el portafolio. | D-17 |
+| D-27 | `catalog` lleva la cuenta de viandas tomadas, y `orders` le avisa. | Un contador puede quedar distinto de los pedidos reales. | D-39 |
 
 ## Riesgos que ya no aplican
 
