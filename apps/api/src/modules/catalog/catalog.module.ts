@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ClosedDaysController } from "./closed-days/closed-days.controller.js";
 import { ClosedDaysService } from "./closed-days/closed-days.service.js";
+import { DishPhotosController } from "./dishes/dish-photos.controller.js";
+import { DishPhotosService } from "./dishes/dish-photos.service.js";
 import { DishesController } from "./dishes/dishes.controller.js";
 import { DishesService } from "./dishes/dishes.service.js";
 import { MenusController } from "./menus/menus.controller.js";
@@ -10,7 +12,13 @@ import { PublicMenuService } from "./menus/public-menu.service.js";
 
 /** Platos, menú semanal, stock y días sin atención. */
 @Module({
-  controllers: [ClosedDaysController, DishesController, MenusController, PublicMenuController],
-  providers: [ClosedDaysService, DishesService, MenusService, PublicMenuService],
+  controllers: [
+    ClosedDaysController,
+    DishesController,
+    DishPhotosController,
+    MenusController,
+    PublicMenuController,
+  ],
+  providers: [ClosedDaysService, DishesService, DishPhotosService, MenusService, PublicMenuService],
 })
 export class CatalogModule {}

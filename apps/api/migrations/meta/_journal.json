@@ -43,6 +43,13 @@
       "when": 1798492589601,
       "tag": "0005_equipo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798552397238,
+      "tag": "0006_fotos",
+      "breakpoints": true
     }
   ]
 }

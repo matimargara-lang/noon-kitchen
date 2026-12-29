@@ -45,11 +45,13 @@ export class PublicMenuService {
           (itemsByDate.get(date) ?? []).map((item) => [item.dishId, item]),
         );
         // Recorre los platos, que ya vienen ordenados por nombre.
-        const offered = activeDishes.flatMap(({ id: dishId, name, description, tags }) => {
+        const offered = activeDishes.flatMap(({ id: dishId, name, description, photoId, tags }) => {
           const item = itemByDishId.get(dishId);
           if (!item) return [];
           const { id, price, stock } = item;
-          return [{ id, name, description, tags, price, available: getWebAvailability(stock) }];
+          return [
+            { id, name, description, photoId, tags, price, available: getWebAvailability(stock) },
+          ];
         });
         return { date, closedReason, dishes: offered };
       });

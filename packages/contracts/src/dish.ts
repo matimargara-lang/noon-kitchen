@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dishPhotoSchema } from "./dish-photo.js";
 
 const MAX_NAME_LENGTH = 80;
 const MAX_DESCRIPTION_LENGTH = 300;
@@ -19,6 +20,8 @@ export const dishSchema = z.object({
   description: z.string(),
   /** `false` si se dio de baja: no se ofrece más, pero los pedidos viejos lo siguen mostrando. */
   isActive: z.boolean(),
+  /** Foto actual, o `null` si todavía no tiene. */
+  photoId: z.uuid().nullable(),
   tags: z.array(tagSchema),
 });
 
@@ -57,6 +60,8 @@ export const dishInputSchema = z.object({
     ),
   allergens: allergensSchema,
   dietTagIds: z.array(z.uuid()),
+  /** Foto nueva, o `null` para dejar la que está. */
+  photo: dishPhotoSchema.nullable().default(null),
 });
 
 export type DishInput = z.infer<typeof dishInputSchema>;

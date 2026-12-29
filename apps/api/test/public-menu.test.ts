@@ -60,6 +60,7 @@ it("ofrece lo que puede vender la web, sin informar el stock ni los platos dados
       id: expect.any(String) as string,
       name: "Ensalada pública",
       description: "Casera.",
+      photoId: null,
       price: "8000.00",
       available: 14,
       tags: [],

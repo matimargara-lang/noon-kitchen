@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.24 (28/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.25 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -459,6 +459,7 @@ erDiagram
   PLATO ||--o{ PLATO_DEL_DIA : "se ofrece como"
   PLATO ||--o{ PLATO_ETIQUETA : tiene
   ETIQUETA ||--o{ PLATO_ETIQUETA : clasifica
+  PLATO ||--o| FOTO_PLATO : "se muestra con"
   USUARIO ||--o{ EMAIL_DEMO : "recibe (demo)"
   COMPRA ||--|{ PEDIDO : agrupa
   COMPRA ||--o{ PAGO : "se intenta pagar con"
@@ -482,6 +483,11 @@ erDiagram
     text nombre
     text descripcion
     boolean activo
+  }
+  FOTO_PLATO {
+    uuid id PK "cambia con cada foto"
+    uuid plato_id FK, UK
+    bytea contenido "JPEG"
   }
   ETIQUETA {
     uuid id PK
@@ -611,7 +617,7 @@ erDiagram
 | Módulo | Tablas |
 | --- | --- |
 | `identity` | Usuario |
-| `catalog` | Plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración |
+| `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración |
 | `orders` | Turno, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
 | `payments` | Pago, Reembolso |
 | `demo` | Email de la demo |
@@ -734,6 +740,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-33 — La bandeja 3D es un paquete aparte y un adorno.** Vive en `packages/tray-3d`, muestra platos de ejemplo y se descarga después del texto. Si el navegador no puede dibujarla, la portada funciona igual; si se pidió menos movimiento, queda quieta. Alternativas: un video, que pesa más y no se puede girar, o incluirla en el código principal, que demoraría la primera carga. Motivo: el resto de la web no conoce three.js y la carga no depende de él. · RNF-05, RNF-07
 - **D-34 — El administrador trabaja en dos pantallas.** «Menú» junta la semana y los platos, que se usan en la misma tarea; «Local», los días sin atención y el equipo, que casi no cambian. Un plato se edita en una ventana, para no perder el menú que se está armando. Alternativas: una pantalla por tema, que obliga a ir y volver, o una sola para todo, que mezcla lo de cada semana con lo de cada tanto. · RF-04, RF-10, RF-11, RF-14
 - **D-35 — La semana se arma en un tablero.** Los cinco días se ven juntos, cada uno en su columna, y los platos se suman de a varios desde una ventana. Una semana vacía puede empezar como copia de la anterior, sin los días cerrados ni los platos dados de baja. Si no entran, se ve un día por vez. Alternativas: los días uno debajo del otro, que obliga a recorrer la pantalla para comparar; o una tabla de platos por días, que con muchos platos queda casi vacía. · RF-11, RF-12
+- **D-36 — Las fotos de los platos van en PostgreSQL.** Cada una en una tabla aparte, para que leer los platos no las traiga, y se guarda en la misma transacción que el plato. Al cambiarla cambia su dirección, así que el navegador puede conservar la anterior sin volver a pedirla. La web la achica antes de enviarla. Alternativas: un servicio de archivos, que suma una cuenta y puede dejar fotos sin plato si falla a mitad de camino; o una carpeta del servidor, que en Vercel no se conserva. Motivo: unos 50 platos ocupan cerca de 5 MB. · RF-10, RF-16, RNF-05
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -756,6 +763,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
+| Tamaño máximo de una foto | 200 KB | `dish-photo.ts` | RF-10 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 
 ---

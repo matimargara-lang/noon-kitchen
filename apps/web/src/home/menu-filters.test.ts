@@ -12,7 +12,7 @@ const CHICKEN = createDish("Pollo", []);
 const DISHES = [PIE, BOWL, CHICKEN];
 
 function createDish(name: string, tags: Tag[]): OfferedDish {
-  return { id: name, name, description: "", price: "8000.00", available: 5, tags };
+  return { id: name, name, description: "", photoId: null, price: "8000.00", available: 5, tags };
 }
 
 it("sin filtros muestra todos los platos", () => {

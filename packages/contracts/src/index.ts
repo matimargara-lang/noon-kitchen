@@ -15,6 +15,7 @@ export {
   type DishInput,
   type Tag,
 } from "./dish.js";
+export { dishPhotoSchema, MAX_PHOTO_KB } from "./dish-photo.js";
 export { healthStatusSchema, type HealthStatus } from "./health.js";
 export { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
 export { ROLES, roleSchema, type Role } from "./role.js";

@@ -1,4 +1,4 @@
-import type { Dish, Tag } from "@noon-kitchen/contracts";
+import { MAX_PHOTO_KB, type Dish, type Tag } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { startTestApp, type TestApp } from "./test-app.js";
 
@@ -31,6 +31,13 @@ const SALAD = {
   dietTagIds: [],
 };
 
+/** Un JPEG mínimo en base64. `mark` lo distingue de otro. */
+function createPhoto(mark: number, size = 100): string {
+  const bytes = Buffer.alloc(size, mark);
+  bytes.set([0xff, 0xd8, 0xff]);
+  return bytes.toString("base64");
+}
+
 async function createDish(body: object): Promise<string> {
   const response = await request("dishes", { method: "POST", body, cookie: adminCookie });
   return ((await response.json()) as { id: string }).id;
@@ -54,12 +61,63 @@ it("crea un plato con sus alérgenos y su dieta", async () => {
     name: "Tarta de verdura",
     description: "Con masa casera.",
     isActive: true,
+    photoId: null,
     tags: [
       { id: glutenId, name: "Gluten", type: "allergen" },
       { id: milkId, name: "Leche", type: "allergen" },
       { id: vegetarianId, name: "Vegetariano", type: "diet" },
     ],
   });
+});
+
+it("guarda la foto y la muestra a cualquiera, para que el navegador no la vuelva a pedir", async () => {
+  const id = await createDish({ ...SALAD, photo: createPhoto(1) });
+  const photoId = (await findDish(id))?.photoId ?? "";
+
+  const response = await request(`dish-photos/${photoId}`);
+
+  expect(response.headers.get("content-type")).toBe("image/jpeg");
+  expect(response.headers.get("cache-control")).toContain("immutable");
+  expect(Buffer.from(await response.arrayBuffer()).toString("base64")).toBe(createPhoto(1));
+});
+
+it("conserva la foto si se edita otra cosa, y le da otra dirección si se cambia", async () => {
+  const id = await createDish({ ...SALAD, photo: createPhoto(1) });
+  const firstId = (await findDish(id))?.photoId;
+  const edit = (body: object) =>
+    request(`dishes/${id}`, { method: "PUT", body, cookie: adminCookie });
+
+  await edit({ ...SALAD, name: "Con otro nombre" });
+  expect(await findDish(id)).toMatchObject({ name: "Con otro nombre", photoId: firstId });
+
+  await edit({ ...SALAD, photo: createPhoto(2) });
+  const secondId = (await findDish(id))?.photoId;
+  expect(secondId).not.toBe(firstId);
+  expect((await request(`dish-photos/${secondId}`)).status).toBe(200);
+
+  const old = await request(`dish-photos/${firstId}`);
+  expect(old.status).toBe(404);
+  expect(old.headers.get("cache-control")).toBeNull();
+});
+
+it("acepta una foto del tamaño máximo", async () => {
+  const response = await request("dishes", {
+    method: "POST",
+    body: { ...SALAD, photo: createPhoto(3, MAX_PHOTO_KB * 1024) },
+    cookie: adminCookie,
+  });
+
+  expect(response.status).toBe(201);
+});
+
+it("rechaza un archivo que no es JPEG", async () => {
+  const response = await request("dishes", {
+    method: "POST",
+    body: { ...SALAD, photo: Buffer.from("<svg/>").toString("base64") },
+    cookie: adminCookie,
+  });
+
+  expect(response.status).toBe(400);
 });
 
 it("no guarda un plato que no dice nada sobre los alérgenos", async () => {

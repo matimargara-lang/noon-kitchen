@@ -1,7 +1,9 @@
 import "reflect-metadata";
 import type { Type } from "@nestjs/common";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../src/app.module.js";
+import { configureApp } from "../src/configure-app.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
 import { EMAIL_SENDER, type Email, type EmailSender } from "../src/modules/notifications/index.js";
 import { DATABASE, type Database } from "../src/shared/database/index.js";
@@ -42,9 +44,8 @@ export async function startTestApp(name: string): Promise<TestApp> {
     .overrideProvider(EMAIL_SENDER)
     .useValue(emailSender)
     .compile();
-  const app = testingModule.createNestApplication();
-  app.setGlobalPrefix("api");
-  app.enableShutdownHooks();
+  const app = testingModule.createNestApplication<NestExpressApplication>();
+  configureApp(app);
   await app.listen(0);
   const url = `${await app.getUrl()}/api`;
 
