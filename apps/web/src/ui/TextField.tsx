@@ -47,7 +47,7 @@ export function TextField({
       {isMultiline ? (
         <textarea rows={3} {...sharedProps} />
       ) : (
-        <input type={type} {...sharedProps} />
+        <input type={type} spellCheck={type === "email" ? false : undefined} {...sharedProps} />
       )}
       {note && (
         <p id={noteId} className={`mt-1 text-sm ${error ? "text-danger" : "text-muted"}`}>

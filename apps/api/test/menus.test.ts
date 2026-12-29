@@ -1,19 +1,28 @@
 import type { WeeklyMenu } from "@noon-kitchen/contracts";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { startTestApp, type TestApp } from "./test-app.js";
+
+/** Lunes al mediodía en el local. Fijo, para que los tests no venzan con el calendario. */
+const NOW = new Date("2026-12-28T15:00:00Z");
 
 let app: TestApp;
 let saladId: string;
 let pieId: string;
 
 beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   app = await startTestApp("menus");
   saladId = await createDish("Ensalada");
   pieId = await createDish("Tarta");
 });
 
+beforeEach(() => {
+  vi.setSystemTime(NOW);
+});
+
 afterAll(async () => {
   await app.close();
+  vi.useRealTimers();
 });
 
 async function createDish(name: string): Promise<string> {
@@ -130,6 +139,48 @@ it("no publica un plato que se dio de baja después de guardar el borrador", asy
 
   expect(response.status).toBe(409);
   expect(await response.text()).toContain("«Sopa» está dado de baja");
+});
+
+it("con la semana empezada cambia los días que quedan y conserva los que pasaron", async () => {
+  await saveMenu("2026-12-28", [
+    { date: "2026-12-28", dishId: saladId, price: "8000", stock: 20 },
+    { date: "2026-12-31", dishId: saladId, price: "8000", stock: 20 },
+  ]);
+  vi.setSystemTime(new Date("2026-12-30T15:00:00Z"));
+
+  const past = await saveMenu("2026-12-28", [
+    { date: "2026-12-29", dishId: pieId, price: "7000", stock: 5 },
+  ]);
+  const left = await saveMenu("2026-12-28", [
+    { date: "2026-12-30", dishId: pieId, price: "7000", stock: 5 },
+  ]);
+
+  expect(past.status).toBe(400);
+  expect(left.status).toBe(204);
+  expect((await findMenu("2026-12-28")).items).toMatchObject([
+    { date: "2026-12-28", dishId: saladId },
+    { date: "2026-12-30", dishId: pieId },
+  ]);
+});
+
+it("no publica una semana a la que solo le quedan platos de días que pasaron", async () => {
+  await saveMenu("2026-12-28", [{ date: "2026-12-28", dishId: pieId, price: "7000", stock: 5 }]);
+  vi.setSystemTime(new Date("2026-12-29T15:00:00Z"));
+
+  // Lo del lunes se conserva, y para los días que quedan no hay nada.
+  expect((await saveMenu("2026-12-28", [])).status).toBe(204);
+  expect((await publish("2026-12-28")).status).toBe(409);
+});
+
+it("no guarda ni publica una semana que ya terminó", async () => {
+  const item = { date: "2026-11-02", dishId: saladId, price: "8000", stock: 20 };
+
+  const saved = await saveMenu("2026-11-02", [item]);
+
+  expect(saved.status).toBe(409);
+  expect(await saved.text()).toContain("ya terminó");
+  expect((await publish("2026-11-02")).status).toBe(409);
+  expect((await findMenu("2026-11-02")).items).toEqual([]);
 });
 
 it("rechaza un día que no es de esa semana, como un sábado", async () => {

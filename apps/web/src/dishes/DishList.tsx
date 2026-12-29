@@ -11,10 +11,10 @@ interface DishListProps {
 
 export function DishList({ dishes, isBusy, onEdit, onToggleActive }: DishListProps) {
   return (
-    <ul className="divide-y divide-rule">
+    <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
       {dishes.map((dish) => (
-        <li key={dish.id} className="flex flex-wrap items-start justify-between gap-x-6 py-4">
-          <div className="min-w-0 flex-1 basis-64 break-words">
+        <li key={dish.id} className="flex flex-col justify-between border-t border-rule py-4">
+          <div className="break-words">
             <h3 className="font-bold">{dish.name}</h3>
             <p>{dish.description}</p>
             <p className="mt-1 text-sm text-muted">{describeTags(dish.tags)}</p>

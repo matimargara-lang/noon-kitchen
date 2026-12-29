@@ -1,4 +1,5 @@
 import {
+  getShopDate,
   menuInputSchema,
   mondaySchema,
   type MenuInput,
@@ -27,12 +28,12 @@ export class MenusController {
     @Param("monday", { schema: mondaySchema }) monday: string,
     @Body({ schema: menuInputSchema }) input: MenuInput,
   ): Promise<void> {
-    await this.menusService.save(monday, input);
+    await this.menusService.save(monday, input, getShopDate(new Date()));
   }
 
   @Post("publish")
   @HttpCode(NO_CONTENT)
   async publish(@Param("monday", { schema: mondaySchema }) monday: string): Promise<void> {
-    await this.menusService.publish(monday);
+    await this.menusService.publish(monday, getShopDate(new Date()));
   }
 }

@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from "react";
 import { z } from "zod";
 import { Button } from "../ui/Button.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
+import { Panel } from "../ui/Panel.js";
 import { TextField } from "../ui/TextField.js";
 
 interface CloseDayFormProps {
@@ -35,30 +36,33 @@ export function CloseDayForm({ today, isBusy, onClose }: CloseDayFormProps) {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => void handleSubmit(event)}
-      className="mt-6 grid max-w-lg gap-5"
-    >
-      <TextField
-        label="Fecha"
-        name="date"
-        type="date"
-        autoComplete="off"
-        errors={fieldErrors["date"]}
-      />
-      <TextField
-        label="Motivo"
-        name="reason"
-        autoComplete="off"
-        hint="Lo van a ver los clientes. Por ejemplo: Navidad, o Vacaciones."
-        errors={fieldErrors["reason"]}
-      />
-      <div>
-        <Button type="submit" disabled={isBusy}>
-          Cerrar ese día
-        </Button>
-      </div>
-    </form>
+    <Panel>
+      <h3 className="text-lg font-bold">Cerrar un día</h3>
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(event)}
+        className="mt-5 grid grow grid-rows-[auto_1fr_auto] items-start gap-5 @md:grid-cols-2 @md:grid-rows-[1fr_auto]"
+      >
+        <TextField
+          label="Fecha"
+          name="date"
+          type="date"
+          autoComplete="off"
+          errors={fieldErrors["date"]}
+        />
+        <TextField
+          label="Motivo"
+          name="reason"
+          autoComplete="off"
+          hint="Lo van a ver los clientes. Por ejemplo: Navidad, o Vacaciones."
+          errors={fieldErrors["reason"]}
+        />
+        <div className="@md:col-span-2">
+          <Button type="submit" disabled={isBusy}>
+            Cerrar el día
+          </Button>
+        </div>
+      </form>
+    </Panel>
   );
 }

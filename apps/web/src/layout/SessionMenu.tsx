@@ -23,7 +23,7 @@ export function SessionMenu() {
 
   if (session.status === "signed-out") {
     return (
-      <Link to="/ingresar" className={BAR_ITEM_STYLE}>
+      <Link to="/ingresar" viewTransition className={BAR_ITEM_STYLE}>
         Iniciar sesión
       </Link>
     );

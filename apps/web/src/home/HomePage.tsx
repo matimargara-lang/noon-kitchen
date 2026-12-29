@@ -7,11 +7,13 @@ import { Hero } from "./Hero.js";
 import { HowItWorks } from "./HowItWorks.js";
 import { fetchPublicMenu } from "./public-menu-api.js";
 import { PublicMenu } from "./PublicMenu.js";
+import { useKeepRequestedSection } from "./use-keep-requested-section.js";
 
 /** Portada, menú y cómo se usa. */
 export function HomePage() {
   const { loaded, reload } = useLoaded(fetchPublicMenu);
   const [searchParams] = useSearchParams();
+  useKeepRequestedSection(loaded.status === "ready");
 
   return (
     <>
@@ -23,13 +25,17 @@ export function HomePage() {
         className="mx-auto min-h-[34rem] w-[min(72.5rem,91%)] pt-11 min-[50rem]:pt-18"
       >
         {loaded.status === "ready" ? (
-          <PublicMenu days={loaded.data} />
+          <div className="motion-safe:animate-appear">
+            <PublicMenu days={loaded.data} />
+          </div>
         ) : (
           <>
             <SectionTitle size="large">El menú de la semana</SectionTitle>
             <div className="mt-4">
               {loaded.status === "loading" ? (
-                <p role="status">Cargando menú…</p>
+                <p role="status" className="animate-appear-late">
+                  Cargando menú…
+                </p>
               ) : (
                 <LoadProblem message="No pudimos traer el menú." onRetry={() => void reload()} />
               )}

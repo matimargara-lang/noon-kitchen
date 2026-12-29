@@ -29,6 +29,7 @@ export {
 } from "./menu.js";
 export {
   addDays,
+  getDaysLeft,
   getMondayOf,
   getServiceDays,
   getShopDate,

@@ -1,14 +1,10 @@
-import { PageTitle } from "./PageTitle.js";
+import { MessagePage } from "./MessagePage.js";
 import { TextLink } from "./TextLink.js";
 
 export function NotFoundPage() {
   return (
-    <>
-      <title>Página no encontrada · Noon Kitchen</title>
-      <PageTitle>No encontramos esa página</PageTitle>
-      <p className="mt-2">
-        <TextLink to="/">Volver al inicio</TextLink>
-      </p>
-    </>
+    <MessagePage title="No encontramos esa página">
+      <TextLink to="/">Volver al inicio</TextLink>
+    </MessagePage>
   );
 }

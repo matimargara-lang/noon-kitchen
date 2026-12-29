@@ -1,6 +1,6 @@
 import { newAccountSchema } from "@noon-kitchen/contracts";
 import { useState } from "react";
-import { PageTitle } from "../ui/PageTitle.js";
+import { MessagePage } from "../ui/MessagePage.js";
 import { TextField } from "../ui/TextField.js";
 import { TextLink } from "../ui/TextLink.js";
 import { AccountPage } from "./AccountPage.js";
@@ -22,16 +22,14 @@ export function ForgotPasswordPage() {
 
   if (sentTo !== null) {
     return (
-      <div role="status">
-        <title>Revisá tu email · Noon Kitchen</title>
-        <PageTitle>Revisá tu email</PageTitle>
+      <MessagePage title="Revisá tu email">
         {/* No dice si la cuenta existe: cualquiera podría averiguar quién tiene una. */}
-        <p className="mt-2 break-words">
+        <p>
           Si {sentTo} tiene una cuenta, te enviamos un enlace para cambiar la contraseña. Vence en
           una hora.
         </p>
-        <p className="mt-2">Si no lo ves, fijate en el correo no deseado.</p>
-      </div>
+        <p>Si no lo ves, fijate en el correo no deseado.</p>
+      </MessagePage>
     );
   }
 

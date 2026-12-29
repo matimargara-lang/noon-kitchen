@@ -1,11 +1,12 @@
 import {
+  getDaysLeft,
   getServiceDays,
   type MenuInput,
   type MenuItemInput,
   type WeeklyMenu,
 } from "@noon-kitchen/contracts";
 import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
 import { dishes } from "../dishes/dishes.schema.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
@@ -37,11 +38,18 @@ export class MenusService {
     return { monday, publishedAt: menu.publishedAt?.toISOString() ?? null, items };
   }
 
-  /** Deja el menú de esa semana con este contenido, sea un borrador o esté publicado. */
-  async save(monday: string, { items }: MenuInput): Promise<void> {
+  /**
+   * Deja los días que quedan de esa semana con este contenido, sea un borrador o esté publicado.
+   * Los que ya pasaron no se tocan (RN-36).
+   */
+  async save(monday: string, { items }: MenuInput, today: string): Promise<void> {
+    checkWeekIsNotOver(monday, today);
     const serviceDays = new Set(getServiceDays(monday));
     if (!items.every((item) => serviceDays.has(item.date))) {
       throw new BadRequestException("Hay un plato en un día que no es de esa semana.");
+    }
+    if (items.some((item) => item.date < today)) {
+      throw new BadRequestException("Hay un plato en un día que ya pasó. Actualizá la página.");
     }
 
     await this.database.transaction(async (transaction) => {
@@ -52,18 +60,19 @@ export class MenusService {
         .onConflictDoUpdate({ target: weeklyMenus.monday, set: { monday } })
         .returning();
       if (!menu) throw new Error("La base no devolvió el menú guardado.");
-      if (menu.publishedAt && items.length === 0) {
-        throw new ConflictException("Un menú publicado necesita al menos un plato.");
-      }
-
       const current = await transaction
         .select({ id: dailyDishes.id, date: dailyDishes.date, dishId: dailyDishes.dishId })
         .from(dailyDishes)
         .where(eq(dailyDishes.menuId, menu.id));
+      const editable = current.filter((item) => item.date >= today);
+      const willBeEmpty = items.length === 0 && editable.length === current.length;
+      if (menu.publishedAt && willBeEmpty) {
+        throw new ConflictException("Un menú publicado necesita al menos un plato.");
+      }
       await this.checkAddedDishes(transaction, current, items);
 
       const keptKeys = new Set(items.map((item) => keyOf(item)));
-      const removedIds = current.filter((item) => !keptKeys.has(keyOf(item))).map(({ id }) => id);
+      const removedIds = editable.filter((item) => !keptKeys.has(keyOf(item))).map(({ id }) => id);
       await transaction.delete(dailyDishes).where(inArray(dailyDishes.id, removedIds));
 
       if (items.length === 0) return;
@@ -79,7 +88,8 @@ export class MenusService {
   }
 
   /** Publica el menú: desde ese momento los clientes lo ven (RN-26). */
-  async publish(monday: string): Promise<void> {
+  async publish(monday: string, today: string): Promise<void> {
+    checkWeekIsNotOver(monday, today);
     await this.database.transaction(async (transaction) => {
       const [menu] = await transaction
         .select()
@@ -93,10 +103,10 @@ export class MenusService {
             .select({ name: dishes.name, isActive: dishes.isActive })
             .from(dailyDishes)
             .innerJoin(dishes, eq(dishes.id, dailyDishes.dishId))
-            .where(eq(dailyDishes.menuId, menu.id))
+            .where(and(eq(dailyDishes.menuId, menu.id), gte(dailyDishes.date, today)))
         : [];
       if (!menu || offered.length === 0) {
-        throw new ConflictException("Agregá al menos un plato antes de publicar.");
+        throw new ConflictException("Agregá al menos un plato para los días que quedan.");
       }
       // Pudo darse de baja después de guardar el borrador.
       const retired = offered.find((dish) => !dish.isActive);
@@ -127,6 +137,12 @@ export class MenusService {
     if (activeCount !== addedIds.length) {
       throw new BadRequestException("Hay un plato que no existe o está dado de baja.");
     }
+  }
+}
+
+function checkWeekIsNotOver(monday: string, today: string): void {
+  if (getDaysLeft(monday, today).length === 0) {
+    throw new ConflictException("Esa semana ya terminó: su menú no se puede cambiar.");
   }
 }
 

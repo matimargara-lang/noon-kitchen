@@ -22,6 +22,11 @@ export function getServiceDays(monday: string): string[] {
   return Array.from({ length: SERVICE_DAYS }, (_, offset) => addDays(monday, offset));
 }
 
+/** Los de esa semana que todavía no pasaron, contando hoy. Si terminó, ninguno (RN-36). */
+export function getDaysLeft(monday: string, today: string): string[] {
+  return getServiceDays(monday).filter((date) => date >= today);
+}
+
 /** Fecha de hoy en el local, aunque quien mira esté en otro huso horario. */
 export function getShopDate(now: Date): string {
   // «sv-SE» escribe las fechas como 2027-01-04.

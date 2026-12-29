@@ -3,7 +3,7 @@ import { getButtonStyle, type ButtonVariant } from "./button-style.js";
 
 /** Sin `className`: el aspecto se elige con `variant`, y el lugar y el ancho los da quien lo contiene. */
 interface ButtonProps extends Omit<ComponentProps<"button">, "className"> {
-  /** `primary` para la acción principal, `text` para las que se repiten en una lista. */
+  /** `primary` para la acción principal, `text` o `icon` para las que se repiten en una lista. */
   variant?: ButtonVariant;
 }
 

@@ -20,9 +20,9 @@ export function Header() {
     // El encabezado es más alto que la barra: lo transparente no tiene que tapar los clics de abajo.
     <header className="pointer-events-none sticky top-0 z-20 mx-auto w-[min(72.5rem,91%)] py-3">
       <div
-        className={`pointer-events-auto relative flex min-h-16 items-center justify-between gap-3 bg-tray py-2 pr-3 pl-4 text-page motion-safe:transition-all sm:pl-6 [&_:focus-visible]:outline-gold ${placement}`}
+        className={`pointer-events-auto relative flex min-h-16 items-center justify-between gap-3 bg-tray py-2 pr-3 pl-4 text-page motion-safe:transition-[translate,border-radius,box-shadow] sm:pl-6 [&_:focus-visible]:outline-gold ${placement}`}
       >
-        <Link to="/" className="shrink-0 rounded-xl">
+        <Link to="/" viewTransition className="shrink-0 rounded-xl">
           <Logo />
         </Link>
         <button

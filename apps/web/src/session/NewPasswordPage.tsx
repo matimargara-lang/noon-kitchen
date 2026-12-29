@@ -1,6 +1,7 @@
 import { newPasswordSchema } from "@noon-kitchen/contracts";
 import { useState } from "react";
 import { useLocation } from "react-router";
+import { MessagePage } from "../ui/MessagePage.js";
 import { TextField } from "../ui/TextField.js";
 import { TextLink } from "../ui/TextLink.js";
 import { AccountForm } from "./AccountForm.js";
@@ -21,19 +22,18 @@ export function NewPasswordPage() {
 
   if (isDone) {
     return (
-      <>
-        <title>Contraseña guardada · Noon Kitchen</title>
-        <p role="status">Guardamos tu contraseña.</p>
+      <MessagePage title="Guardamos tu contraseña">
+        <p>Ya podés entrar con ella.</p>
         <TextLink to="/ingresar">Iniciar sesión</TextLink>
-      </>
+      </MessagePage>
     );
   }
   if (!token) {
     return (
-      <>
-        <title>Enlace incompleto · Noon Kitchen</title>
-        <p role="alert">A este enlace le falta una parte. Abrilo de nuevo desde el email.</p>
-      </>
+      <MessagePage title="El enlace está incompleto">
+        <p>Abrilo de nuevo desde el email o pedí otro.</p>
+        <TextLink to="/recuperar">Pedir otro enlace</TextLink>
+      </MessagePage>
     );
   }
 

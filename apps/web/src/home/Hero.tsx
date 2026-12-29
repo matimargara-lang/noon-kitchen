@@ -1,11 +1,11 @@
-import { useLocation } from "react-router";
+import { useSectionLink } from "../layout/use-section-link.js";
 import { ButtonLink } from "../ui/ButtonLink.js";
 import { Sunrise } from "./Sunrise.js";
 import { TrayStage } from "./TrayStage.js";
 
 /** Portada: qué es Noon Kitchen y cómo empezar. */
 export function Hero({ trayMenu }: { trayMenu: number }) {
-  const { search } = useLocation();
+  const getLinkProps = useSectionLink();
 
   return (
     <section className="relative isolate">
@@ -21,7 +21,7 @@ export function Hero({ trayMenu }: { trayMenu: number }) {
             Elegí tu vianda, pagá online y retirala en el local de 11:30 a 15.
           </p>
           <div className="pointer-events-auto inline-block">
-            <ButtonLink to={{ search, hash: "menu" }}>Elegir mi vianda</ButtonLink>
+            <ButtonLink {...getLinkProps("menu")}>Elegir mi vianda</ButtonLink>
           </div>
         </div>
         <TrayStage menu={trayMenu} />

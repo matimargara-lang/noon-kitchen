@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Button } from "../ui/Button.js";
 import { ChoiceField } from "../ui/ChoiceField.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
+import { Panel } from "../ui/Panel.js";
 import { TextField } from "../ui/TextField.js";
 import { ROLE_NAMES } from "./role-names.js";
 
@@ -33,40 +34,43 @@ export function InviteForm({ isBusy, onInvite }: InviteFormProps) {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => void handleSubmit(event)}
-      className="mt-6 grid max-w-lg gap-5"
-    >
-      <TextField label="Nombre" name="name" autoComplete="off" errors={fieldErrors["name"]} />
-      <TextField
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="off"
-        hint="Le va a llegar un enlace para elegir su contraseña."
-        errors={fieldErrors["email"]}
-      />
-      <fieldset aria-describedby={roleError ? roleErrorId : undefined}>
-        <legend className="font-semibold">Dónde trabaja</legend>
-        <div className="flex gap-6">
-          {STAFF_ROLES.map((role) => (
-            <ChoiceField key={role} type="radio" name="role" value={role}>
-              {ROLE_NAMES[role]}
-            </ChoiceField>
-          ))}
+    <Panel>
+      <h3 className="text-lg font-bold">Invitar a alguien</h3>
+      <form
+        noValidate
+        onSubmit={(event) => void handleSubmit(event)}
+        className="mt-5 grid items-start gap-5 @md:grid-cols-2"
+      >
+        <TextField label="Nombre" name="name" autoComplete="off" errors={fieldErrors["name"]} />
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="off"
+          hint="Le va a llegar un enlace para elegir su contraseña."
+          errors={fieldErrors["email"]}
+        />
+        <fieldset className="@md:col-span-2" aria-describedby={roleError ? roleErrorId : undefined}>
+          <legend className="font-semibold">Dónde trabaja</legend>
+          <div className="flex gap-6">
+            {STAFF_ROLES.map((role) => (
+              <ChoiceField key={role} type="radio" name="role" value={role}>
+                {ROLE_NAMES[role]}
+              </ChoiceField>
+            ))}
+          </div>
+          {roleError && (
+            <p id={roleErrorId} className="text-sm text-danger">
+              {roleError}
+            </p>
+          )}
+        </fieldset>
+        <div className="@md:col-span-2">
+          <Button type="submit" disabled={isBusy}>
+            Enviar invitación
+          </Button>
         </div>
-        {roleError && (
-          <p id={roleErrorId} className="text-sm text-danger">
-            {roleError}
-          </p>
-        )}
-      </fieldset>
-      <div>
-        <Button type="submit" disabled={isBusy}>
-          Enviar invitación
-        </Button>
-      </div>
-    </form>
+      </form>
+    </Panel>
   );
 }

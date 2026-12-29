@@ -1,7 +1,10 @@
 /** Sol del mediodía y nombre del local. */
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5 font-title text-[1.4rem] font-extrabold tracking-tighter whitespace-nowrap sm:text-[1.7rem]">
+    <span
+      translate="no"
+      className="flex items-center gap-2.5 font-title text-[1.4rem] font-extrabold tracking-tighter whitespace-nowrap sm:text-[1.7rem]"
+    >
       <svg
         viewBox="0 0 48 40"
         aria-hidden="true"

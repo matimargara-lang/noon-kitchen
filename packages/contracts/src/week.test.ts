@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { getMondayOf, getServiceDays, getShopDate, mondaySchema } from "./week.js";
+import { getDaysLeft, getMondayOf, getServiceDays, getShopDate, mondaySchema } from "./week.js";
 
 it("da los cinco días de atención, aunque la semana cruce de mes", () => {
   expect(getServiceDays("2027-03-29")).toEqual([
@@ -9,6 +9,12 @@ it("da los cinco días de atención, aunque la semana cruce de mes", () => {
     "2027-04-01",
     "2027-04-02",
   ]);
+});
+
+it("deja solo los días que no pasaron, contando hoy", () => {
+  expect(getDaysLeft("2027-01-04", "2027-01-07")).toEqual(["2027-01-07", "2027-01-08"]);
+  expect(getDaysLeft("2027-01-04", "2027-01-09")).toEqual([]);
+  expect(getDaysLeft("2027-01-04", "2026-12-28")).toHaveLength(5);
 });
 
 it("acepta un lunes y rechaza otro día", () => {

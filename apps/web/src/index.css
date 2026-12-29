@@ -7,6 +7,15 @@
   --font-sans: "Plus Jakarta Sans Variable", sans-serif;
   --font-title: "Playfair Display Variable", Georgia, serif;
 
+  /* Aparecer de a poco. La versión tardía es para avisos que casi nunca llegan a verse. */
+  --animate-appear: appear 0.25s ease-out both;
+  --animate-appear-late: appear 0.25s 0.4s ease-out both;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
   --color-page: #fff8df;
   --color-quiet: #f6eac2;
   --color-rule: #eadfb8;
@@ -41,5 +50,14 @@
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+}
+
+/* Al pasar de una pantalla a otra, el navegador funde la anterior con la nueva. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
