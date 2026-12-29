@@ -16,7 +16,13 @@ export function DishList({ dishes, isBusy, onEdit, onToggleActive }: DishListPro
       {dishes.map((dish) => (
         <li key={dish.id} className="flex gap-4 border-t border-rule py-4">
           <div className="w-24 shrink-0">
-            <DishPhoto photoId={dish.photoId} />
+            {dish.photoId === null ? (
+              <p className="grid aspect-4/3 place-items-center rounded-xl border border-dashed border-line p-1 text-center text-sm font-semibold text-danger">
+                Falta la foto
+              </p>
+            ) : (
+              <DishPhoto photoId={dish.photoId} />
+            )}
           </div>
           <div className="flex min-w-0 grow flex-col justify-between">
             <div className="break-words">

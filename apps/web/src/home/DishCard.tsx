@@ -1,5 +1,6 @@
 import type { OfferedDish } from "@noon-kitchen/contracts";
 import { describeAllergens } from "../dishes/describe-tags.js";
+import { DishPhoto } from "../dishes/DishPhoto.js";
 import { formatPrice } from "../ui/format-price.js";
 
 const LOW_AVAILABILITY = 3;
@@ -8,8 +9,14 @@ export function DishCard({ dish }: { dish: OfferedDish }) {
   const diets = dish.tags.filter((tag) => tag.type === "diet");
 
   return (
-    <li className="flex flex-col border-t-2 border-ink pt-5 break-words">
-      <h3 className="font-title text-[1.75rem] leading-tight font-extrabold tracking-tight">
+    <li className="flex flex-col break-words">
+      {/* Un menú publicado antes de RN-37 puede tener platos sin foto: el hueco alinea las tarjetas. */}
+      {dish.photoId === null ? (
+        <div className="aspect-4/3 rounded-xl bg-quiet" />
+      ) : (
+        <DishPhoto photoId={dish.photoId} />
+      )}
+      <h3 className="mt-4 font-title text-[1.75rem] leading-tight font-extrabold tracking-tight">
         {dish.name}
       </h3>
       <p className="mt-2 text-muted">{dish.description}</p>

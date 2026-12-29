@@ -1,14 +1,7 @@
 import { getPhotoUrl } from "./photo-url.js";
 
-/** Foto de un plato en una lista. El nombre está al lado, así que los lectores de pantalla la saltean. */
-export function DishPhoto({ photoId }: { photoId: string | null }) {
-  if (photoId === null) {
-    return (
-      <p className="grid aspect-4/3 place-items-center rounded-xl border border-dashed border-line p-1 text-center text-sm font-semibold text-danger">
-        Falta la foto
-      </p>
-    );
-  }
+/** Foto de un plato. El nombre está siempre al lado, así que los lectores de pantalla la saltean. */
+export function DishPhoto({ photoId }: { photoId: string }) {
   return (
     <img
       src={getPhotoUrl(photoId)}
