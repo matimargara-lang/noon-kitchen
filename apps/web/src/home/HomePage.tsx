@@ -1,4 +1,4 @@
-import { getMondayOf, getServiceDays } from "@noon-kitchen/contracts";
+import { getMondayOf, getServiceDays, getShopDate } from "@noon-kitchen/contracts";
 import { useSearchParams } from "react-router";
 import { useLoaded } from "../api/use-loaded.js";
 import { LoadProblem } from "../ui/LoadProblem.js";
@@ -48,8 +48,10 @@ export function HomePage() {
   );
 }
 
-/** Qué bandeja de ejemplo acompaña a cada día de la semana. La dirección se puede escribir a mano. */
-function getTrayMenu(date: string | null): number {
-  if (date === null || Number.isNaN(Date.parse(date))) return 0;
+/** Hay una bandeja de ejemplo por día. Sin día elegido va la de hoy, y el fin de semana, la del lunes. */
+function getTrayMenu(requestedDate: string | null): number {
+  // La dirección se puede escribir a mano.
+  const isDate = requestedDate !== null && !Number.isNaN(Date.parse(requestedDate));
+  const date = isDate ? requestedDate : getShopDate(new Date());
   return Math.max(0, getServiceDays(getMondayOf(date)).indexOf(date));
 }

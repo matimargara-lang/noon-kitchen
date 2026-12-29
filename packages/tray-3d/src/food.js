@@ -12,7 +12,8 @@ import {
 } from "three";
 import { material } from "./materials.js";
 import { shape } from "./load.js";
-import { FLOOR, WELLS, clamp } from "./shapes.js";
+import { clamp } from "./geometry.js";
+import { FLOOR, WELLS } from "./shapes.js";
 import { DISHES } from "./tracks.js";
 
 export { FLOOR, RIM, WELLS } from "./shapes.js";
@@ -72,7 +73,7 @@ function buildDish(id) {
       group.add(m);
       if (kind === "juices") m.castShadow = false;
       g.setAttribute("position", new BufferAttribute(base.slice(), 3));
-      if (kind !== "ricebed" && kind !== "noodles")
+      if (!GRAINS.has(kind) && kind !== "noodles")
         g.setAttribute("normal", new BufferAttribute(g.attributes.normal.array.slice(), 3));
       const jet = kind === "sauce" ? mesh("stream", 0, 1) : null;
       if (jet) {
@@ -130,10 +131,12 @@ const read = (a, o, p, q) => {
 };
 
 /** Cómo ocupa su lugar lo que no es una pieza suelta: `e` va de porción redonda (0) a pozo lleno (1). */
+const GRAINS = new Set(["ricebed", "paella"]);
 const POUR = {
   noodles: { fall: 0.5, spread: 0.45, r: 0.72, h: 0.3 },
   mash: { fall: 0.5, spread: 0.5, r: 0.7, h: 0.58 },
   ricebed: { fall: 0.5, spread: 0.4, r: 0.66, h: 0.8 },
+  paella: { fall: 0.5, spread: 0.6, r: 0.5, h: 0.85 },
   sauce: { fall: 0.5, spread: 0.75, r: 0.12, h: 0.1 },
   juices: { fall: 0.75, spread: 0.7, r: 0.1, h: 0.02 },
 };
@@ -147,52 +150,64 @@ function spread(s, e) {
     { r, h } = POUR[s.kind],
     strands = s.kind === "noodles",
     liquid = s.kind === "sauce" || s.kind === "juices",
+    round = liquid || s.kind === "paella",
     low = strands ? 0 : FLOOR - s.y;
   if (e >= 1) {
     a.set(b);
-    if (!strands && s.kind !== "ricebed") {
+    if (!strands && !GRAINS.has(s.kind)) {
       g.attributes.normal.array.set(s.normal);
       g.attributes.normal.needsUpdate = true;
     }
   } else {
+    let px = NaN,
+      pz = NaN,
+      sx = 0,
+      sz = 0,
+      dome = 0,
+      edge = 1;
     for (let i = 0, j = 0; i < a.length; i += 3, j += 2) {
       const x = b[i],
         y = b[i + 1],
         z = b[i + 2],
         cx = strands ? x : s.place[j],
-        cz = strands ? z : s.place[j + 1],
-        k = Math.min(1, Math.max(Math.abs(cx) / s.w, Math.abs(cz) / s.d)),
-        l = Math.hypot(cx, cz) || 1,
-        wave = 1 + 0.07 * Math.sin(Math.atan2(cz, cx) * 5 + s.w) * k,
-        q = (k * r * wave) / l,
+        cz = strands ? z : s.place[j + 1];
+      // Todos los puntos de un grano comparten centro: la cuenta cara se hace una vez por grano.
+      if (cx !== px || cz !== pz) {
+        px = cx;
+        pz = cz;
+        const k = Math.min(1, Math.max(Math.abs(cx) / s.w, Math.abs(cz) / s.d));
         dome = Math.sqrt(1 - k * k);
-      if (liquid) {
-        const nx = cx / s.w,
-          nz = cz / s.d,
-          m = e ** 6,
-          g =
-            ((k * Math.max(r, e) * (1 + 0.05 * Math.sin(Math.atan2(nz, nx) * 5) * (1 - e))) /
-              (Math.hypot(nx, nz) || 1)) *
-            (1 - m);
-        a[i] = nx * s.w * g + cx * m;
-        a[i + 2] = nz * s.d * g + cz * m;
-      } // Un líquido avanza en redondo y recién al final llena las esquinas.
-      else {
-        a[i] = x + (cx * q - cx) * (1 - e);
-        a[i + 2] = z + (cz * q - cz) * (1 - e);
+        if (round) {
+          // Avanza en redondo y recién al final llena las esquinas.
+          const nx = cx / s.w,
+            nz = cz / s.d,
+            m = e ** 6,
+            g =
+              ((k * Math.max(r, e) * (1 + 0.05 * Math.sin(Math.atan2(nz, nx) * 5) * (1 - e))) /
+                (Math.hypot(nx, nz) || 1)) *
+              (1 - m);
+          sx = nx * s.w * g + cx * m - cx;
+          sz = nz * s.d * g + cz * m - cz;
+        } else {
+          const wave = 1 + 0.07 * Math.sin(Math.atan2(cz, cx) * 5 + s.w) * k,
+            q = (k * r * wave) / (Math.hypot(cx, cz) || 1);
+          sx = (cx * q - cx) * (1 - e);
+          sz = (cz * q - cz) * (1 - e);
+        }
+        if (s.kind === "paella") edge = 1 - 0.95 * k ** 3 * (1 - e ** 6);
+        else if (!strands && !GRAINS.has(s.kind))
+          edge = 1 - Math.max(0, (k - 0.8) / 0.2) ** 2 * (1 - e ** 6);
       }
       const heap = strands
-          ? y * 1.6 + h * dome
-          : s.kind === "ricebed"
-            ? low + h * dome + (y - 0.6) * 0.8
-            : low + h * dome * (1 + (y - 0.6) * 0.5),
-        edge =
-          strands || s.kind === "ricebed"
-            ? 1
-            : 1 - Math.max(0, (k - 0.8) / 0.2) ** 2 * (1 - e ** 6);
+        ? y * 1.6 + h * dome
+        : GRAINS.has(s.kind)
+          ? low + h * dome + (y - 0.6) * 0.8
+          : low + h * dome * (1 + (y - 0.6) * 0.5);
+      a[i] = x + sx;
+      a[i + 2] = z + sz;
       a[i + 1] = heap + ((y - low) * edge + low - heap) * e;
     }
-    if (!strands && s.kind !== "ricebed") g.computeVertexNormals();
+    if (!strands && !GRAINS.has(s.kind)) g.computeVertexNormals();
   }
   p.needsUpdate = true;
 }

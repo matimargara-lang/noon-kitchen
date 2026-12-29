@@ -6,7 +6,7 @@ export interface TrayOptions {
 export interface Tray {
   /** Carga lo necesario y hace entrar la bandeja. Falla si el navegador no puede dibujar en 3D. */
   open: (menu: number) => Promise<void>;
-  /** Saca la bandeja y entra otra. Hay tres menús de ejemplo: cualquier número se reparte entre ellos. */
+  /** Saca la bandeja y entra otra. Hay cinco menús de ejemplo, uno por día de la semana. */
   change: (menu: number) => void;
   /** Libera la placa de video. Después, el `canvas` no se puede volver a usar. */
   dispose: () => void;

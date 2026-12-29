@@ -6,7 +6,6 @@ import {
   CatmullRomCurve3,
   Euler,
   ExtrudeGeometry,
-  IcosahedronGeometry,
   LatheGeometry,
   PlaneGeometry,
   Quaternion,
@@ -16,6 +15,28 @@ import {
   Vector3,
 } from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  reseed,
+  rnd,
+  mix,
+  smooth,
+  fbm,
+  each,
+  rough,
+  curvature,
+  flat,
+  solid,
+  cube,
+  leaf,
+  tube,
+  taper,
+  pool,
+  merge,
+  tagged,
+  half,
+  lazy,
+} from "./geometry.js";
+import { MORE_SHAPES } from "./more-shapes.js";
 
 export const FLOOR = 0.16,
   RIM = 0.98;
@@ -24,238 +45,6 @@ export const WELLS = [
   [0.42, -1.74, 2.74, -0.1],
   [0.42, 0.12, 2.74, 1.74],
 ];
-
-let seed = 1;
-export const reseed = (n) => {
-  seed = n;
-};
-export const rnd = (a = 0, b = 1) => {
-  seed = (seed * 16807) % 2147483647;
-  return a + ((seed - 1) / 2147483646) * (b - a);
-};
-export const mix = (a, b, t) => a + (b - a) * t;
-export const clamp = (v) => Math.min(1, Math.max(0, v));
-export const smooth = (a, b, v) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const hash = (x, y, z) => {
-  const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-export function noise(x, y, z) {
-  const X = Math.floor(x),
-    Y = Math.floor(y),
-    Z = Math.floor(z),
-    f = (v) => v * v * (3 - 2 * v),
-    u = f(x - X),
-    v = f(y - Y),
-    w = f(z - Z);
-  const l = (a, b, c) => hash(X + a, Y + b, Z + c);
-  return mix(
-    mix(mix(l(0, 0, 0), l(1, 0, 0), u), mix(l(0, 1, 0), l(1, 1, 0), u), v),
-    mix(mix(l(0, 0, 1), l(1, 0, 1), u), mix(l(0, 1, 1), l(1, 1, 1), u), v),
-    w,
-  );
-}
-export const fbm = (x, y, z) =>
-  noise(x, y, z) * 0.55 +
-  noise(x * 2.1 + 5, y * 2.1, z * 2.1) * 0.29 +
-  noise(x * 4.3, y * 4.3 + 7, z * 4.3) * 0.16;
-
-function each(g, fn) {
-  const p = g.attributes.position,
-    v = new Vector3();
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    fn(v, i);
-    p.setXYZ(i, v.x, v.y, v.z);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-/** Empuja cada punto hacia afuera o adentro con ruido. */
-function rough(g, amount, scale, salt = 0) {
-  const n = g.attributes.normal,
-    w = new Vector3();
-  return each(g, (v, i) => {
-    w.fromBufferAttribute(n, i);
-    v.addScaledVector(
-      w,
-      (fbm(v.x * scale + salt, v.y * scale + 4, v.z * scale + 2) - 0.5) * 2 * amount,
-    );
-  });
-}
-/** Marca aristas (+) y hendiduras (−): ahí se dora o se oscurece la comida. */
-function curvature(g) {
-  const p = g.attributes.position,
-    n = g.attributes.normal,
-    ix = g.index.array,
-    N = p.count,
-    sum = new Float32Array(N * 3),
-    cnt = new Float32Array(N),
-    len = new Float32Array(N);
-  const link = (a, b) => {
-    const dx = p.getX(b) - p.getX(a),
-      dy = p.getY(b) - p.getY(a),
-      dz = p.getZ(b) - p.getZ(a);
-    sum[a * 3] += dx;
-    sum[a * 3 + 1] += dy;
-    sum[a * 3 + 2] += dz;
-    cnt[a]++;
-    len[a] += Math.hypot(dx, dy, dz);
-  };
-  for (let i = 0; i < ix.length; i += 3)
-    for (const [a, b] of [
-      [0, 1],
-      [1, 2],
-      [2, 0],
-    ]) {
-      link(ix[i + a], ix[i + b]);
-      link(ix[i + b], ix[i + a]);
-    }
-  let c = new Float32Array(N);
-  for (let i = 0; i < N; i++)
-    c[i] =
-      -(sum[i * 3] * n.getX(i) + sum[i * 3 + 1] * n.getY(i) + sum[i * 3 + 2] * n.getZ(i)) /
-      Math.max(1e-6, len[i]);
-  for (let k = 0; k < 3; k++) {
-    const s = new Float32Array(N),
-      q = new Float32Array(N);
-    for (let i = 0; i < ix.length; i += 3)
-      for (const [a, b] of [
-        [0, 1],
-        [1, 2],
-        [2, 0],
-      ]) {
-        const u = ix[i + a],
-          v = ix[i + b];
-        s[u] += c[v];
-        s[v] += c[u];
-        q[u]++;
-        q[v]++;
-      }
-    c = c.map((v, i) => (v + s[i] / Math.max(1, q[i])) / 2);
-  }
-  const top = [...c].map(Math.abs).sort((a, b) => a - b)[Math.floor(N * 0.94)] || 1;
-  g.setAttribute(
-    "aCurve",
-    new BufferAttribute(
-      c.map((v) => Math.max(-1, Math.min(1.3, v / top))),
-      1,
-    ),
-  );
-  return g;
-}
-const flat = (g) => {
-  const n = g.attributes.position.count;
-  if (!g.attributes.aCurve) g.setAttribute("aCurve", new BufferAttribute(new Float32Array(n), 1));
-  if (!g.attributes.aTag) g.setAttribute("aTag", new BufferAttribute(new Float32Array(n), 1));
-  if (!g.attributes.uv) g.setAttribute("uv", new BufferAttribute(new Float32Array(n * 2), 2));
-  return g;
-};
-const spheres = {};
-const sphere = (d) =>
-  (spheres[d] ??= (() => {
-    const g = new IcosahedronGeometry(1, d);
-    g.deleteAttribute("uv");
-    g.deleteAttribute("normal");
-    return mergeVertices(g, 1e-4);
-  })()).clone();
-
-/**
- * Sólido cortado a cuchillo: planos [nx, ny, nz, distancia, marca] sobre una esfera de radio R.
- * `hard` regula cuán filosas quedan las aristas; `marca` distingue una cara (cáscara, corte).
- */
-function solid({
-  planes = [],
-  R = 1,
-  hard = 16,
-  detail = 12,
-  scale = [1, 1, 1],
-  bump = 0,
-  freq = 2,
-  salt = 0,
-  tagSphere = 0,
-}) {
-  const g = sphere(detail),
-    tag = new Float32Array(g.attributes.position.count),
-    cut = planes.map(([x, y, z, d, t = 0]) => {
-      const l = Math.hypot(x, y, z);
-      return [x / l, y / l, z / l, d, t];
-    });
-  each(g, (v, i) => {
-    let s = R ** -hard,
-      t = s * tagSphere;
-    for (const [x, y, z, d, k] of cut) {
-      const w = Math.max(0, (x * v.x + y * v.y + z * v.z) / d) ** hard;
-      s += w;
-      t += w * k;
-    }
-    tag[i] = t / s;
-    v.multiplyScalar(s ** (-1 / hard));
-    v.set(v.x * scale[0], v.y * scale[1], v.z * scale[2]);
-  });
-  g.setAttribute("aTag", new BufferAttribute(tag, 1));
-  if (bump) rough(g, bump, freq, salt);
-  return flat(curvature(g));
-}
-const cube = (j) =>
-  [
-    [1, 0, 0],
-    [-1, 0, 0],
-    [0, 1, 0],
-    [0, -1, 0],
-    [0, 0, 1],
-    [0, 0, -1],
-  ].map(([x, y, z]) => [x + rnd(-j, j), y + rnd(-j, j), z + rnd(-j, j), rnd(0.46, 0.54)]);
-
-/** Hoja: u cruza el ancho y v va del tallo a la punta. */
-function leaf({
-  w,
-  l,
-  ruffle,
-  waves,
-  curl,
-  cup,
-  torn = 0,
-  round = 0.75,
-  nu = 26,
-  nv = 60,
-  salt = 0,
-}) {
-  const g = new PlaneGeometry(2, 1, nu, nv),
-    uv = g.attributes.uv;
-  each(g, (p, i) => {
-    const u = p.x,
-      v = p.y + 0.5,
-      a = Math.abs(u),
-      side = u < 0 ? 0 : 9;
-    uv.setXY(i, u, v);
-    const jag = torn * 0.05,
-      outline =
-        Math.pow(Math.sin(Math.PI * Math.pow(mix(0.03, 0.985, v), round)), 0.6) *
-        w *
-        (1 + (fbm(v * 5 + salt, side, 1) - 0.5) * torn);
-    const fr = Math.sin(v * waves + side + salt + Math.sin(v * waves * 0.37) * 1.7),
-      fr2 = Math.sin(v * waves * 2.3 + salt * 3 + side);
-    const edge = a * a * a,
-      x = u * outline * (1 - jag * edge * (0.5 + 0.5 * fr2));
-    p.set(
-      x + 0.05 * Math.sin(v * 4 + salt),
-      a * a * outline * cup +
-        edge * ruffle * (fr + 0.3 * fr2) +
-        (fbm(u * 3 + salt, v * 5, 2) - 0.5) * 0.16 * Math.min(1, a * 3) -
-        (v - 0.45) ** 2 * curl +
-        0.03 * Math.sin(v * 9 + salt),
-      (v - 0.5) * l,
-    );
-  });
-  return flat(g);
-}
-const tube = (pts, n, r, k = 7, closed = false) =>
-  new TubeGeometry(new CatmullRomCurve3(pts, closed), n, r, k, closed);
-const taper = (g, f) => each(g, f);
 
 function slice(salt) {
   // Tajada de pechuga: el contorno es la pechuga vista de costado; z es el grosor del corte.
@@ -495,83 +284,6 @@ function noodles([x0, z0, x1, z1], layer) {
   }
   return mergeGeometries(list);
 }
-/** Superficie que llena un pozo: puré, salsa o base de arroz. */
-function pool([x0, z0, x1, z1], n, height) {
-  const w = x1 - x0 + 0.03,
-    d = z1 - z0 + 0.03,
-    g = new PlaneGeometry(w, d, Math.round(n * w), Math.round(n * d)).rotateX(-Math.PI / 2);
-  each(g, (v) => {
-    v.y = height(v.x, v.z, Math.max(Math.abs(v.x) / w, Math.abs(v.z) / d) * 2);
-  });
-  g.attributes.uv.array.set(
-    Array.from({ length: g.attributes.position.count }, (_, i) => [
-      g.attributes.position.getX(i),
-      g.attributes.position.getZ(i),
-    ]).flat(),
-  ); // uv = lugar en el pozo, para poder desparramarlo
-  return flat(curvature(g));
-}
-const merge = (list) =>
-  mergeGeometries(
-    list.map((a) => {
-      const k = new BufferGeometry();
-      for (const m of ["position", "normal", "uv", "aCurve", "aTag"])
-        k.setAttribute(m, a.attributes[m]);
-      k.setIndex([...a.index.array]);
-      return k;
-    }),
-  );
-const tagged = (g, t) => {
-  g.setAttribute(
-    "aTag",
-    new BufferAttribute(new Float32Array(g.attributes.position.count).fill(t), 1),
-  );
-  return flat(g);
-};
-/** Mitad de un fruto redondo: cáscara y corte son caras separadas, así el filo queda limpio. */
-function half([rx, ry, rz], dome, cut, salt) {
-  const wob = (a) => 1 + (fbm(Math.cos(a) + salt, Math.sin(a), 3) - 0.5) * 0.08,
-    A = new PlaneGeometry(1, 1, 48, 20),
-    B = new PlaneGeometry(1, 1, 48, 14);
-  each(A, (p) => {
-    const a = (p.x + 0.5) * Math.PI * 2,
-      t = (p.y + 0.5) * (Math.PI / 2 + 0.06),
-      r = Math.sin(t) * wob(a);
-    p.set(Math.cos(a) * r * rx, -Math.cos(t) * ry * 0.98, Math.sin(a) * r * rz);
-  });
-  each(B, (p) => {
-    const a = (p.x + 0.5) * Math.PI * 2,
-      k = 0.5 - p.y,
-      r = k * Math.sin(Math.PI / 2 + 0.06) * wob(a);
-    p.set(
-      Math.cos(a) * r * rx,
-      0.058 * ry + 0.012 * (1 - k ** 6) + (fbm(p.x * 9, k * 4, salt) - 0.5) * 0.02 * (1 - k ** 4),
-      Math.sin(a) * r * rz,
-    );
-  });
-  for (const g of [A, B]) {
-    g.computeBoundingBox();
-    const n = g.attributes.normal;
-    let s = 0;
-    for (let i = 0; i < n.count; i++) s += n.getY(i);
-    if ((g === A) === s > 0) {
-      const x = g.index.array;
-      for (let i = 0; i < x.length; i += 3) [x[i], x[i + 1]] = [x[i + 1], x[i]];
-      g.computeVertexNormals();
-    }
-    for (let j = 0; j <= (g === A ? 20 : 14); j++) {
-      const u = j * 49,
-        w = u + 48,
-        nx = n.getX(u) + n.getX(w),
-        ny = n.getY(u) + n.getY(w),
-        nz = n.getZ(u) + n.getZ(w),
-        l = Math.hypot(nx, ny, nz) || 1;
-      n.setXYZ(u, nx / l, ny / l, nz / l);
-      n.setXYZ(w, nx / l, ny / l, nz / l);
-    }
-  }
-  return merge([tagged(A, dome), tagged(B, cut)]);
-}
 /** Gajo de limón cortado de punta a punta. En el corte, u va a lo largo y v del centro a la cáscara. */
 function wedge() {
   const L = 0.66,
@@ -618,21 +330,20 @@ function wedge() {
   return merge(list.map(([g, t]) => tagged(g, t)));
 }
 /** Colchón de arroz: granos de verdad apoyados sobre una loma, más un fondo oscuro para que no se vea la bandeja. */
-function ricebed() {
+function ricebed(well, N, radius = 0.02, long = 0.1, caps = 3, sides = 7) {
   reseed(333);
-  const [x0, z0, x1, z1] = WELLS[1],
+  const [x0, z0, x1, z1] = well,
     w = (x1 - x0) / 2,
     d = (z1 - z0) / 2,
     hill = (x, z) => {
       const e = Math.max(Math.abs(x) / w, Math.abs(z) / d);
       return 0.58 + 0.03 * (1 - e * e) + (fbm(x * 3, 2, z * 3) - 0.5) * 0.16;
     };
-  const base = pool(WELLS[1], 14, (x, z) => hill(x, z) - 0.045),
-    seedling = new CapsuleGeometry(0.02, 0.1, 3, 7).rotateZ(Math.PI / 2),
+  const base = pool(well, 14, (x, z) => hill(x, z) - 0.045),
+    seedling = new CapsuleGeometry(radius, long, caps, sides).rotateZ(Math.PI / 2),
     sp = seedling.attributes.position,
     sn = seedling.attributes.normal,
     n = sp.count,
-    N = 1500,
     pos = new Float32Array(N * n * 3),
     nor = new Float32Array(N * n * 3),
     tag = new Float32Array(N * n),
@@ -650,7 +361,7 @@ function ricebed() {
       t = rnd();
     q.setFromEuler(e.set(0, rnd(0, 6.3), rnd(-0.45, 0.45), "YXZ"));
     for (let k = 0; k < n; k++) {
-      const f = 1 - 0.4 * (sp.getX(k) / 0.07) ** 2,
+      const f = 1 - 0.4 * (sp.getX(k) / (radius + long / 2)) ** 2,
         o = (i * n + k) * 3;
       v.set(sp.getX(k), sp.getY(k) * f, sp.getZ(k) * f)
         .multiplyScalar(s)
@@ -672,10 +383,6 @@ function ricebed() {
   flat(g);
   return merge([base, g]);
 }
-const lazy = (f) => {
-  const c = {};
-  return (v = 0) => (c[v] ??= f(v));
-};
 const breaded = (salt, planes, scale) => {
   const g = solid({ R: 1.2, hard: 11, detail: 26, planes, scale, bump: 0.05, freq: 1.9, salt });
   rough(g, 0.03, 11, salt);
@@ -684,6 +391,7 @@ const breaded = (salt, planes, scale) => {
 };
 
 export const SHAPES = {
+  ...MORE_SHAPES,
   romaine: lazy((v) =>
     leaf(
       [
@@ -1077,7 +785,8 @@ export const SHAPES = {
       );
     }),
   ),
-  ricebed: lazy(ricebed),
+  ricebed: lazy(() => ricebed(WELLS[1], 1500)),
+  paella: lazy(() => ricebed(WELLS[0], 2900, 0.032, 0.1, 2, 6)),
   sauce: lazy(() =>
     pool(WELLS[0], 30, (x, z, e) => 0.36 + 0.05 * e + (fbm(x * 2.2, 5, z * 2.2) - 0.5) * 0.12),
   ),
