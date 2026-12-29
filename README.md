@@ -82,7 +82,7 @@ flowchart LR
 
 - **Monolito modular y no microservicios.** El stock, el turno y el pedido tienen que guardarse juntos o no guardarse. Con una sola base alcanza una transacción.
 - **Rutas cerradas por defecto.** Si alguien olvida indicar quién puede usar una ruta de la API, no entra nadie. Un olvido se nota enseguida en lugar de abrir un hueco de seguridad.
-- **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que evitan vender dos veces la misma vianda.
+- **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que evitan vender dos veces la misma vianda. En <http://localhost:5173/demo/concurrencia> se puede ver en vivo: 20 compras a la vez por la última.
 
 Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.md#8-decisiones).
 

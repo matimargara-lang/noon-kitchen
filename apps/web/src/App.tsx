@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Route, Routes, ScrollRestoration } from "react-router";
+import { ConcurrencyPage } from "./demo/ConcurrencyPage.js";
 import { DemoBanner } from "./demo/DemoBanner.js";
 import { DemoPage } from "./demo/DemoPage.js";
 import { IS_DEMO } from "./demo/is-demo.js";
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route element={<PageLayout />}>
             {IS_DEMO && <Route path="/demo" element={<DemoPage />} />}
+            {IS_DEMO && <Route path="/demo/concurrencia" element={<ConcurrencyPage />} />}
             <Route path="/ingresar" element={<SignInPage />} />
             <Route path="/crear-cuenta" element={<SignUpPage />} />
             <Route path="/recuperar" element={<ForgotPasswordPage />} />

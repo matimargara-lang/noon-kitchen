@@ -7,6 +7,7 @@ import { useReturnPath } from "../session/use-return-path.js";
 import { Button } from "../ui/Button.js";
 import { PageTitle } from "../ui/PageTitle.js";
 import { SectionTitle } from "../ui/SectionTitle.js";
+import { TextLink } from "../ui/TextLink.js";
 import { enterDemo } from "./demo-api.js";
 import { getLandingPath } from "./landing-path.js";
 import { PhotoCredits } from "./PhotoCredits.js";
@@ -84,6 +85,11 @@ export function DemoPage() {
           </li>
         ))}
       </ul>
+      <section className="mt-10 max-w-prose">
+        <SectionTitle>¿Y si veinte quieren la última vianda?</SectionTitle>
+        <p className="mt-1">Mirá qué pasa cuando 20 personas la compran en el mismo momento.</p>
+        <TextLink to="/demo/concurrencia">Hacer la prueba</TextLink>
+      </section>
       <PhotoCredits />
     </>
   );

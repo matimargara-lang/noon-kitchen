@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.35 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.36 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -302,7 +302,7 @@ Solo con el modo demo activado (D-18).
 | RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: hoy se renueva con un comando. Falta que corra sola cada día, al publicar. Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
-| RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Pendiente (fase 3) | — |
+| RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Hecho | `demo-concurrency`, `one-sale-stock`, `describe-result` |
 | RF-85 | Avisar en todas las pantallas que es una demo y que no hay que cargar datos reales. | — | Hecho | `DemoBanner` |
 
 ### 3.10 Criterios de aceptación
@@ -607,6 +607,10 @@ erDiagram
     text rol PK
     uuid usuario_id FK
   }
+  PRUEBA_CONCURRENCIA {
+    int id PK "elige la semana de la prueba"
+    timestamp creada_en
+  }
   EMAIL_DEMO {
     uuid id PK
     uuid usuario_id FK
@@ -649,7 +653,7 @@ erDiagram
 | `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración del stock |
 | `orders` | Configuración de retiro, Día de retiro, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
 | `payments` | Pago, Reembolso, Cobro simulado |
-| `demo` | Cuenta de la demo, Email de la demo |
+| `demo` | Cuenta de la demo, Email de la demo, Prueba de concurrencia |
 
 `notifications` y `reports` no tienen tablas propias.
 
@@ -683,7 +687,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | En curso: faltan mostrador y cocina (fase 4) |
 | `/demo/pago/:id` | Elegir el pago simulado o Mercado Pago de prueba | Cliente | RF-82 | Pendiente |
 | `/demo/emails` | Bandeja de emails | Todos | RF-83 | Pendiente |
-| `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Pendiente |
+| `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Hecho |
 
 Sin pantalla propia: los permisos por rol (RF-03), los procesos automáticos (RF-31, RF-32, RF-36, RF-42, RF-81) y los emails (RF-60, RF-61, RF-62).
 
@@ -782,6 +786,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-46 — La demo se prende con `DEMO_MODE`, y apagada no existe.** Sin esa variable, sus rutas no se cargan. La web lee la misma variable al compilarse. Alternativa: cargar siempre las rutas y rechazar los pedidos; un error en ese control dejaría entrar a cualquiera como administrador. · RF-80, RF-85, RNF-03
 - **D-47 — La renovación de la demo borra todo y carga los datos por los mismos servicios que usa la web.** Se vacían todas las tablas menos las que carga una migración: así, una tabla nueva también se vacía sin que nadie se acuerde. Al entrar por los servicios, los datos de ejemplo cumplen las mismas reglas que los reales. Durante unos segundos la demo queda sin menú, y si se corta, se repite. Alternativas: restaurar una copia de la base, más rápida, pero con fechas fijas que vencen; o marcar qué cargó cada visitante, que obliga a los demás módulos a saber que existe la demo. · RF-81, RNF-08
 - **D-48 — En local, la demo se renueva solo a mano.** `pnpm demo:reset` dice qué base va a borrar y pide escribir «borrar». Alternativa: que corra sola también en local, que borraría sin aviso lo que cargó quien programa. · RF-81
+- **D-49 — La prueba de concurrencia hace compras reales en una semana de 1900.** Usa los mismos servicios que la web, con la hora puesta en esa fecha. El menú solo muestra de hoy en adelante, así que nadie ve ese plato, y ningún otro módulo sabe que la prueba existe. Cada una usa su propia semana, para que dos visitantes no se mezclen. Alternativas: marcar los platos de prueba, que obliga al catálogo y a los pedidos a excluirlos en cada consulta; o una animación con el resultado fijo, que no prueba nada. · RF-84, RNF-01
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -806,6 +811,7 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Validez de una invitación al equipo | 48 horas | `staff.service.ts` | RF-04 |
 | Validez de un enlace para cambiar la contraseña | 1 hora | `auth.ts` | RF-05 |
 | Recordatorio de retiro | 60 minutos antes del turno; si se reservó con menos tiempo, no se envía | — | RF-60 |
+| Pruebas de concurrencia | 4 por minuto, entre todos los visitantes | `concurrency.service.ts` | RF-84 |
 | Tamaño máximo de una foto | 200 KB | `dish-photo.ts` | RF-10 |
 | Días de atención | Lunes a viernes, salvo feriados | — | RF-14, RF-20 |
 

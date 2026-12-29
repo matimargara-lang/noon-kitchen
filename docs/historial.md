@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.36 | 29/12/2026 | Una pantalla de la demo lanza 20 compras a la vez sobre la última vianda y muestra que solo una la consigue (RF-84). Se suma D-49. |
 | 1.35 | 29/12/2026 | La demo tiene datos de ejemplo y un comando que los vuelve a su estado inicial (RF-81). Se suman D-47 y D-48. |
 | 1.34 | 29/12/2026 | Se puede entrar a la demo como cliente o administrador sin registrarse, y todas las pantallas avisan que es una demo (RF-80 y RF-85). Se suman D-45 y D-46. |
 | 1.33 | 29/12/2026 | El administrador cambia el porcentaje guardado para el mostrador, y la portada y el pie muestran el horario configurado (RF-13 y RF-15). Se suma D-44. |

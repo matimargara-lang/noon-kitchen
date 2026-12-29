@@ -5,7 +5,15 @@ export {
   type ClosedDay,
   type ClosedDayInput,
 } from "./closed-day.js";
-export { DEMO_ROLES, demoEntrySchema, type DemoEntry, type DemoRole } from "./demo.js";
+export {
+  concurrencyResultSchema,
+  DEMO_ROLES,
+  demoEntrySchema,
+  type ConcurrencyAttempt,
+  type ConcurrencyResult,
+  type DemoEntry,
+  type DemoRole,
+} from "./demo.js";
 export {
   dishActivationSchema,
   dishInputSchema,

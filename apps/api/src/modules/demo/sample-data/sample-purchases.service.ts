@@ -2,7 +2,7 @@ import type { OrderInput } from "@noon-kitchen/contracts";
 import { Injectable } from "@nestjs/common";
 import { GuestAccounts } from "../../identity/index.js";
 import { PurchasePaymentsService, PurchasesService } from "../../orders/index.js";
-import { SimulatedChargesService } from "../../payments/index.js";
+import { PurchasePayer } from "../purchase-payer.js";
 import type { SampleDay } from "./sample-menus.service.js";
 import { SAMPLE_PURCHASES, type SampleOrder } from "./sample-purchases.js";
 
@@ -13,9 +13,9 @@ const MS_PER_HOUR = 3_600_000;
 export class SamplePurchasesService {
   constructor(
     private readonly guestAccounts: GuestAccounts,
+    private readonly purchasePayer: PurchasePayer,
     private readonly purchasePaymentsService: PurchasePaymentsService,
     private readonly purchasesService: PurchasesService,
-    private readonly simulatedChargesService: SimulatedChargesService,
   ) {}
 
   /** `openDays` son los días en que se puede reservar, del más cercano al más lejano. */
@@ -25,13 +25,10 @@ export class SamplePurchasesService {
       // La vencida se hizo hace una hora: su plazo para pagar ya pasó.
       const createdAt = result === "expired" ? new Date(now.getTime() - MS_PER_HOUR) : now;
       const input = { orders: orders.map((order) => toOrderInput(order, openDays)) };
-      const { id } = await this.purchasesService.create(userId, input, createdAt);
+      const { id: purchaseId } = await this.purchasesService.create(userId, input, createdAt);
 
-      if (result === "paid") {
-        const { url } = await this.purchasePaymentsService.start(userId, id, now);
-        await this.simulatedChargesService.approve(url, now);
-      }
-      await this.purchasePaymentsService.settle(id, now);
+      if (result === "paid") await this.purchasePayer.pay({ userId, purchaseId }, now);
+      if (result === "expired") await this.purchasePaymentsService.settle(purchaseId, now);
     }
   }
 }

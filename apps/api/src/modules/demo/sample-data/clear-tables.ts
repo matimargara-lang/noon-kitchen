@@ -17,6 +17,6 @@ export async function clearTables(database: Database): Promise<void> {
     names.map((name) => sql.identifier(name)),
     sql`, `,
   );
-  // Todas en una sola orden: una por una, las claves foráneas no dejarían.
-  await database.execute(sql`truncate table ${tables}`);
+  // Todas en una sola orden: una por una, las claves foráneas no dejarían. Los números vuelven a 1.
+  await database.execute(sql`truncate table ${tables} restart identity`);
 }
