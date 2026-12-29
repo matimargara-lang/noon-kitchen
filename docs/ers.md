@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.25 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.26 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -196,6 +196,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RN-34 | El stock de un plato publicado se puede subir siempre, y bajar solo hasta lo que ya se reservó y se vendió. | Decisión del proyecto |
 | RN-35 | Un plato publicado se puede sacar del menú si no tiene pedidos. Si tiene, se deja de ofrecer y los pedidos existentes se cumplen. | Decisión del proyecto |
 | RN-36 | El menú de un día que ya pasó se puede consultar, pero no cambiar. Una semana terminada no se publica. | Decisión del proyecto |
+| RN-37 | Todo plato que se ofrece tiene una foto. Sin foto se puede guardar en un borrador, pero no publicar. | Decisión del proyecto |
 
 ---
 
@@ -217,8 +218,8 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Hecho | `dishes`, `read-dish-form` |
-| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36 | Hecho. Controlar RN-35 llega con las reservas (fase 3) | `menus`, `week-days` |
+| RF-10 | El administrador crea, edita y da de baja platos, con su foto y sus etiquetas de alérgenos (obligatorias las dos) y de dieta. | RN-24, RN-37 | Hecho | `dishes`, `read-dish-form`, `dish-photo` |
+| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36, RN-37 | Hecho. Controlar RN-35 llega con las reservas (fase 3) | `menus`, `week-days` |
 | RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho. Controlar RN-34 llega con las reservas (fase 3) | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |

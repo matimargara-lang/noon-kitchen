@@ -8,7 +8,7 @@ import {
 import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
 import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
-import { dishes } from "../dishes/dishes.schema.js";
+import { dishes, dishPhotos } from "../dishes/dishes.schema.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
 
 @Injectable()
@@ -69,7 +69,7 @@ export class MenusService {
       if (menu.publishedAt && willBeEmpty) {
         throw new ConflictException("Un menú publicado necesita al menos un plato.");
       }
-      await this.checkAddedDishes(transaction, current, items);
+      await this.checkAddedDishes(transaction, menu, current, items);
 
       const keptKeys = new Set(items.map((item) => keyOf(item)));
       const removedIds = editable.filter((item) => !keptKeys.has(keyOf(item))).map(({ id }) => id);
@@ -100,9 +100,10 @@ export class MenusService {
 
       const offered = menu
         ? await transaction
-            .select({ name: dishes.name, isActive: dishes.isActive })
+            .select({ name: dishes.name, isActive: dishes.isActive, photoId: dishPhotos.id })
             .from(dailyDishes)
             .innerJoin(dishes, eq(dishes.id, dailyDishes.dishId))
+            .leftJoin(dishPhotos, eq(dishPhotos.dishId, dishes.id))
             .where(and(eq(dailyDishes.menuId, menu.id), gte(dailyDishes.date, today)))
         : [];
       if (!menu || offered.length === 0) {
@@ -112,6 +113,7 @@ export class MenusService {
       const retired = offered.find((dish) => !dish.isActive);
       if (retired)
         throw new ConflictException(`«${retired.name}» está dado de baja. Sacalo del menú.`);
+      checkHavePhoto(offered);
 
       await transaction
         .update(weeklyMenus)
@@ -123,6 +125,7 @@ export class MenusService {
   /** Solo controla los platos que se suman: uno ya ofrecido puede haberse dado de baja después. */
   private async checkAddedDishes(
     transaction: Transaction,
+    menu: { publishedAt: Date | null },
     current: { dishId: string }[],
     items: MenuItemInput[],
   ): Promise<void> {
@@ -130,13 +133,26 @@ export class MenusService {
     const addedIds = [...new Set(items.map((item) => item.dishId))].filter(
       (id) => !currentIds.has(id),
     );
-    const activeCount = await transaction.$count(
-      dishes,
-      and(inArray(dishes.id, addedIds), eq(dishes.isActive, true)),
-    );
-    if (activeCount !== addedIds.length) {
+    const added = await transaction
+      .select({ name: dishes.name, photoId: dishPhotos.id })
+      .from(dishes)
+      .leftJoin(dishPhotos, eq(dishPhotos.dishId, dishes.id))
+      .where(and(inArray(dishes.id, addedIds), eq(dishes.isActive, true)));
+    if (added.length !== addedIds.length) {
       throw new BadRequestException("Hay un plato que no existe o está dado de baja.");
     }
+    // En un borrador puede faltar la foto: se exige al publicarlo.
+    if (menu.publishedAt) checkHavePhoto(added);
+  }
+}
+
+/** Los clientes ven todos los platos con su foto (RN-37). */
+function checkHavePhoto(offered: { name: string; photoId: string | null }[]): void {
+  const incomplete = offered.find((dish) => dish.photoId === null);
+  if (incomplete) {
+    throw new ConflictException(
+      `A «${incomplete.name}» le falta la foto. Subila antes de ofrecerlo.`,
+    );
   }
 }
 

@@ -1,6 +1,8 @@
 import type { WeeklyMenu } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { startTestApp, type TestApp } from "./test-app.js";
+import { dishes } from "../src/modules/catalog/dishes/dishes.schema.js";
+import { DATABASE, type Database } from "../src/shared/database/index.js";
+import { createPhoto, startTestApp, type TestApp } from "./test-app.js";
 
 /** Lunes al mediodía en el local. Fijo, para que los tests no venzan con el calendario. */
 const NOW = new Date("2026-12-28T15:00:00Z");
@@ -28,10 +30,26 @@ afterAll(async () => {
 async function createDish(name: string): Promise<string> {
   const response = await app.request("dishes", {
     method: "POST",
-    body: { name, description: "Casera.", allergens: { kind: "none" }, dietTagIds: [] },
+    body: {
+      name,
+      description: "Casera.",
+      allergens: { kind: "none" },
+      dietTagIds: [],
+      photo: createPhoto(0),
+    },
     cookie: app.adminCookie,
   });
   return ((await response.json()) as { id: string }).id;
+}
+
+/** Un plato cargado antes de que la foto fuera obligatoria: la API ya no deja crear uno así. */
+async function createDishWithoutPhoto(name: string): Promise<string> {
+  const [dish] = await app
+    .get<Database>(DATABASE)
+    .insert(dishes)
+    .values({ name, description: "Casera." })
+    .returning({ id: dishes.id });
+  return dish?.id ?? "";
 }
 
 function saveMenu(monday: string, items: object[]): Promise<Response> {
@@ -139,6 +157,28 @@ it("no publica un plato que se dio de baja después de guardar el borrador", asy
 
   expect(response.status).toBe(409);
   expect(await response.text()).toContain("«Sopa» está dado de baja");
+});
+
+it("deja un plato sin foto en un borrador, pero no lo publica", async () => {
+  const id = await createDishWithoutPhoto("Locro");
+  const item = { date: "2027-03-08", dishId: id, price: "9000", stock: 5 };
+
+  expect((await saveMenu("2027-03-08", [item])).status).toBe(204);
+  const response = await publish("2027-03-08");
+
+  expect(response.status).toBe(409);
+  expect(await response.text()).toContain("A «Locro» le falta la foto");
+});
+
+it("no suma un plato sin foto a un menú que ya se publicó", async () => {
+  const id = await createDishWithoutPhoto("Humita");
+  const salad = { date: "2027-03-15", dishId: saladId, price: "8000", stock: 5 };
+  await saveMenu("2027-03-15", [salad]);
+  await publish("2027-03-15");
+
+  const response = await saveMenu("2027-03-15", [salad, { ...salad, dishId: id }]);
+
+  expect(response.status).toBe(409);
 });
 
 it("con la semana empezada cambia los días que quedan y conserva los que pasaron", async () => {

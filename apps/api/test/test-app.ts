@@ -84,6 +84,13 @@ export async function startTestApp(name: string): Promise<TestApp> {
   };
 }
 
+/** Un JPEG mínimo en base64. `mark` lo distingue de otro. */
+export function createPhoto(mark: number, size = 100): string {
+  const bytes = Buffer.alloc(size, mark);
+  bytes.set([0xff, 0xd8, 0xff]);
+  return bytes.toString("base64");
+}
+
 /** Lo que el navegador devuelve en cada pedido: solo el nombre y el valor de la cookie. */
 function cookieOf(response: Response): string {
   return response.headers

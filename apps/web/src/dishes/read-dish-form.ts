@@ -5,9 +5,13 @@ export const DISH_FIELDS = {
   allergens: "allergens",
   allergenTagIds: "allergenTagIds",
   dietTagIds: "dietTagIds",
+  photo: "photo",
 } as const;
 
-/** Arma los datos del plato a partir del formulario. Todavía sin validar: puede faltar algo. */
+/**
+ * Arma los datos del plato a partir del formulario. Todavía sin validar: puede faltar algo.
+ * La foto no sale de acá: el formulario tiene el archivo original, y se envía achicada.
+ */
 export function readDishForm(form: FormData): Record<string, unknown> {
   return {
     name: form.get(DISH_FIELDS.name),

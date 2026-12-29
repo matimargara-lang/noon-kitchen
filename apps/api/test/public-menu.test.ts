@@ -2,7 +2,7 @@ import type { MenuDay } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { PublicMenuService } from "../src/modules/catalog/menus/public-menu.service.js";
 import { getWebAvailability } from "../src/modules/catalog/menus/web-availability.js";
-import { startTestApp, type TestApp } from "./test-app.js";
+import { createPhoto, startTestApp, type TestApp } from "./test-app.js";
 
 // Los demás archivos comparten la base: estas semanas, lejanas, solo se usan acá.
 const PUBLISHED_WEEK = "2090-01-02";
@@ -44,6 +44,7 @@ async function createDish(name: string): Promise<string> {
     description: "Casera.",
     allergens: { kind: "none" },
     dietTagIds: [],
+    photo: createPhoto(0),
   });
   return ((await response.json()) as { id: string }).id;
 }
@@ -60,7 +61,7 @@ it("ofrece lo que puede vender la web, sin informar el stock ni los platos dados
       id: expect.any(String) as string,
       name: "Ensalada pública",
       description: "Casera.",
-      photoId: null,
+      photoId: expect.any(String) as string,
       price: "8000.00",
       available: 14,
       tags: [],

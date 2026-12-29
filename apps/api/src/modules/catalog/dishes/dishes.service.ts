@@ -52,7 +52,7 @@ export class DishesService {
       if (!dish) throw new Error("La base no devolvió el plato creado.");
 
       await this.saveTags(transaction, dish.id, input);
-      if (input.photo) await this.dishPhotosService.replace(transaction, dish.id, input.photo);
+      await this.dishPhotosService.save(transaction, dish.id, input.photo);
       return dish;
     });
   }
@@ -69,7 +69,7 @@ export class DishesService {
 
       await transaction.delete(dishTags).where(eq(dishTags.dishId, id));
       await this.saveTags(transaction, id, input);
-      if (input.photo) await this.dishPhotosService.replace(transaction, id, input.photo);
+      await this.dishPhotosService.save(transaction, id, input.photo);
     });
   }
 

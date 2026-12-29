@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.26 | 29/12/2026 | La foto de cada plato es obligatoria (RN-37). |
 | 1.25 | 29/12/2026 | Las fotos de los platos se guardan en PostgreSQL (D-36). |
 | 1.24 | 28/12/2026 | Termina la fase 2 y empieza la 3. |
 | 1.23 | 28/12/2026 | El menú de los días que ya pasaron no se cambia (RN-36), y la semana se arma en un tablero (D-35). |
