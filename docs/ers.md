@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.23 (28/12/2026) · **App:** — · **Sigue:** fase 2 (Acceso y menú).
+**Versión:** 1.24 (28/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -209,7 +209,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | --- | --- | --- | --- | --- |
 | RF-01 | Crear una cuenta de cliente. | RN-19 | Hecho | `auth`, `session-api` |
 | RF-02 | Iniciar y cerrar sesión. | RN-19 | Hecho | `auth`, `session-api` |
-| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | En curso (fase 2): la API ya lo controla con la sesión real; faltan las pantallas | `access.guard`, `auth` |
+| RF-03 | Mostrar a cada persona solo las funciones de su rol. | — | Hecho. Las pantallas de mostrador y cocina llegan en la fase 4 | `access.guard`, `auth` |
 | RF-04 | El administrador gestiona las cuentas de mostrador y cocina. | — | Hecho | `staff` |
 | RF-05 | Recuperar la contraseña por email. | RN-19 | Hecho. Con emails reales en la fase 6 | `send-password-reset`, `password-link` |
 
@@ -218,8 +218,8 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-10 | El administrador crea, edita y da de baja platos, con sus etiquetas de alérgenos (obligatorias) y de dieta. | RN-24 | Hecho | `dishes`, `read-dish-form` |
-| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36 | En curso (fase 2): listo, salvo controlar RN-34 y RN-35, que llega con las reservas (fase 3) | `menus` |
-| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | En curso (fase 2): listo, salvo controlar RN-34 y RN-35, que llega con las reservas (fase 3) | `menus` |
+| RF-11 | El administrador arma y publica el menú de cada semana, por día. | RN-01, RN-26, RN-33, RN-35, RN-36 | Hecho. Controlar RN-35 llega con las reservas (fase 3) | `menus`, `week-days` |
+| RF-12 | El administrador define el stock de cada plato por día. | RN-17, RN-34 | Hecho. Controlar RN-34 llega con las reservas (fase 3) | `menus` |
 | RF-13 | El administrador cambia el porcentaje reservado para el mostrador. | RN-18 | Pendiente (fase 3) | — |
 | RF-14 | El administrador carga los feriados y otros días sin atención. | RN-03, RN-32 | Hecho. Cancelar los pedidos de ese día es RF-37 (fase 5) | `closed-days` |
 | RF-15 | El administrador configura los turnos y su cupo. | RN-04 | Pendiente (fase 3) | — |
@@ -689,8 +689,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 | Fase | Qué incluye | Terminada cuando | Estado |
 | --- | --- | --- | --- |
 | 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | Hecho |
-| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | En curso |
-| 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | Pendiente |
+| 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Hecho |
+| 3 | **Reservas:** compra, turnos, códigos y pagos simulados. Primera publicación, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia, y la demo está en una dirección pública. | En curso |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Pendiente |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Pendiente |
 | 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |

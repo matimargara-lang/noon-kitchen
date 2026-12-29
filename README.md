@@ -14,7 +14,7 @@ La aplicación permitirá elegir los platos y un turno de retiro, y pagar por ad
 
 ## Estado
 
-En desarrollo. Está lista la base técnica: la web, la API y la base de datos conectadas, el control de permisos por rol y los controles automáticos. **Todavía no se puede reservar**: lo que sigue son las cuentas y el menú.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, ver el menú de cada día y filtrarlo por alérgenos y dieta. **Todavía no se puede reservar**: es lo que sigue.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
@@ -32,7 +32,9 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Abrí <http://localhost:5173>. Tiene que decir «Todo funciona.». Si dice que no pudo conectarse, esperá unos segundos a que arranque la API y recargá.
+Abrí <http://localhost:5173>. Al principio el menú está vacío: creá un administrador con `pnpm admin:create` en otra terminal, iniciá sesión y publicá una semana en «Menú». Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+
+Los emails, como las invitaciones, no se envían: aparecen en la terminal donde corre `pnpm dev`.
 
 | Comando                       | Qué hace                                                 |
 | ----------------------------- | -------------------------------------------------------- |

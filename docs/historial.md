@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.24 | 28/12/2026 | Termina la fase 2 y empieza la 3. |
 | 1.23 | 28/12/2026 | El menú de los días que ya pasaron no se cambia (RN-36), y la semana se arma en un tablero (D-35). |
 | 1.22 | 28/12/2026 | El administrador pasa de cuatro pantallas a dos: Menú y Local (D-34). |
 | 1.21 | 28/12/2026 | Pantallas de cuenta y del administrador con el diseño nuevo; el plato que se edita está en la dirección; revisión de accesibilidad (RNF-07). |
