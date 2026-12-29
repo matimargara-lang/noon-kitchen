@@ -5,6 +5,7 @@ export {
   type ClosedDay,
   type ClosedDayInput,
 } from "./closed-day.js";
+export { DEMO_ROLES, demoEntrySchema, type DemoEntry, type DemoRole } from "./demo.js";
 export {
   dishActivationSchema,
   dishInputSchema,

@@ -11,6 +11,13 @@ it("usa las direcciones de desarrollo si no se indican otras", () => {
   });
 });
 
+it("deja el modo demo apagado si no se lo prende", () => {
+  const env = { DATABASE_URL, BETTER_AUTH_SECRET };
+
+  expect(readEnv(env).DEMO_MODE).toBe(false);
+  expect(readEnv({ ...env, DEMO_MODE: "true" }).DEMO_MODE).toBe(true);
+});
+
 it("no arranca con una clave de sesión corta", () => {
   expect(() => readEnv({ DATABASE_URL, BETTER_AUTH_SECRET: "corta" })).toThrow(
     "BETTER_AUTH_SECRET",

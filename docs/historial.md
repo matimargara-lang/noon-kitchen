@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.34 | 29/12/2026 | Se puede entrar a la demo como cliente o administrador sin registrarse, y todas las pantallas avisan que es una demo (RF-80 y RF-85). Se suman D-45 y D-46. |
 | 1.33 | 29/12/2026 | El administrador cambia el porcentaje guardado para el mostrador, y la portada y el pie muestran el horario configurado (RF-13 y RF-15). Se suma D-44. |
 | 1.32 | 29/12/2026 | Se puede pagar con un pago simulado, y cada pedido confirmado tiene su código (RF-23 a RF-27). Se suman D-41, D-42 y D-43. `payments` ya no avisa con un evento y las tareas no usan `@nestjs/schedule`. |
 | 1.31 | 29/12/2026 | La bandeja 3D pasa de tres menús de ejemplo a cinco, uno por día (D-33). |

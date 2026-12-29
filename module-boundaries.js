@@ -9,6 +9,7 @@ const ALLOWED_DEPENDENCIES = {
   notifications: [],
   orders: ["catalog", "notifications", "payments"],
   reports: ["catalog", "orders"],
+  demo: ["identity"],
 };
 
 const MODULES_PATH = "apps/api/src/modules";

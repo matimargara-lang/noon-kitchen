@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.33 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.34 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -298,12 +298,12 @@ Solo con el modo demo activado (D-18).
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | Pendiente (fase 3) | — |
+| RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: cliente y administrador. Mostrador y cocina, con sus pantallas (fase 4) | `demo/access`, `DemoPage` |
 | RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | Pendiente (fase 3) | — |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Pendiente (fase 3) | — |
-| RF-85 | Avisar en todas las pantallas que es una demo y que no hay que cargar datos reales. | — | Pendiente (fase 3) | — |
+| RF-85 | Avisar en todas las pantallas que es una demo y que no hay que cargar datos reales. | — | Hecho | `DemoBanner` |
 
 ### 3.10 Criterios de aceptación
 
@@ -464,6 +464,7 @@ erDiagram
   PLATO ||--o{ PLATO_ETIQUETA : tiene
   ETIQUETA ||--o{ PLATO_ETIQUETA : clasifica
   PLATO ||--o| FOTO_PLATO : "se muestra con"
+  USUARIO ||--o| CUENTA_DEMO : "es (demo)"
   USUARIO ||--o{ EMAIL_DEMO : "recibe (demo)"
   COMPRA ||--|{ PEDIDO : agrupa
   COMPRA ||--o{ PAGO : "se intenta pagar con"
@@ -601,6 +602,11 @@ erDiagram
     int cantidad
     numeric precio_unitario
   }
+  CUENTA_DEMO {
+    uuid visitante_id PK
+    text rol PK
+    uuid usuario_id FK
+  }
   EMAIL_DEMO {
     uuid id PK
     uuid usuario_id FK
@@ -643,7 +649,7 @@ erDiagram
 | `catalog` | Plato, Foto de plato, Etiqueta, Plato–Etiqueta, Menú semanal, Plato del día, Día sin atención, Configuración del stock |
 | `orders` | Configuración de retiro, Día de retiro, Compra, Pedido, Línea de pedido, Venta de mostrador, Línea de venta |
 | `payments` | Pago, Reembolso, Cobro simulado |
-| `demo` | Email de la demo |
+| `demo` | Cuenta de la demo, Email de la demo |
 
 `notifications` y `reports` no tienen tablas propias.
 
@@ -674,7 +680,7 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/admin/local` | Feriados y días sin atención, cuentas de mostrador y cocina, turnos de retiro y porcentaje del mostrador | Administrador | RF-04, RF-13, RF-14, RF-15, RF-37 | En curso: falta RF-37 (fase 5) |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
-| `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | Pendiente |
+| `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | En curso: faltan mostrador y cocina (fase 4) |
 | `/demo/pago/:id` | Elegir el pago simulado o Mercado Pago de prueba | Cliente | RF-82 | Pendiente |
 | `/demo/emails` | Bandeja de emails | Todos | RF-83 | Pendiente |
 | `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Pendiente |
@@ -772,6 +778,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-42 — Una vianda vencida no se vende sin preguntar antes si se pagó.** Al empezar una compra se ponen al día las vencidas. Si el proveedor no responde, no se vende. Lo que se acredita después de vencer, o de una compra ya reemplazada, se devuelve entero. Alternativa: soltar las viandas por fecha y arreglar los choques con reembolsos, que deja sin comida a quien pagó a tiempo. · RN-29, RN-39, RF-27
 - **D-43 — El pago simulado imita a un proveedor real.** Tiene su pantalla, su tabla y su propia dirección, y el resto de la aplicación lo usa por la misma interfaz que va a usar Mercado Pago. No pide datos de tarjeta, para que nadie escriba los suyos. Alternativa: marcar la compra como pagada con un botón, que no prueba rechazos, demoras ni reembolsos. · D-10, D-14, RF-23
 - **D-44 — Un porcentaje nuevo vale enseguida para todos los días.** Lo ya reservado no cambia: si la web vendió más de lo que ahora le toca, deja de vender ese plato. Alternativa: guardar el porcentaje en cada día al publicar, que obliga a corregir semana por semana cuando hace falta más o menos comida en el mostrador. · RN-18, RF-13
+- **D-45 — En la demo, cada visitante tiene sus propias cuentas, una por rol.** Se crean al tocar el botón, y al cambiar de rol se vuelve a la misma. Alternativa: una cuenta compartida por rol, más simple, pero cada visitante vería y pisaría los pedidos de los demás. · RF-80, RNF-08
+- **D-46 — La demo se prende con `DEMO_MODE`, y apagada no existe.** Sin esa variable, sus rutas no se cargan. La web lee la misma variable al compilarse. Alternativa: cargar siempre las rutas y rechazar los pedidos; un error en ese control dejaría entrar a cualquiera como administrador. · RF-80, RF-85, RNF-03
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

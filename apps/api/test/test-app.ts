@@ -2,13 +2,12 @@ import "reflect-metadata";
 import type { Type } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
-import { sql } from "drizzle-orm";
 import { AppModule } from "../src/app.module.js";
 import { configureApp } from "../src/configure-app.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
-import { readEnv } from "../src/shared/config/env.js";
 import { EMAIL_SENDER, type Email, type EmailSender } from "../src/modules/notifications/index.js";
-import { createDatabase, DATABASE, type Database } from "../src/shared/database/index.js";
+import { DATABASE, type Database } from "../src/shared/database/index.js";
+import { copyDatabase } from "./copy-database.js";
 
 const WEB_URL = "http://localhost:5173";
 const PASSWORD = "contraseña-de-prueba";
@@ -37,7 +36,10 @@ export interface TestApp {
  * Enciende la aplicación con un administrador y un cliente, en una base propia que se llama `name`:
  * los archivos corren a la vez, y lo que configura uno no puede cambiarles el resultado a los demás.
  */
-export async function startTestApp(name: string): Promise<TestApp> {
+export async function startTestApp(
+  name: string,
+  { isDemo = false }: { isDemo?: boolean } = {},
+): Promise<TestApp> {
   process.env.DATABASE_URL = await copyDatabase(name);
   const sentEmails: Email[] = [];
   const emailSender: EmailSender = {
@@ -46,7 +48,9 @@ export async function startTestApp(name: string): Promise<TestApp> {
       return Promise.resolve();
     },
   };
-  const testingModule = await Test.createTestingModule({ imports: [AppModule] })
+  const testingModule = await Test.createTestingModule({
+    imports: [AppModule.register({ DEMO_MODE: isDemo })],
+  })
     .overrideProvider(EMAIL_SENDER)
     .useValue(emailSender)
     .compile();
@@ -88,21 +92,6 @@ export async function startTestApp(name: string): Promise<TestApp> {
     customerCookie: cookieOf(signUp),
     close: () => app.close(),
   };
-}
-
-/** Copia la base que preparó `database.setup.ts` y devuelve la dirección de la copia. */
-async function copyDatabase(name: string): Promise<string> {
-  const url = new URL(readEnv().DATABASE_URL);
-  const template = url.pathname.slice(1);
-  // Se copia desde otra base: PostgreSQL no copia una que tenga conexiones abiertas.
-  url.pathname = "/postgres";
-  const server = createDatabase(url.href);
-  await server.execute(
-    sql`create database ${sql.identifier(name)} template ${sql.identifier(template)}`,
-  );
-  await server.$client.end();
-  url.pathname = `/${name}`;
-  return url.href;
 }
 
 /** Un JPEG mínimo en base64. `mark` lo distingue de otro. */

@@ -8,6 +8,14 @@ const envSchema = z.object({
   WEB_URL: z.url({ protocol: /^https?$/ }).default("http://localhost:5173"),
   /** Clave con la que se firman las cookies de sesión. */
   BETTER_AUTH_SECRET: z.string().min(32),
+  /**
+   * Con `true`, cualquiera entra como administrador sin contraseña: es para probar con datos
+   * ficticios. La web lee la misma variable al compilarse.
+   */
+  DEMO_MODE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
 });
 
 /** Configuración de la aplicación, ya validada. */

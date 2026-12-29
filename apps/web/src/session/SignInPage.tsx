@@ -1,5 +1,6 @@
 import { newAccountSchema } from "@noon-kitchen/contracts";
 import { z } from "zod";
+import { IS_DEMO } from "../demo/is-demo.js";
 import { TextField } from "../ui/TextField.js";
 import { TextLink } from "../ui/TextLink.js";
 import { AccountPage } from "./AccountPage.js";
@@ -37,6 +38,14 @@ export function SignInPage() {
           <span className="mt-3 block">
             <TextLink to="/recuperar">Olvidé mi contraseña</TextLink>
           </span>
+          {IS_DEMO && (
+            <span className="mt-3 block">
+              ¿Solo querés probar?{" "}
+              <TextLink to="/demo" state={{ returnTo }}>
+                Entrá sin registrarte
+              </TextLink>
+            </span>
+          )}
         </>
       }
     >

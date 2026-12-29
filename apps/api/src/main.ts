@@ -8,7 +8,7 @@ import { startTasks } from "./start-tasks.js";
 
 async function bootstrap(): Promise<void> {
   const env = readEnv();
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(env));
   configureApp(app);
   await app.listen(env.API_PORT);
   startTasks(app);

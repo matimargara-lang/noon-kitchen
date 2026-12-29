@@ -32,7 +32,9 @@ pnpm db:migrate
 pnpm dev
 ```
 
-Abrí <http://localhost:5173>. Al principio el menú está vacío: creá un administrador con `pnpm admin:create` en otra terminal, iniciá sesión y publicá una semana en «Menú». Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+Abrí <http://localhost:5173>. Al principio el menú está vacío: tocá «Elegir un rol», entrá como administrador y publicá una semana en «Menú». Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+
+Ese acceso sin contraseña es del modo demo. Para apagarlo, poné `DEMO_MODE=false` en `.env`, y creá tu administrador con `pnpm admin:create`.
 
 Los emails, como las invitaciones, no se envían: aparecen en la terminal donde corre `pnpm dev`.
 
@@ -65,7 +67,8 @@ flowchart LR
   orders --> notifications
   reports --> orders
   reports --> catalog
-  identity
+  identity --> notifications
+  demo --> identity
 ```
 
 ## Algunas decisiones
