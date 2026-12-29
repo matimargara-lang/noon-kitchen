@@ -14,6 +14,7 @@ import {
   fieldNameOf,
   keyOf,
   readDraft,
+  repeatWeek,
   suggestPrice,
   toDraft,
   toFieldErrors,
@@ -58,6 +59,29 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
     setDraft(next);
     setHasChanges(true);
     setNotice(null);
+  }
+
+  // Solo con la semana vacía: así no pisa nada de lo que ya se cargó.
+  const repeatableItems =
+    editableItems.length > 0
+      ? []
+      : repeatWeek(previousMenu, {
+          openDates: new Set(
+            days.filter((day) => !day.isPast && day.closedReason === null).map((day) => day.date),
+          ),
+          activeDishIds: new Set(dishes.filter((dish) => dish.isActive).map((dish) => dish.id)),
+        });
+
+  function handleRepeat(): void {
+    const [first] = repeatableItems;
+    if (!first) return;
+    // El botón desaparece al usarlo: el foco pasa al primer plato copiado.
+    flushSync(() => {
+      changeDraft([...draft, ...repeatableItems]);
+      setNotice("Copiaste la semana anterior. Revisala y guardala.");
+      setSelectedDate(first.date);
+    });
+    focusField(fieldNameOf(keyOf(first), "price"));
   }
 
   function findDishesToAdd(date: string): Dish[] {
@@ -132,6 +156,13 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
         className="@container"
       >
         <p className="mt-2">{describeWeek({ isOver, isPublished })}</p>
+        {repeatableItems.length > 0 && (
+          <div className="mt-4">
+            <Button variant="secondary" onClick={handleRepeat}>
+              Repetir la semana anterior
+            </Button>
+          </div>
+        )}
         <div className="mt-6 @5xl:hidden">
           <DayTabs days={days} selectedDate={selectedDate} onSelect={setSelectedDate} />
         </div>

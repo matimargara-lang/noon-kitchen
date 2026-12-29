@@ -1,6 +1,6 @@
 import type { WeeklyMenu } from "@noon-kitchen/contracts";
 import { expect, it } from "vitest";
-import { keyOf, readDraft, suggestPrice } from "./week-draft.js";
+import { keyOf, readDraft, repeatWeek, suggestPrice } from "./week-draft.js";
 
 const SALAD = "11111111-1111-4111-8111-111111111111";
 const PIE = "22222222-2222-4222-8222-222222222222";
@@ -31,6 +31,25 @@ it("señala el plato y el dato que están mal", () => {
       ],
     ]),
   });
+});
+
+it("repite la semana anterior sin los días cerrados ni los platos dados de baja", () => {
+  const offer = { id: "33333333-3333-4333-8333-333333333333", price: "7000.50", stock: 10 };
+  const previous: WeeklyMenu = {
+    ...EMPTY_WEEK,
+    items: [
+      { ...offer, date: "2026-12-28", dishId: SALAD },
+      { ...offer, date: "2026-12-28", dishId: PIE },
+      { ...offer, date: "2026-12-29", dishId: SALAD },
+    ],
+  };
+
+  const repeated = repeatWeek(previous, {
+    openDates: new Set(["2027-01-04"]),
+    activeDishIds: new Set([SALAD]),
+  });
+
+  expect(repeated).toEqual([{ date: "2027-01-04", dishId: SALAD, price: "7000,50", stock: "10" }]);
 });
 
 it("sugiere el precio de la misma semana antes que el de la anterior", () => {

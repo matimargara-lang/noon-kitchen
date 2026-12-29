@@ -1,4 +1,4 @@
-import { menuInputSchema, type MenuInput, type WeeklyMenu } from "@noon-kitchen/contracts";
+import { addDays, menuInputSchema, type MenuInput, type WeeklyMenu } from "@noon-kitchen/contracts";
 import type { FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { formatPriceText, parsePriceText } from "./price-text.js";
 
@@ -35,6 +35,24 @@ export function toDraft(menu: WeeklyMenu): DraftItem[] {
     price: formatPriceText(price),
     stock: String(stock),
   }));
+}
+
+const DAYS_IN_WEEK = 7;
+
+interface RepeatOptions {
+  /** Días que se pueden cargar: ni pasados ni cerrados. */
+  openDates: ReadonlySet<string>;
+  activeDishIds: ReadonlySet<string>;
+}
+
+/** Los platos de la semana anterior, una semana después. Deja afuera lo que ya no se puede ofrecer. */
+export function repeatWeek(
+  previous: WeeklyMenu,
+  { openDates, activeDishIds }: RepeatOptions,
+): DraftItem[] {
+  return toDraft(previous)
+    .map((item) => ({ ...item, date: addDays(item.date, DAYS_IN_WEEK) }))
+    .filter((item) => openDates.has(item.date) && activeDishIds.has(item.dishId));
 }
 
 /** Último precio conocido de un plato: el de otro día de esta semana o el de la anterior. */
