@@ -27,6 +27,14 @@ export interface SampleDay {
   dailyDishIds: string[];
 }
 
+/** Los días cargados que usan los pedidos de ejemplo. */
+interface SampleDays {
+  /** El último día de atención antes de hoy. */
+  lastDay: SampleDay;
+  /** Los días en que se puede reservar, del más cercano al más lejano. */
+  openDays: SampleDay[];
+}
+
 /** Carga los platos y los menús de ejemplo. */
 @Injectable()
 export class SampleMenusService {
@@ -36,15 +44,17 @@ export class SampleMenusService {
     private readonly menusService: MenusService,
   ) {}
 
-  /** Devuelve los días en que se puede reservar. */
-  async create(now: Date): Promise<SampleDay[]> {
+  async create(now: Date): Promise<SampleDays> {
     const dishIds = await this.createDishes();
-    const thisMonday = getMondayOf(getShopDate(now));
+    const today = getShopDate(now);
+    const thisMonday = getMondayOf(today);
+    const lastMonday = addDays(thisMonday, -DAYS_IN_WEEK);
     const nextMonday = addDays(thisMonday, DAYS_IN_WEEK);
 
-    // Dos semanas publicadas: aunque hoy sea viernes a la tarde, quedan días para reservar.
+    // La anterior, para que haya un último día con historia aunque hoy sea lunes. Las otras dos, para
+    // que queden días para reservar aunque hoy sea viernes a la tarde.
     const days: SampleDay[] = [];
-    for (const monday of [thisMonday, nextMonday]) {
+    for (const monday of [lastMonday, thisMonday, nextMonday]) {
       days.push(...(await this.createMenu(monday, dishIds)));
       await this.menusService.publish(monday, monday);
     }
@@ -53,7 +63,12 @@ export class SampleMenusService {
 
     const closedDate = addDays(nextMonday, SAMPLE_WEEK.length - 1);
     await this.closedDaysService.close({ date: closedDate, reason: "Capacitación del equipo" });
-    return days.filter(({ date }) => date !== closedDate && isOpenForOrders(date, now));
+    const lastDay = days.findLast(({ date }) => date < today);
+    if (!lastDay) throw new Error("Falta el último día de atención en los datos de ejemplo.");
+    return {
+      lastDay,
+      openDays: days.filter(({ date }) => date !== closedDate && isOpenForOrders(date, now)),
+    };
   }
 
   private async createDishes(): Promise<Map<SampleDishKey, string>> {

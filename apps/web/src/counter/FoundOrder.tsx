@@ -1,4 +1,4 @@
-import type { Delivery, PickupOrder } from "@noon-kitchen/contracts";
+import type { PickupOrder } from "@noon-kitchen/contracts";
 import { useEffect, useRef } from "react";
 import { MealList } from "../purchase/MealList.js";
 import { Button } from "../ui/Button.js";
@@ -35,8 +35,8 @@ export function FoundOrder({ order, isBusy, onDeliver }: FoundOrderProps) {
         </div>
       </div>
       <div className="grid content-center gap-4 border-t-2 border-dashed border-page bg-gold p-5 sm:border-t-0 sm:border-l-2">
-        <DeliveryNote delivery={order.delivery} />
-        {order.delivery.status !== "blocked" && (
+        <DeliveryNote order={order} />
+        {order.delivery.status === "allowed" && (
           <Button disabled={isBusy} onClick={onDeliver}>
             {isBusy ? "Entregando…" : "Entregar pedido"}
           </Button>
@@ -46,20 +46,21 @@ export function FoundOrder({ order, isBusy, onDeliver }: FoundOrderProps) {
   );
 }
 
-function DeliveryNote({ delivery }: { delivery: Delivery }) {
-  switch (delivery.status) {
-    case "allowed":
-      return null;
-    case "early":
-      return (
-        <p className="font-semibold">Llegó antes de su turno. Entregalo solo si ya está listo.</p>
-      );
-    case "blocked":
-      return (
-        <div>
-          <p className="font-bold">No se puede entregar</p>
-          <p className="mt-1">{delivery.reason}</p>
-        </div>
-      );
+function DeliveryNote({ order }: { order: PickupOrder }) {
+  const { delivery, isReady } = order;
+  if (delivery.status === "blocked") {
+    return (
+      <div>
+        <p className="font-bold">No se puede entregar</p>
+        <p className="mt-1">{delivery.reason}</p>
+      </div>
+    );
   }
+  return (
+    <p className="font-semibold">
+      {isReady
+        ? "La cocina ya lo terminó."
+        : "La cocina todavía no lo marcó como listo. Fijate que esté completo."}
+    </p>
+  );
 }

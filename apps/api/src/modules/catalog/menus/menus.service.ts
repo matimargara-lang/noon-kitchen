@@ -11,13 +11,13 @@ import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
 import { dishes, dishPhotos } from "../dishes/dishes.schema.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
-import { RESERVED_MEALS, type ReservedMeals } from "./reserved-meals.js";
+import { TAKEN_MEALS, type TakenMeals } from "./taken-meals.js";
 
 @Injectable()
 export class MenusService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
-    @Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals,
+    @Inject(TAKEN_MEALS) private readonly takenMeals: TakenMeals,
   ) {}
 
   /** Menú de esa semana. Si todavía no se empezó, un borrador vacío. */
@@ -84,7 +84,7 @@ export class MenusService {
         throw new ConflictException("Un menú publicado necesita al menos un plato.");
       }
       await this.checkAddedDishes(transaction, menu, current, items);
-      await this.checkReservedMeals(transaction, editable, items);
+      await this.checkTakenMeals(transaction, editable, items);
 
       const keptKeys = new Set(items.map((item) => keyOf(item)));
       const removedIds = editable.filter((item) => !keptKeys.has(keyOf(item))).map(({ id }) => id);
@@ -137,31 +137,32 @@ export class MenusService {
     });
   }
 
-  /** Lo ya reservado se cumple: el stock no baja de ahí (RN-34) ni se saca un plato pedido (RN-35). */
-  private async checkReservedMeals(
+  /** Lo reservado se cumple: el stock no baja de lo ocupado (RN-34) ni se saca un plato pedido (RN-35). */
+  private async checkTakenMeals(
     transaction: Transaction,
     editable: { id: string; date: string; dishId: string; name: string }[],
     items: MenuItemInput[],
   ): Promise<void> {
-    const reserved = await this.reservedMeals.count(
+    const taken = await this.takenMeals.count(
       transaction,
       editable.map((item) => item.id),
       new Date(),
     );
     const stockByKey = new Map(items.map((item) => [keyOf(item), item.stock]));
     for (const item of editable) {
-      const reservedCount = reserved.get(item.id);
-      if (reservedCount === undefined) continue;
+      const count = taken.get(item.id);
+      if (count === undefined) continue;
+      const minimum = count.reserved + count.sold;
       const stock = stockByKey.get(keyOf(item));
       const day = formatLongDate(item.date);
       if (stock === undefined) {
         throw new ConflictException(
-          `«${item.name}» ya tuvo pedidos para el ${day} y no se puede sacar. Para dejar de ofrecerlo, bajá su stock a ${Math.max(1, reservedCount)}.`,
+          `«${item.name}» ya tuvo pedidos o ventas para el ${day} y no se puede sacar. Para dejar de ofrecerlo, bajá su stock a ${Math.max(1, minimum)}.`,
         );
       }
-      if (stock < reservedCount) {
+      if (stock < minimum) {
         throw new ConflictException(
-          `De «${item.name}» ya se reservaron ${reservedCount} para el ${day}: el stock no puede ser menor.`,
+          `De «${item.name}» ya se reservaron o vendieron ${minimum} para el ${day}: el stock no puede ser menor.`,
         );
       }
     }

@@ -111,5 +111,6 @@ it("la renovación también borra las pruebas", async () => {
   await app.get(DemoDataService).reset(NOW);
 
   const [people] = await app.get<Database>(DATABASE).select({ total: count() }).from(users);
-  expect(people?.total).toBe(10);
+  // Los 13 clientes de los pedidos de ejemplo y quien atendió el mostrador.
+  expect(people?.total).toBe(14);
 });

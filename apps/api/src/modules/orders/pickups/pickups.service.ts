@@ -1,11 +1,12 @@
-import type { PickupOrder } from "@noon-kitchen/contracts";
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { getShopDate, getShopTime, type PickupOrder } from "@noon-kitchen/contracts";
+import { ConflictException, Inject, Injectable, NotFoundException, Optional } from "@nestjs/common";
+import { and, eq, inArray, lt, lte, or } from "drizzle-orm";
 import { DATABASE, type Database, type DatabaseReader } from "../../../shared/database/index.js";
 import { pickupDays } from "../pickup-slots/pickup-days.schema.js";
 import { OrderMealsService } from "../purchases/order-meals.service.js";
 import { orders } from "../purchases/purchases.schema.js";
 import { checkDelivery } from "./check-delivery.js";
+import { IGNORES_PICKUP_HOURS } from "./ignores-pickup-hours.js";
 
 /** Retiro de los pedidos en el mostrador. */
 @Injectable()
@@ -13,6 +14,7 @@ export class PickupsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly orderMealsService: OrderMealsService,
+    @Optional() @Inject(IGNORES_PICKUP_HOURS) private readonly ignoresHours = false,
   ) {}
 
   /** Un pedido por su código, y si se puede entregar ahora (RF-40). */
@@ -23,8 +25,9 @@ export class PickupsService {
       code,
       date: order.date,
       pickupTime: order.pickupTime,
+      isReady: order.status === "ready",
       meals: meals.get(order.id) ?? [],
-      delivery: checkDelivery(order, now),
+      delivery: checkDelivery(order, { now, ignoresHours: this.ignoresHours }),
     };
   }
 
@@ -39,13 +42,35 @@ export class PickupsService {
         .for("update");
       const order = await this.findByCode(transaction, code);
 
-      const delivery = checkDelivery(order, now);
+      const delivery = checkDelivery(order, { now, ignoresHours: this.ignoresHours });
       if (delivery.status === "blocked") throw new ConflictException(delivery.reason);
       await transaction
         .update(orders)
         .set({ status: "delivered", deliveredAt: now })
         .where(eq(orders.id, order.id));
     });
+  }
+
+  /**
+   * Tarea repetible (D-16): los pedidos que nadie retiró a tiempo quedan como no retirados (RF-42).
+   * No se reembolsan y sus viandas no vuelven al stock (RN-15).
+   */
+  async markNotPickedUp(now: Date): Promise<void> {
+    const today = getShopDate(now);
+    await this.database
+      .update(orders)
+      .set({ status: "not_picked_up" })
+      .from(pickupDays)
+      .where(
+        and(
+          eq(pickupDays.date, orders.date),
+          inArray(orders.status, ["confirmed", "ready"]),
+          or(
+            lt(orders.date, today),
+            and(eq(orders.date, today), lte(pickupDays.closesAt, getShopTime(now))),
+          ),
+        ),
+      );
   }
 
   private async findByCode(source: DatabaseReader, code: string) {

@@ -4,10 +4,9 @@ import { timeSchema } from "./pickup.js";
 import { orderMealSchema } from "./purchase.js";
 import { serviceDateSchema } from "./week.js";
 
-/** Si un pedido se puede entregar ahora. `early`: su turno no empezó, y solo se da si está listo (RN-14). */
+/** Si un pedido se puede entregar ahora y, si no, por qué. */
 const deliverySchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("allowed") }),
-  z.object({ status: z.literal("early") }),
   z.object({ status: z.literal("blocked"), reason: z.string() }),
 ]);
 
@@ -18,6 +17,8 @@ export const pickupOrderSchema = z.object({
   code: pickupCodeSchema,
   date: serviceDateSchema,
   pickupTime: timeSchema,
+  /** Si la cocina lo marcó como listo. */
+  isReady: z.boolean(),
   meals: z.array(orderMealSchema),
   delivery: deliverySchema,
 });

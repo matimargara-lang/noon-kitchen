@@ -27,9 +27,15 @@ const OPTIONS: RoleOption[] = [
     action: "Entrar como cliente",
   },
   {
+    role: "kitchen",
+    title: "Cocina",
+    text: "Mirá cuánto hay que preparar de cada plato y marcá los pedidos que ya están listos.",
+    action: "Entrar como cocina",
+  },
+  {
     role: "counter",
     title: "Mostrador",
-    text: "Buscá el código de un pedido y entregalo. Para tener uno, primero reservá como cliente.",
+    text: "Entregá un pedido con su código, que está en «Mis pedidos» y en la cocina, o vendé sin reserva.",
     action: "Entrar como mostrador",
   },
   {
@@ -71,6 +77,10 @@ export function DemoPage() {
         El local es ficticio y no se cobra nada. Entrá sin registrarte y cambiá de rol cuando
         quieras, sin perder tus pedidos. Una vez por día, la demo vuelve a empezar y se borra lo que
         cargaste.
+      </p>
+      <p className="mt-3 max-w-prose">
+        Para ver un pedido de punta a punta, seguí el orden: reservalo como cliente, preparalo en la
+        cocina y entregalo en el mostrador.
       </p>
       <p role="alert" className="mt-4 font-semibold text-danger empty:hidden">
         {problem}

@@ -1,6 +1,7 @@
 import { pickupCodeSchema, type PickupOrder } from "@noon-kitchen/contracts";
 import { useRef, useState } from "react";
 import { UserError } from "../api/send-json.js";
+import { IS_DEMO } from "../demo/is-demo.js";
 import { PageTitle } from "../ui/PageTitle.js";
 import { CodeSearch } from "./CodeSearch.js";
 import { deliverOrder, findPickupOrder } from "./counter-api.js";
@@ -62,6 +63,12 @@ export function CounterPage() {
     <>
       <title>Retiros · Noon Kitchen</title>
       <PageTitle>Entregar un pedido</PageTitle>
+      {IS_DEMO && (
+        <p className="mt-4 max-w-prose">
+          En la demo podés entregar cualquier día y a cualquier hora. En el local, un pedido se
+          entrega solo su día y hasta la hora de cierre.
+        </p>
+      )}
       <div className="mt-8">
         <CodeSearch
           inputRef={inputRef}

@@ -1,11 +1,13 @@
 import { useRef } from "react";
 import { Route, Routes, ScrollRestoration } from "react-router";
 import { CounterPage } from "./counter/CounterPage.js";
+import { SalePage } from "./counter/SalePage.js";
 import { ConcurrencyPage } from "./demo/ConcurrencyPage.js";
 import { DemoBanner } from "./demo/DemoBanner.js";
 import { DemoPage } from "./demo/DemoPage.js";
 import { IS_DEMO } from "./demo/is-demo.js";
 import { HomePage } from "./home/HomePage.js";
+import { KitchenPage } from "./kitchen/KitchenPage.js";
 import { Footer } from "./layout/Footer.js";
 import { Header } from "./layout/Header.js";
 import { PageLayout } from "./layout/PageLayout.js";
@@ -84,6 +86,22 @@ export function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<PageLayout width="wide" />}>
+            <Route
+              path="/cocina"
+              element={
+                <RequireRole role="kitchen">
+                  <KitchenPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/mostrador/venta"
+              element={
+                <RequireRole role="counter">
+                  <SalePage />
+                </RequireRole>
+              }
+            />
             <Route
               path="/compra"
               element={

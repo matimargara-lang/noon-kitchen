@@ -1,3 +1,4 @@
+import type { KitchenDay } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { DemoDataService } from "../src/modules/demo/sample-data/demo-data.service.js";
 import { startTestApp, type TestApp } from "./test-app.js";
@@ -54,6 +55,16 @@ it("da una cuenta distinta a cada visitante", async () => {
   expect((await findUser(first)).id).not.toBe((await findUser(second)).id);
 });
 
+it("las cuentas de prueba no aparecen en el equipo, ni se les puede quitar el acceso", async () => {
+  const counter = await enter("counter");
+  const admin = await enter("admin");
+
+  expect(await (await demo.request("staff", { cookie: admin })).json()).toEqual([]);
+  const { id } = await findUser(counter);
+  const removal = await demo.request(`staff/${id}`, { method: "DELETE", cookie: admin });
+  expect(removal.status).toBe(404);
+});
+
 it("no entra a la cuenta de alguien registrado, aunque tenga la sesión abierta", async () => {
   const cookie = await enter("customer", demo.customerCookie);
 
@@ -79,6 +90,24 @@ it("crea hasta 20 cuentas por minuto, y quien ya tiene la suya entra igual", asy
 
   vi.setSystemTime(now.getTime() + 60_001);
   expect(await findUser(await enter("admin"))).toMatchObject({ role: "admin" });
+  vi.useRealTimers();
+});
+
+it("en la demo se entrega a cualquier hora un pedido que la cocina terminó", async () => {
+  const now = new Date("2026-12-29T01:00:00Z");
+  vi.useFakeTimers({ toFake: ["Date"], now });
+  await demo.get(DemoDataService).reset(now);
+  const kitchen = await enter("kitchen");
+  const day = await demo.request("kitchen/days/2026-12-29", { cookie: kitchen });
+  const { orders } = (await day.json()) as KitchenDay;
+  const code = orders.find((order) => order.status === "ready")?.code;
+
+  const delivery = await demo.request(`pickups/${code}/delivery`, {
+    method: "POST",
+    cookie: await enter("counter", kitchen),
+  });
+
+  expect(delivery.status).toBe(204);
   vi.useRealTimers();
 });
 

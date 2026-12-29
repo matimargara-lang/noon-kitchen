@@ -278,7 +278,7 @@ it("no deja bajar el stock por debajo de lo reservado ni sacar un plato con pedi
   });
 
   expect(tooLow.status).toBe(409);
-  expect(await tooLow.text()).toContain("ya se reservaron 3");
+  expect(await tooLow.text()).toContain("ya se reservaron o vendieron 3");
   expect(removed.status).toBe(409);
   expect(lowered.status).toBe(204);
   expect(await findAvailable(monday.date)).toBe(0);

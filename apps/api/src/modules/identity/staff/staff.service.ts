@@ -4,6 +4,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { EMAIL_SENDER, type EmailSender } from "../../notifications/index.js";
 import { credentials, sessions, users } from "../accounts/accounts.schema.js";
+import { isNotGuest } from "../accounts/guest-accounts.service.js";
 import { PasswordLinks } from "./password-links.js";
 
 const INVITATION_HOURS = 48;
@@ -30,7 +31,7 @@ export class StaffService {
       })
       .from(users)
       .leftJoin(credentials, eq(credentials.userId, users.id))
-      .where(inArray(users.role, STAFF_ROLES))
+      .where(and(inArray(users.role, STAFF_ROLES), isNotGuest()))
       .orderBy(asc(users.name));
 
     return rows.flatMap(({ id, name, email, role, isActive, credentialId }) => {
@@ -71,7 +72,7 @@ export class StaffService {
       const [user] = await transaction
         .update(users)
         .set({ isActive: false })
-        .where(and(eq(users.id, id), inArray(users.role, STAFF_ROLES)))
+        .where(and(eq(users.id, id), inArray(users.role, STAFF_ROLES), isNotGuest()))
         .returning({ id: users.id });
       if (!user) throw new NotFoundException("Esa persona no está en el equipo.");
 

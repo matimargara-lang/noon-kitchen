@@ -26,7 +26,33 @@ export {
 } from "./dish.js";
 export { dishPhotoSchema, MAX_PHOTO_KB } from "./dish-photo.js";
 export { healthStatusSchema, type HealthStatus } from "./health.js";
-export { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
+export {
+  counterMenuSchema,
+  counterSaleInputSchema,
+  counterSaleSchema,
+  PAYMENT_METHODS,
+  type CounterDish,
+  type CounterMenu,
+  type CounterSale,
+  type CounterSaleInput,
+  type PaymentMethod,
+} from "./counter-sale.js";
+export {
+  kitchenDaySchema,
+  kitchenOrderSchema,
+  readinessSchema,
+  type DishToPrepare,
+  type KitchenDay,
+  type KitchenOrder,
+  type Readiness,
+} from "./kitchen.js";
+export {
+  MAX_MEALS_PER_ORDER,
+  ORDER_STATUSES,
+  orderMealCountSchema,
+  orderStatusSchema,
+  type OrderStatus,
+} from "./order.js";
 export {
   getSlotTimes,
   isOpenForOrders,

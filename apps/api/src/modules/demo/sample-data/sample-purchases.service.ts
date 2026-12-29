@@ -4,7 +4,7 @@ import { GuestAccounts } from "../../identity/index.js";
 import { PurchasePaymentsService, PurchasesService } from "../../orders/index.js";
 import { PurchasePayer } from "../purchase-payer.js";
 import type { SampleDay } from "./sample-menus.service.js";
-import { SAMPLE_PURCHASES, type SampleOrder } from "./sample-purchases.js";
+import type { SampleOrder, SamplePurchase } from "./sample-purchases.js";
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -18,13 +18,13 @@ export class SamplePurchasesService {
     private readonly purchasesService: PurchasesService,
   ) {}
 
-  /** `openDays` son los días en que se puede reservar, del más cercano al más lejano. */
-  async create(openDays: SampleDay[], now: Date): Promise<void> {
-    for (const { customer, result, orders } of SAMPLE_PURCHASES) {
+  /** Cada pedido dice con un número cuál de esos `days` le toca. */
+  async create(samples: SamplePurchase[], days: SampleDay[], now: Date): Promise<void> {
+    for (const { customer, result, orders } of samples) {
       const userId = await this.guestAccounts.create({ name: customer, role: "customer" });
       // La vencida se hizo hace una hora: su plazo para pagar ya pasó.
       const createdAt = result === "expired" ? new Date(now.getTime() - MS_PER_HOUR) : now;
-      const input = { orders: orders.map((order) => toOrderInput(order, openDays)) };
+      const input = { orders: orders.map((order) => toOrderInput(order, days)) };
       const { id: purchaseId } = await this.purchasesService.create(userId, input, createdAt);
 
       if (result === "paid") await this.purchasePayer.pay({ userId, purchaseId }, now);

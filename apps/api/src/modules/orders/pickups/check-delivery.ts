@@ -2,12 +2,12 @@ import {
   formatLongDate,
   getShopDate,
   getShopTime,
-  type CustomerOrder,
   type Delivery,
+  type OrderStatus,
 } from "@noon-kitchen/contracts";
 
 interface DeliverableOrder {
-  status: CustomerOrder["status"];
+  status: OrderStatus;
   date: string;
   pickupTime: string;
   /** Hasta qué hora se retira ese día. */
@@ -15,8 +15,17 @@ interface DeliverableOrder {
   deliveredAt: Date | null;
 }
 
+interface DeliveryMoment {
+  now: Date;
+  /** Si no importan el día ni la hora de cierre, como en la demo. */
+  ignoresHours: boolean;
+}
+
 /** Si un pedido se puede entregar ahora y, si no, por qué (RN-14 y RN-15). */
-export function checkDelivery(order: DeliverableOrder, now: Date): Delivery {
+export function checkDelivery(
+  order: DeliverableOrder,
+  { now, ignoresHours }: DeliveryMoment,
+): Delivery {
   const { status, date, pickupTime, closesAt, deliveredAt } = order;
   const today = getShopDate(now);
   const time = getShopTime(now);
@@ -25,12 +34,24 @@ export function checkDelivery(order: DeliverableOrder, now: Date): Delivery {
     const day = formatLongDate(getShopDate(deliveredAt));
     return blocked(`Ya se entregó el ${day} a las ${getShopTime(deliveredAt)}.`);
   }
-  if (status !== "confirmed") return blocked("Este pedido no está confirmado.");
-  if (date > today) return blocked(`Es para el ${formatLongDate(date)}.`);
-  if (date < today || time >= closesAt) {
-    return blocked(`Se podía retirar hasta el ${formatLongDate(date)} a las ${closesAt}.`);
+  if (status === "pending_payment" || status === "cancelled") {
+    return blocked("Este pedido no está confirmado.");
   }
-  return { status: time < pickupTime ? "early" : "allowed" };
+
+  const isOver = date < today || (date === today && time >= closesAt);
+  if (!ignoresHours) {
+    if (date > today) return blocked(`Es para el ${formatLongDate(date)}.`);
+    // Se mira la hora y no solo el estado: la tarea que lo marca puede atrasarse.
+    if (isOver || status === "not_picked_up") {
+      return blocked(`Se podía retirar hasta el ${formatLongDate(date)} a las ${closesAt}.`);
+    }
+  }
+
+  const isEarly = date > today || (date === today && time < pickupTime);
+  if (isEarly && status !== "ready") {
+    return blocked("Llegó antes de su turno y la cocina todavía no lo terminó.");
+  }
+  return { status: "allowed" };
 }
 
 function blocked(reason: string): Delivery {

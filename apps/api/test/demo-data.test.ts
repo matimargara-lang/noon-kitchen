@@ -120,8 +120,11 @@ it("deja pedidos en todos los estados", async () => {
 
   expect(rows).toEqual([
     { status: "cancelled", orderCount: 1 },
-    { status: "confirmed", orderCount: 11 },
+    { status: "confirmed", orderCount: 9 },
+    { status: "delivered", orderCount: 2 },
+    { status: "not_picked_up", orderCount: 1 },
     { status: "pending_payment", orderCount: 1 },
+    { status: "ready", orderCount: 2 },
   ]);
 });
 

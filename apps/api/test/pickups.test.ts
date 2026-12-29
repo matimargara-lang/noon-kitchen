@@ -6,6 +6,7 @@ import { DemoDataService } from "../src/modules/demo/sample-data/demo-data.servi
 import { users } from "../src/modules/identity/accounts/accounts.schema.js";
 import { CustomerOrdersService } from "../src/modules/orders/purchases/customer-orders.service.js";
 import { orders, purchases } from "../src/modules/orders/purchases/purchases.schema.js";
+import { PickupsService } from "../src/modules/orders/pickups/pickups.service.js";
 import { DATABASE, type Database } from "../src/shared/database/index.js";
 import { startTestApp, type TestApp } from "./test-app.js";
 
@@ -17,7 +18,7 @@ let counterCookie: string;
 
 beforeAll(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: at("09:00") });
-  app = await startTestApp("retiros", { isDemo: true });
+  app = await startTestApp("retiros", { isDemo: true, keepsPickupHours: true });
 });
 
 // Los pedidos de ejemplo: Lucía retira el lunes a las 12:00 y el martes a las 12:15.
@@ -53,6 +54,10 @@ async function findLuciaOrder(date: string): Promise<{ code: string; userId: str
   return { code: order.code, userId: order.userId };
 }
 
+function findOrders(userId: string, time: string) {
+  return app.get(CustomerOrdersService).findAll(userId, at(time));
+}
+
 function search(code: string, cookie = counterCookie): Promise<Response> {
   return app.request(`pickups/${encodeURIComponent(code)}`, { cookie });
 }
@@ -72,6 +77,7 @@ it("encuentra un pedido por su código, aunque se escriba en minúscula y con un
     code,
     date: MONDAY,
     pickupTime: "12:00",
+    isReady: true,
     delivery: { status: "allowed" },
   });
   expect(order.meals.map((meal) => meal.quantity).toSorted()).toEqual([1, 2]);
@@ -109,6 +115,34 @@ it("no entrega desde las 15:00 ni un pedido de otro día", async () => {
 
   expect((await deliver(monday.code)).status).toBe(409);
   expect((await deliver(tuesday.code)).status).toBe(409);
+});
+
+it("a las 15:00 los que nadie retiró quedan como no retirados, sin devolver sus viandas", async () => {
+  const { code, userId } = await findLuciaOrder(MONDAY);
+  const before = await app.get(PublicMenuService).findFrom(MONDAY);
+
+  await app.get(PickupsService).markNotPickedUp(at("14:59"));
+  expect((await findOrders(userId, "14:59"))[0]?.status).toBe("ready");
+
+  await app.get(PickupsService).markNotPickedUp(at("15:00"));
+  expect(await findOrders(userId, "15:00")).toMatchObject([
+    { date: MONDAY, status: "not_picked_up" },
+    { date: TUESDAY, status: "confirmed" },
+  ]);
+  expect(await app.get(PublicMenuService).findFrom(MONDAY)).toEqual(before);
+  vi.setSystemTime(at("15:01"));
+  expect((await deliver(code)).status).toBe(409);
+});
+
+it("si la tarea corre dos veces, un pedido entregado sigue entregado", async () => {
+  const { code, userId } = await findLuciaOrder(MONDAY);
+  vi.setSystemTime(at("14:40"));
+  await deliver(code);
+
+  await app.get(PickupsService).markNotPickedUp(at("15:00"));
+  await app.get(PickupsService).markNotPickedUp(at("15:01"));
+
+  expect((await findOrders(userId, "15:01"))[0]?.status).toBe("delivered");
 });
 
 it("una vianda entregada no vuelve a venderse", async () => {

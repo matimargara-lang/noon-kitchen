@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Role } from "@noon-kitchen/contracts";
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, like, notLike, type SQL } from "drizzle-orm";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { AUTH, type Auth } from "../auth/auth.js";
 import { credentials, users } from "./accounts.schema.js";
@@ -10,6 +10,11 @@ import { buildCredential } from "./credential.js";
 /** `.example` no existe en internet: nadie puede registrar ni recibir un email de estos. */
 const GUEST_EMAIL_DOMAIN = "@invitados.noonkitchen.example";
 const PASSWORD_BYTES = 32;
+
+/** Deja afuera a los invitados: no son personas del equipo. */
+export function isNotGuest(): SQL {
+  return notLike(users.email, `%${GUEST_EMAIL_DOMAIN}`);
+}
 
 /** Cuentas para entrar sin registrarse. Ninguna ruta de este módulo llega acá: las usa `demo`. */
 @Injectable()

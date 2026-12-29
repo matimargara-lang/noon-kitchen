@@ -1,21 +1,40 @@
 /** El pedido de un día, en una compra de ejemplo. */
 export interface SampleOrder {
-  /** 0 es el primer día en que todavía se puede reservar; 1, el siguiente. */
+  /** 0 es el primero de los días que se le pasan al servicio; 1, el siguiente. */
   day: number;
   pickupTime: string;
   /** Cuántas viandas de cada plato de ese día, en el orden de `SAMPLE_WEEK`. */
   quantities: number[];
 }
 
-interface SamplePurchase {
+export interface SamplePurchase {
   customer: string;
   /** Cómo quedó: pagada, esperando el pago o vencida sin pagar. */
   result: "paid" | "pending" | "expired";
   orders: SampleOrder[];
 }
 
+/** Compras del último día de atención: las dos primeras se retiran y la otra, no. */
+export const PAST_PURCHASES: SamplePurchase[] = [
+  {
+    customer: "Valeria Núñez",
+    result: "paid",
+    orders: [{ day: 0, pickupTime: "12:00", quantities: [1, 1, 0] }],
+  },
+  {
+    customer: "Hugo Medina",
+    result: "paid",
+    orders: [{ day: 0, pickupTime: "13:00", quantities: [0, 2, 1] }],
+  },
+  {
+    customer: "Julián Acosta",
+    result: "paid",
+    orders: [{ day: 0, pickupTime: "13:30", quantities: [2, 0, 0] }],
+  },
+];
+
 /**
- * Compras de ejemplo. El primer día queda con un plato agotado (14 vendidos), otro con una sola
+ * Compras de los días que vienen. El primer día queda con un plato agotado (14 vendidos), otro con una sola
  * vianda (13) y el turno de las 12:30 completo: así la demo muestra también esos casos.
  */
 export const SAMPLE_PURCHASES: SamplePurchase[] = [

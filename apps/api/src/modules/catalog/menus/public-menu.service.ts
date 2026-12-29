@@ -5,15 +5,15 @@ import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { ClosedDaysService } from "../closed-days/closed-days.service.js";
 import { DishesService } from "../dishes/dishes.service.js";
 import { StockSettingsService } from "../stock-settings/stock-settings.service.js";
+import { getWebAvailability } from "./availability.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
-import { RESERVED_MEALS, type ReservedMeals } from "./reserved-meals.js";
-import { getWebAvailability } from "./web-availability.js";
+import { TAKEN_MEALS, type TakenMeals } from "./taken-meals.js";
 
 @Injectable()
 export class PublicMenuService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
-    @Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals,
+    @Inject(TAKEN_MEALS) private readonly takenMeals: TakenMeals,
     private readonly dishesService: DishesService,
     private readonly closedDaysService: ClosedDaysService,
     private readonly stockSettingsService: StockSettingsService,
@@ -35,7 +35,7 @@ export class PublicMenuService {
       this.closedDaysService.findAll(),
       this.stockSettingsService.find(),
     ]);
-    const reserved = await this.reservedMeals.count(
+    const taken = await this.takenMeals.count(
       this.database,
       items.map((item) => item.id),
       new Date(),
@@ -59,7 +59,10 @@ export class PublicMenuService {
           const item = itemByDishId.get(dishId);
           if (!item) return [];
           const { id, price, stock } = item;
-          const available = getWebAvailability({ stock, reserved: reserved.get(id), settings });
+          const available = getWebAvailability(
+            { stock, ...(taken.get(id) ?? { reserved: 0, sold: 0 }) },
+            settings,
+          );
           return [{ id, name, description, photoId, tags, price, available }];
         });
         return { date, closedReason, dishes: offered };

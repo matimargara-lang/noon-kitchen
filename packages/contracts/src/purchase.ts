@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_MEALS_PER_ORDER, orderMealCountSchema } from "./order.js";
+import { MAX_MEALS_PER_ORDER, orderMealCountSchema, orderStatusSchema } from "./order.js";
 import { timeSchema } from "./pickup.js";
 import { priceSchema } from "./menu.js";
 import { serviceDateSchema } from "./week.js";
@@ -63,7 +63,7 @@ export const customerOrderSchema = z.object({
   purchaseId: z.uuid(),
   date: serviceDateSchema,
   pickupTime: timeSchema,
-  status: z.enum(["pending_payment", "confirmed", "delivered", "cancelled"]),
+  status: orderStatusSchema,
   /** Lo que se muestra para retirar (RN-13). Recién existe con el pago acreditado. */
   pickupCode: z.string().nullable(),
   meals: z.array(orderMealSchema),

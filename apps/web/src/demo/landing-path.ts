@@ -3,6 +3,7 @@ import type { DemoRole } from "@noon-kitchen/contracts";
 /** Pantallas de cada rol del local: cómo empieza su dirección y cuál es la principal. */
 const STAFF_AREAS = [
   { role: "admin", prefix: "/admin/", home: "/admin/menu" },
+  { role: "kitchen", prefix: "/cocina", home: "/cocina" },
   { role: "counter", prefix: "/mostrador", home: "/mostrador" },
 ] as const;
 
