@@ -6,16 +6,19 @@ import { SectionTitle } from "../ui/SectionTitle.js";
 import { useChange } from "../ui/use-change.js";
 import { fetchPickupSettings, savePickupSettings } from "./pickup-api.js";
 import { PickupForm } from "./PickupForm.js";
+import { useShopHours } from "./shop-hours-context.js";
 
 /** Horario de retiro, duración y cupo de los turnos (RF-15). */
 export function PickupSection() {
   const { loaded, reload } = useLoaded(fetchPickupSettings);
+  const { refresh: refreshShopHours } = useShopHours();
   const { notice, problem, isBusy, apply } = useChange();
 
   async function handleSave(settings: PickupSettings): Promise<void> {
     await apply(async () => {
       await savePickupSettings(settings);
-      await reload();
+      // El pie muestra el horario: tiene que cambiar a la vez que el formulario.
+      await Promise.all([reload(), refreshShopHours()]);
     }, "Guardaste los turnos.");
   }
 

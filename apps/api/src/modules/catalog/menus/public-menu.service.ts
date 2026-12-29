@@ -4,6 +4,7 @@ import { and, asc, gte, inArray, isNotNull } from "drizzle-orm";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { ClosedDaysService } from "../closed-days/closed-days.service.js";
 import { DishesService } from "../dishes/dishes.service.js";
+import { StockSettingsService } from "../stock-settings/stock-settings.service.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
 import { RESERVED_MEALS, type ReservedMeals } from "./reserved-meals.js";
 import { getWebAvailability } from "./web-availability.js";
@@ -15,6 +16,7 @@ export class PublicMenuService {
     @Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals,
     private readonly dishesService: DishesService,
     private readonly closedDaysService: ClosedDaysService,
+    private readonly stockSettingsService: StockSettingsService,
   ) {}
 
   /** Días publicados desde `today`, con los platos que se pueden reservar (RF-16). */
@@ -27,10 +29,11 @@ export class PublicMenuService {
     if (menus.length === 0) return [];
 
     const menuIds = menus.map((menu) => menu.id);
-    const [items, dishes, closedDays] = await Promise.all([
+    const [items, dishes, closedDays, settings] = await Promise.all([
       this.database.select().from(dailyDishes).where(inArray(dailyDishes.menuId, menuIds)),
       this.dishesService.list(),
       this.closedDaysService.findAll(),
+      this.stockSettingsService.find(),
     ]);
     const reserved = await this.reservedMeals.count(
       this.database,
@@ -56,7 +59,7 @@ export class PublicMenuService {
           const item = itemByDishId.get(dishId);
           if (!item) return [];
           const { id, price, stock } = item;
-          const available = getWebAvailability(stock, reserved.get(id));
+          const available = getWebAvailability({ stock, reserved: reserved.get(id), settings });
           return [{ id, name, description, photoId, tags, price, available }];
         });
         return { date, closedReason, dishes: offered };

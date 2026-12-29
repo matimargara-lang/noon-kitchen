@@ -4,6 +4,7 @@ import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Transaction } from "../../../shared/database/index.js";
 import { closedDays } from "../closed-days/closed-days.schema.js";
 import { dishes } from "../dishes/dishes.schema.js";
+import { StockSettingsService } from "../stock-settings/stock-settings.service.js";
 import { dailyDishes, weeklyMenus } from "./menus.schema.js";
 import { RESERVED_MEALS, type ReservedMeals } from "./reserved-meals.js";
 import { getWebAvailability } from "./web-availability.js";
@@ -16,7 +17,10 @@ interface WantedMeal {
 
 @Injectable()
 export class StockService {
-  constructor(@Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals) {}
+  constructor(
+    @Inject(RESERVED_MEALS) private readonly reservedMeals: ReservedMeals,
+    private readonly stockSettingsService: StockSettingsService,
+  ) {}
 
   /**
    * Comprueba que la web pueda vender esas viandas y bloquea sus platos hasta que termine la
@@ -54,6 +58,7 @@ export class StockService {
 
     // Después de bloquear, no antes: así cuenta los pedidos de quien pasó primero.
     const reserved = await this.reservedMeals.count(transaction, ids, now);
+    const settings = await this.stockSettingsService.find(transaction);
     const offeredById = new Map(offered.map((dish) => [dish.id, dish]));
     for (const { dailyDishId, date, quantity } of wanted) {
       const dish = offeredById.get(dailyDishId);
@@ -62,7 +67,11 @@ export class StockService {
           `Un plato del ${formatLongDate(date)} ya no se ofrece. Volvé al menú y elegí otro.`,
         );
       }
-      const available = getWebAvailability(dish.stock, reserved.get(dish.id));
+      const available = getWebAvailability({
+        stock: dish.stock,
+        reserved: reserved.get(dish.id),
+        settings,
+      });
       if (quantity > available) {
         throw new ConflictException(
           available === 0

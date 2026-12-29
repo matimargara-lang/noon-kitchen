@@ -5,7 +5,7 @@ import { Button } from "../ui/Button.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { Panel } from "../ui/Panel.js";
 import { TextField } from "../ui/TextField.js";
-import { useUnsavedChangesWarning } from "../ui/use-unsaved-changes-warning.js";
+import { UnsavedChangesWarning } from "../ui/UnsavedChangesWarning.js";
 import { describeSlots, readPickupForm } from "./pickup-form.js";
 
 interface PickupFormProps {
@@ -18,12 +18,11 @@ interface PickupFormProps {
 export function PickupForm({ settings, isBusy, onSave }: PickupFormProps) {
   const [draft, setDraft] = useState<Record<keyof PickupSettings, unknown>>(settings);
   const [wasSubmitted, setWasSubmitted] = useState(false);
-  useUnsavedChangesWarning(
+  const hasChanges =
     draft.opensAt !== settings.opensAt ||
-      draft.closesAt !== settings.closesAt ||
-      draft.slotMinutes !== settings.slotMinutes ||
-      draft.slotCapacity !== settings.slotCapacity,
-  );
+    draft.closesAt !== settings.closesAt ||
+    draft.slotMinutes !== settings.slotMinutes ||
+    draft.slotCapacity !== settings.slotCapacity;
 
   const result = pickupSettingsSchema.safeParse(draft);
   const errors: FieldErrors = result.success ? {} : z.flattenError(result.error).fieldErrors;
@@ -43,6 +42,7 @@ export function PickupForm({ settings, isBusy, onSave }: PickupFormProps) {
 
   return (
     <Panel>
+      {hasChanges && <UnsavedChangesWarning />}
       <form
         noValidate
         onChange={(event) => setDraft(readPickupForm(new FormData(event.currentTarget)))}

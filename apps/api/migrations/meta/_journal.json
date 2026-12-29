@@ -71,6 +71,13 @@
       "when": 1798556362307,
       "tag": "0009_pagos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798557195284,
+      "tag": "0010_porcentaje_mostrador",
+      "breakpoints": true
     }
   ]
 }

@@ -22,7 +22,7 @@ const PAYMENT_MS = 10 * 60_000;
 let app: TestApp;
 let dishId: string;
 let otherCookie: string;
-// Los demás archivos comparten la base: estas semanas, lejanas, solo se usan acá.
+// Cada test publica su semana.
 let nextMonday = "2085-01-01";
 
 beforeAll(async () => {

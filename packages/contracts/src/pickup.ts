@@ -46,6 +46,11 @@ export const pickupSettingsSchema = z
 
 export type PickupSettings = z.infer<typeof pickupSettingsSchema>;
 
+/** Entre qué horas se retira: lo que ve cualquiera que entra a la web. */
+export const shopHoursSchema = z.object({ opensAt: timeSchema, closesAt: timeSchema });
+
+export type ShopHours = z.infer<typeof shopHoursSchema>;
+
 /** Lo que define los turnos de un día, sin el cupo. */
 export type PickupHours = Omit<PickupSettings, "slotCapacity">;
 

@@ -4,6 +4,7 @@ import { NotificationsModule } from "../notifications/index.js";
 import { PaymentsModule } from "../payments/index.js";
 import { PickupSettingsController } from "./pickup-settings/pickup-settings.controller.js";
 import { PickupSettingsService } from "./pickup-settings/pickup-settings.service.js";
+import { ShopHoursController } from "./pickup-settings/shop-hours.controller.js";
 import { PickupSlotsController } from "./pickup-slots/pickup-slots.controller.js";
 import { PickupSlotsService } from "./pickup-slots/pickup-slots.service.js";
 import { CustomerOrdersService } from "./purchases/customer-orders.service.js";
@@ -15,7 +16,12 @@ import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
 /** Reservas, turnos, retiro, mostrador y cocina. */
 @Module({
   imports: [CatalogModule, NotificationsModule, PaymentsModule, ReservedMealsModule],
-  controllers: [PickupSettingsController, PickupSlotsController, PurchasesController],
+  controllers: [
+    PickupSettingsController,
+    PickupSlotsController,
+    PurchasesController,
+    ShopHoursController,
+  ],
   providers: [
     CustomerOrdersService,
     PickupSettingsService,

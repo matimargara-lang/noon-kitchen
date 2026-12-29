@@ -7,7 +7,7 @@ import { ChoiceField } from "../ui/ChoiceField.js";
 import { Dialog } from "../ui/Dialog.js";
 import { focusFirstInvalidField, type FieldErrors } from "../ui/focus-first-invalid-field.js";
 import { TextField } from "../ui/TextField.js";
-import { UNSAVED_CHANGES_QUESTION, useReloadWarning } from "../ui/use-unsaved-changes-warning.js";
+import { UNSAVED_CHANGES_QUESTION, useReloadWarning } from "../ui/use-reload-warning.js";
 import { describePhotoProblem, type PhotoChoice } from "./photo-choice.js";
 import { PhotoField } from "./PhotoField.js";
 import { DISH_FIELDS, readDishForm } from "./read-dish-form.js";

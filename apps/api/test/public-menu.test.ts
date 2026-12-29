@@ -1,10 +1,8 @@
 import type { MenuDay } from "@noon-kitchen/contracts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { PublicMenuService } from "../src/modules/catalog/menus/public-menu.service.js";
-import { getWebAvailability } from "../src/modules/catalog/menus/web-availability.js";
 import { createPhoto, startTestApp, type TestApp } from "./test-app.js";
 
-// Los demás archivos comparten la base: estas semanas, lejanas, solo se usan acá.
 const PUBLISHED_WEEK = "2090-01-02";
 const DRAFT_WEEK = "2090-01-09";
 
@@ -83,14 +81,4 @@ it("no incluye días que ya pasaron ni semanas en borrador", async () => {
 
 it("se puede ver sin iniciar sesión", async () => {
   expect((await app.request("menu")).status).toBe(200);
-});
-
-it.each([
-  [20, 14],
-  [15, 10],
-  [10, 7],
-  [1, 0],
-  [0, 0],
-])("con %i viandas, la web puede vender %i", (stock, available) => {
-  expect(getWebAvailability(stock)).toBe(available);
 });

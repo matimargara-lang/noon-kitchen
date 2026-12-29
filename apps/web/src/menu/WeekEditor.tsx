@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { UserError } from "../api/send-json.js";
 import { Button } from "../ui/Button.js";
 import { focusFirstInvalidField } from "../ui/focus-first-invalid-field.js";
-import { useUnsavedChangesWarning } from "../ui/use-unsaved-changes-warning.js";
+import { UnsavedChangesWarning } from "../ui/UnsavedChangesWarning.js";
 import { DayColumn } from "./DayColumn.js";
 import { DayTabs } from "./DayTabs.js";
 import { DishPicker } from "./DishPicker.js";
@@ -45,7 +45,6 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   const [sending, setSending] = useState<"save" | "publish" | null>(null);
   /** Día para el que se están eligiendo platos, o `null` si la ventana está cerrada. */
   const [pickingDate, setPickingDate] = useState<string | null>(null);
-  useUnsavedChangesWarning(hasChanges);
 
   const today = getShopDate(new Date());
   const editableItems = draft.filter((item) => item.date >= today);
@@ -152,6 +151,7 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
 
   return (
     <>
+      {hasChanges && <UnsavedChangesWarning />}
       <form
         ref={formRef}
         noValidate

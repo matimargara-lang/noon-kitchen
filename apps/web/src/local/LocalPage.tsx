@@ -1,10 +1,11 @@
 import { ClosedDaysSection } from "../calendar/ClosedDaysSection.js";
 import { PickupSection } from "../pickup/PickupSection.js";
 import { StaffSection } from "../staff/StaffSection.js";
+import { StockSection } from "../stock/StockSection.js";
 import { PageTitle } from "../ui/PageTitle.js";
 
 /**
- * Lo que el administrador configura del local y casi nunca cambia (RF-04, RF-14 y RF-15).
+ * Lo que el administrador configura del local y casi nunca cambia (RF-04, RF-13, RF-14 y RF-15).
  * Los días y el equipo comparten las filas: así sus tarjetas miden lo mismo.
  */
 export function LocalPage() {
@@ -18,6 +19,9 @@ export function LocalPage() {
       </div>
       <div className="mt-14">
         <PickupSection />
+      </div>
+      <div className="mt-14">
+        <StockSection />
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import type { PickupSettings } from "@noon-kitchen/contracts";
+import type { PickupSettings, ShopHours } from "@noon-kitchen/contracts";
 import { Inject, Injectable } from "@nestjs/common";
 import { DATABASE, type Database, type DatabaseReader } from "../../../shared/database/index.js";
 import { pickupSettings } from "./pickup-settings.schema.js";
@@ -19,6 +19,12 @@ export class PickupSettingsService {
     if (!settings)
       throw new Error("Falta la configuración de los turnos: ¿corrieron las migraciones?");
     return settings;
+  }
+
+  /** Entre qué horas se retira. Sin el cupo ni la duración, que son del administrador. */
+  async findHours(): Promise<ShopHours> {
+    const { opensAt, closesAt } = await this.find();
+    return { opensAt, closesAt };
   }
 
   async save(settings: PickupSettings): Promise<void> {

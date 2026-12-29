@@ -28,8 +28,7 @@ const SETTINGS: PickupSettings = {
 let app: TestApp;
 let saladId: string;
 let customerIds: string[];
-// Los demás archivos comparten la base: estas semanas, lejanas, solo se usan acá.
-// Antes que las semanas de public-menu.test.ts: ese test mira todo lo publicado después de las suyas.
+// Cada test publica su semana.
 let nextMonday = "2080-01-01";
 
 beforeAll(async () => {
@@ -49,6 +48,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.setSystemTime(NOW);
   await saveSettings(SETTINGS);
+  await saveCounterPercent(30);
 });
 
 afterAll(async () => {
@@ -62,6 +62,10 @@ function asAdmin(method: string, path: string, body?: object): Promise<Response>
 
 function saveSettings(settings: PickupSettings): Promise<Response> {
   return asAdmin("PUT", "pickup-settings", settings);
+}
+
+function saveCounterPercent(counterPercent: number): Promise<Response> {
+  return asAdmin("PUT", "stock-settings", { counterPercent });
 }
 
 async function createCustomers(count: number): Promise<string[]> {
@@ -301,6 +305,48 @@ it("guarda la configuración de los turnos y solo se la deja cambiar al administ
   const asCustomer = await app.request("pickup-settings", {
     method: "PUT",
     body: SETTINGS,
+    cookie: app.customerCookie,
+  });
+  expect(asCustomer.status).toBe(403);
+});
+
+it("informa el horario de retiro a cualquiera, sin el cupo ni la duración", async () => {
+  await saveSettings({ ...SETTINGS, opensAt: "12:00" });
+
+  const response = await app.request("shop-hours");
+
+  expect(await response.json()).toEqual({ opensAt: "12:00", closesAt: "15:00" });
+});
+
+it("vende según el porcentaje del mostrador, y un cambio vale enseguida", async () => {
+  const { monday } = await publishWeek(10);
+  await buy(customerIds[0], orderFor(monday, "12:00", 5));
+  expect(await findAvailable(monday.date)).toBe(2);
+
+  await saveCounterPercent(0);
+  expect(await findAvailable(monday.date)).toBe(5);
+  await expect(buy(customerIds[1], orderFor(monday, "12:00", 5))).resolves.toBeDefined();
+});
+
+it("si sube el porcentaje, deja de vender pero respeta lo ya reservado", async () => {
+  const { monday } = await publishWeek(10);
+  await buy(customerIds[0], orderFor(monday, "12:00", 5));
+
+  await saveCounterPercent(80);
+
+  expect(await findAvailable(monday.date)).toBe(0);
+  await expect(buy(customerIds[1], orderFor(monday))).rejects.toThrow("se agotó");
+  expect(await findSlot(monday.date, "12:00")).toEqual({ time: "12:00", placesLeft: 3 });
+});
+
+it("solo el administrador cambia el porcentaje, y tiene que ir de 0 a 100", async () => {
+  expect((await saveCounterPercent(45)).status).toBe(204);
+  expect(await (await asAdmin("GET", "stock-settings")).json()).toEqual({ counterPercent: 45 });
+
+  expect((await saveCounterPercent(101)).status).toBe(400);
+  const asCustomer = await app.request("stock-settings", {
+    method: "PUT",
+    body: { counterPercent: 0 },
     cookie: app.customerCookie,
   });
   expect(asCustomer.status).toBe(403);

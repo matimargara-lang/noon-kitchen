@@ -24,8 +24,10 @@ export {
   ORDER_CUTOFF_TIME,
   pickupSettingsSchema,
   pickupDaySchema,
+  shopHoursSchema,
   type PickupSettings,
   type PickupDay,
+  type ShopHours,
 } from "./pickup.js";
 export {
   checkoutSchema,
@@ -69,6 +71,7 @@ export {
   serviceDateSchema,
 } from "./week.js";
 export { menuDaySchema, offeredDishSchema, type MenuDay, type OfferedDish } from "./public-menu.js";
+export { getCounterStock, stockSettingsSchema, type StockSettings } from "./stock.js";
 export {
   newPasswordSchema,
   STAFF_ROLES,
