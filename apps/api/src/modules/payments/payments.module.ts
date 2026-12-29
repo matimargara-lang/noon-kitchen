@@ -13,6 +13,6 @@ import { SimulatedPaymentGateway } from "./simulated/simulated-payment-gateway.j
     SimulatedChargesService,
     { provide: PAYMENT_GATEWAY, useClass: SimulatedPaymentGateway },
   ],
-  exports: [PaymentsService],
+  exports: [PaymentsService, SimulatedChargesService],
 })
 export class PaymentsModule {}

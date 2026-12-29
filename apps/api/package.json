@@ -11,6 +11,7 @@
     "test": "vitest run",
     "db:generate": "tsx --env-file=../../.env node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "tsx --env-file=../../.env node_modules/drizzle-kit/bin.cjs migrate",
+    "demo:reset": "tsc -p tsconfig.build.json && node --env-file=../../.env dist/modules/demo/sample-data/reset-demo.command.js",
     "admin:create": "tsx --env-file=../../.env src/modules/identity/accounts/create-admin.command.ts"
   },
   "dependencies": {

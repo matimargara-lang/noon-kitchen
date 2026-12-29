@@ -29,10 +29,13 @@ pnpm install
 cp .env.example .env
 pnpm db:up
 pnpm db:migrate
+pnpm demo:reset
 pnpm dev
 ```
 
-Abrí <http://localhost:5173>. Al principio el menú está vacío: tocá «Elegir un rol», entrá como administrador y publicá una semana en «Menú». Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
+`pnpm demo:reset` carga platos, menús y pedidos de ejemplo. Antes **borra todo lo que haya en la base**, así que pide confirmarlo.
+
+Abrí <http://localhost:5173> y tocá «Elegir un rol» para entrar como cliente o administrador. Si la web no puede conectarse, esperá unos segundos a que arranque la API y recargá.
 
 Ese acceso sin contraseña es del modo demo. Para apagarlo, poné `DEMO_MODE=false` en `.env`, y creá tu administrador con `pnpm admin:create`.
 
@@ -45,6 +48,7 @@ Los emails, como las invitaciones, no se envían: aparecen en la terminal donde 
 | `pnpm build`                  | Compila todo                                             |
 | `pnpm db:up` / `pnpm db:down` | Prende o apaga la base, sin perder los datos             |
 | `pnpm db:migrate`             | Crea o actualiza las tablas                              |
+| `pnpm demo:reset`             | Borra todo y vuelve a cargar los datos de ejemplo        |
 | `pnpm admin:create`           | Crea una cuenta de administrador                         |
 
 Los tests de la API crean su propia base temporal con Docker, así que no tocan los datos de desarrollo.
@@ -68,7 +72,10 @@ flowchart LR
   reports --> orders
   reports --> catalog
   identity --> notifications
+  demo --> catalog
   demo --> identity
+  demo --> orders
+  demo --> payments
 ```
 
 ## Algunas decisiones

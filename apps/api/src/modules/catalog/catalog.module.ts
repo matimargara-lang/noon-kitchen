@@ -34,6 +34,13 @@ import { StockSettingsService } from "./stock-settings/stock-settings.service.js
     StockService,
     StockSettingsService,
   ],
-  exports: [DishNamesService, StockService],
+  exports: [
+    ClosedDaysService,
+    DishNamesService,
+    DishesService,
+    MenusService,
+    StockService,
+    StockSettingsService,
+  ],
 })
 export class CatalogModule {}

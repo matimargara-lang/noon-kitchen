@@ -29,5 +29,6 @@ import { ReservedMealsModule } from "./purchases/reserved-meals.module.js";
     PurchasePaymentsService,
     PurchasesService,
   ],
+  exports: [PickupSettingsService, PurchasePaymentsService, PurchasesService],
 })
 export class OrdersModule {}

@@ -22,6 +22,12 @@ export class SimulatedChargesService {
     return charge;
   }
 
+  /** Aprueba el cobro de esa dirección, como si alguien tocara el botón. Lo usa la demo. */
+  async approve(checkoutUrl: string, now: Date): Promise<void> {
+    const id = new URL(checkoutUrl).pathname.split("/").at(-1) ?? "";
+    await this.decide(id, { status: "approved" }, now);
+  }
+
   async decide(id: string, { status }: SimulatedDecision, now: Date): Promise<void> {
     const decided = await this.database
       .update(simulatedCharges)

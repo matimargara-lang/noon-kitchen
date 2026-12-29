@@ -9,6 +9,7 @@ import { PageTitle } from "../ui/PageTitle.js";
 import { SectionTitle } from "../ui/SectionTitle.js";
 import { enterDemo } from "./demo-api.js";
 import { getLandingPath } from "./landing-path.js";
+import { PhotoCredits } from "./PhotoCredits.js";
 
 interface RoleOption {
   role: DemoRole;
@@ -61,7 +62,8 @@ export function DemoPage() {
       <PageTitle>Probá Noon Kitchen</PageTitle>
       <p className="mt-4 max-w-prose">
         El local es ficticio y no se cobra nada. Entrá sin registrarte y cambiá de rol cuando
-        quieras, sin perder tus pedidos.
+        quieras, sin perder tus pedidos. Una vez por día, la demo vuelve a empezar y se borra lo que
+        cargaste.
       </p>
       <p role="alert" className="mt-4 font-semibold text-danger empty:hidden">
         {problem}
@@ -82,6 +84,7 @@ export function DemoPage() {
           </li>
         ))}
       </ul>
+      <PhotoCredits />
     </>
   );
 }

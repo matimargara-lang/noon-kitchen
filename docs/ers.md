@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.34 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
+**Versión:** 1.35 (29/12/2026) · **App:** — · **Sigue:** fase 3 (Reservas).
 
 Reglas del documento:
 
@@ -97,7 +97,7 @@ flowchart TB
   API --> CA["catalog<br/>platos, menú y stock"]
   API --> RE["reports<br/>ventas, sobrantes y no retirados"]
   API --> DE["demo<br/>accesos, datos ficticios<br/>y bandeja de emails"]
-  DE --> ID & OR & CA
+  DE --> ID & OR & CA & PA
   OR --> CA
   OR --> PA["payments<br/>cobros y reembolsos"]
   OR --> NO["notifications<br/>emails"]
@@ -299,7 +299,7 @@ Solo con el modo demo activado (D-18).
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: cliente y administrador. Mostrador y cocina, con sus pantallas (fase 4) | `demo/access`, `DemoPage` |
-| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | Pendiente (fase 3) | — |
+| RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: hoy se renueva con un comando. Falta que corra sola cada día, al publicar. Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Pendiente (fase 3) | — |
@@ -780,6 +780,8 @@ Cada fase deja algo que funciona; desde la fase 3, también publicado. Los servi
 - **D-44 — Un porcentaje nuevo vale enseguida para todos los días.** Lo ya reservado no cambia: si la web vendió más de lo que ahora le toca, deja de vender ese plato. Alternativa: guardar el porcentaje en cada día al publicar, que obliga a corregir semana por semana cuando hace falta más o menos comida en el mostrador. · RN-18, RF-13
 - **D-45 — En la demo, cada visitante tiene sus propias cuentas, una por rol.** Se crean al tocar el botón, y al cambiar de rol se vuelve a la misma. Alternativa: una cuenta compartida por rol, más simple, pero cada visitante vería y pisaría los pedidos de los demás. · RF-80, RNF-08
 - **D-46 — La demo se prende con `DEMO_MODE`, y apagada no existe.** Sin esa variable, sus rutas no se cargan. La web lee la misma variable al compilarse. Alternativa: cargar siempre las rutas y rechazar los pedidos; un error en ese control dejaría entrar a cualquiera como administrador. · RF-80, RF-85, RNF-03
+- **D-47 — La renovación de la demo borra todo y carga los datos por los mismos servicios que usa la web.** Se vacían todas las tablas menos las que carga una migración: así, una tabla nueva también se vacía sin que nadie se acuerde. Al entrar por los servicios, los datos de ejemplo cumplen las mismas reglas que los reales. Durante unos segundos la demo queda sin menú, y si se corta, se repite. Alternativas: restaurar una copia de la base, más rápida, pero con fechas fijas que vencen; o marcar qué cargó cada visitante, que obliga a los demás módulos a saber que existe la demo. · RF-81, RNF-08
+- **D-48 — En local, la demo se renueva solo a mano.** `pnpm demo:reset` dice qué base va a borrar y pide escribir «borrar». Alternativa: que corra sola también en local, que borraría sin aviso lo que cargó quien programa. · RF-81
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica al terminar la fase 3, con la base en Neon. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
