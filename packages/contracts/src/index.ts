@@ -38,6 +38,8 @@ export {
   type PickupDay,
   type ShopHours,
 } from "./pickup.js";
+export { PICKUP_CODE_CHARACTERS, PICKUP_CODE_LENGTH, pickupCodeSchema } from "./pickup-code.js";
+export { pickupOrderSchema, type Delivery, type PickupOrder } from "./pickup-order.js";
 export {
   checkoutSchema,
   simulatedChargeSchema,
@@ -54,6 +56,7 @@ export {
   purchaseInputSchema,
   type CustomerOrder,
   type OrderInput,
+  type OrderMeal,
   type PendingPurchase,
   type PurchaseDetail,
   type PurchaseInput,

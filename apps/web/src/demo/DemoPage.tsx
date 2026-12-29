@@ -27,6 +27,12 @@ const OPTIONS: RoleOption[] = [
     action: "Entrar como cliente",
   },
   {
+    role: "counter",
+    title: "Mostrador",
+    text: "Buscá el código de un pedido y entregalo. Para tener uno, primero reservá como cliente.",
+    action: "Entrar como mostrador",
+  },
+  {
     role: "admin",
     title: "Administrador",
     text: "Armá el menú de la semana, cargá platos y configurá los turnos del local.",

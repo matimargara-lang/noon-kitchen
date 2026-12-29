@@ -7,7 +7,10 @@ import { PickupSettingsService } from "./pickup-settings/pickup-settings.service
 import { ShopHoursController } from "./pickup-settings/shop-hours.controller.js";
 import { PickupSlotsController } from "./pickup-slots/pickup-slots.controller.js";
 import { PickupSlotsService } from "./pickup-slots/pickup-slots.service.js";
+import { PickupsController } from "./pickups/pickups.controller.js";
+import { PickupsService } from "./pickups/pickups.service.js";
 import { CustomerOrdersService } from "./purchases/customer-orders.service.js";
+import { OrderMealsService } from "./purchases/order-meals.service.js";
 import { PurchasePaymentsService } from "./purchases/purchase-payments.service.js";
 import { PurchasesController } from "./purchases/purchases.controller.js";
 import { PurchasesService } from "./purchases/purchases.service.js";
@@ -20,14 +23,17 @@ import { SettlePurchasesController } from "./purchases/settle-purchases.controll
   controllers: [
     PickupSettingsController,
     PickupSlotsController,
+    PickupsController,
     PurchasesController,
     SettlePurchasesController,
     ShopHoursController,
   ],
   providers: [
     CustomerOrdersService,
+    OrderMealsService,
     PickupSettingsService,
     PickupSlotsService,
+    PickupsService,
     PurchasePaymentsService,
     PurchasesService,
   ],

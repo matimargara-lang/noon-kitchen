@@ -43,15 +43,20 @@ export const orders = pgTable(
       .references(() => purchases.id),
     date: date("date").notNull(),
     pickupTime: shopTime("pickup_time").notNull(),
-    status: text("status", { enum: ["pending_payment", "confirmed", "cancelled"] })
+    status: text("status", { enum: ["pending_payment", "confirmed", "delivered", "cancelled"] })
       .notNull()
       .default("pending_payment"),
     /** Con qué se retira (RN-13). Se da al confirmar. */
     pickupCode: text("pickup_code").unique(),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   },
   (table) => [
     index("orders_purchase_id_index").on(table.purchaseId),
     index("orders_date_index").on(table.date),
+    check(
+      "orders_delivered_check",
+      sql`(${table.status} = 'delivered') = (${table.deliveredAt} is not null)`,
+    ),
   ],
 );
 

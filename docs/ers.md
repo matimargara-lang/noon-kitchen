@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.38 (29/12/2026) · **App:** — · **Sigue:** fase 4 (Operación del local).
+**Versión:** 1.39 (29/12/2026) · **App:** — · **Sigue:** fase 4 (Operación del local).
 
 Reglas del documento:
 
@@ -261,8 +261,8 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-40 | Buscar un pedido por su código. | RN-13 | Pendiente (fase 4) | — |
-| RF-41 | Marcar un pedido como entregado. | RN-14 | Pendiente (fase 4) | — |
+| RF-40 | Buscar un pedido por su código. | RN-13 | Hecho | `pickups`, `pickup-code` |
+| RF-41 | Marcar un pedido como entregado. | RN-14 | En curso: si llega antes de su turno, avisa que se entregue solo si está listo. Controlarlo llega con la cocina (RF-52) | `pickups`, `check-delivery` |
 | RF-42 | Marcar como no retirados, a las 15:00, los pedidos sin entregar. | RN-15 | Pendiente (fase 4) | — |
 | RF-43 | Registrar una venta de mostrador con su medio de pago, que descuenta del stock. | RN-07, RN-17 | Pendiente (fase 4) | — |
 | RF-44 | Rechazar una venta de mostrador que use viandas reservadas. | RN-05 | Pendiente (fase 4) | — |
@@ -298,7 +298,7 @@ Solo con el modo demo activado (D-18).
 
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
-| RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: cliente y administrador. Mostrador y cocina, con sus pantallas (fase 4) | `demo/access`, `DemoPage` |
+| RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | En curso: falta la cocina, que se suma con su pantalla (fase 4) | `demo/access`, `DemoPage` |
 | RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: en localhost se renueva con un comando. La renovación diaria está lista y empieza al publicar (fase 7). Los pedidos listos y entregados llegan con esos estados (fase 4) | `demo-data`, `scheduled-tasks` |
 | RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de su sesión. | RN-23 | Pendiente (fase 5) | — |
@@ -678,14 +678,14 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/pago-simulado/:id` | Aprobar o rechazar un pago de mentira. Ocupa el lugar de la pantalla de Mercado Pago | Cliente | RF-23 | Hecho |
 | `/mis-pedidos` | Pedidos propios con su estado y su código | Cliente | RF-25, RF-26 | Hecho |
 | `/mis-pedidos/:id` | Detalle: código, cambio de turno, cancelación y cambio de plato | Cliente | RF-25, RF-30, RF-33, RF-35 | Pendiente |
-| `/mostrador` | Buscar por código y entregar | Mostrador | RF-40, RF-41 | Pendiente |
+| `/mostrador` | Buscar por código y entregar | Mostrador | RF-40, RF-41 | En curso: falta controlar si está listo (RF-52) |
 | `/mostrador/venta` | Registrar una venta | Mostrador | RF-43, RF-44 | Pendiente |
 | `/cocina` | Producción por plato y turno, y pedidos listos | Cocina | RF-50, RF-51, RF-52 | Pendiente |
 | `/admin/menu` | Menú semanal, precios, stock y platos no disponibles, con los platos y sus etiquetas al lado | Administrador | RF-10, RF-11, RF-12, RF-34 | En curso: falta RF-34 (fase 5) |
 | `/admin/local` | Feriados y días sin atención, cuentas de mostrador y cocina, turnos de retiro y porcentaje del mostrador | Administrador | RF-04, RF-13, RF-14, RF-15, RF-37 | En curso: falta RF-37 (fase 5) |
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Pendiente |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
-| `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | En curso: faltan mostrador y cocina (fase 4) |
+| `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | En curso: falta la cocina (fase 4) |
 | `/demo/pago/:id` | Elegir el pago simulado o Mercado Pago de prueba | Cliente | RF-82 | Pendiente |
 | `/demo/emails` | Bandeja de emails | Todos | RF-83 | Pendiente |
 | `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Hecho |
@@ -730,7 +730,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | 1 | **Base del proyecto:** repositorio, módulos vacíos con sus límites, base, Docker, CI y roles. (RF-03) | La app vacía se levanta en localhost siguiendo el README y cada cambio pasa los controles. | Hecho |
 | 2 | **Acceso y menú:** cuentas, platos, menú semanal, stock y feriados. Emails por consola. (RF-01, RF-02, RF-04, RF-05, RF-10, RF-11, RF-12, RF-14, RF-16, RF-17) | Martín publica una semana y un cliente con cuenta la ve y la filtra. | Hecho |
 | 3 | **Reservas:** compra, turnos, códigos y pagos simulados, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia. | Hecho |
-| 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Pendiente |
+| 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | En curso |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Pendiente |
 | 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |
 | 7 | **Reportes, cierre y publicación:** reportes, revisión de los RNF, publicación en Vercel y Neon, y README con el problema, la arquitectura, las decisiones y capturas. (RF-70, RF-71, RF-72, RF-73) | Se cumplen los ocho RNF y la demo se recorre completa con los cuatro roles en una dirección pública. | Pendiente |
@@ -790,6 +790,8 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 - **D-51 — Los intentos se cuentan en PostgreSQL.** Better Auth guarda cuántas veces se llamó a cada ruta desde cada dirección: 3 inicios de sesión cada 10 segundos. En la demo, además, se crean hasta 20 cuentas por minuto entre todos los visitantes. Alternativas: contar en memoria, que en Vercel da una cuenta distinta en cada copia de la aplicación; o Redis, más rápido, pero otro servicio para mantener. · RF-02, RF-80, RNF-03
 - **D-52 — Las tareas publicadas las dispara Vercel Schedules.** Llama a `/api/tasks/…` con la clave `CRON_SECRET`; sin ella no pasa nadie, ni el administrador. Una tarea que llega dos veces no rompe nada: la renovación espera su turno. También está en beta, y se cambia sin tocar el código. Alternativas: GitHub Actions, que era el plan y se apaga a los 60 días sin actividad en el repositorio; o los Cron Jobs de Vercel, que en el plan gratis corren una vez por día. · RF-27, RF-81, RNF-08
 - **D-53 — Se publica solo `main`, y las tablas se actualizan al compilar.** Así nadie se conecta a la base publicada desde su computadora ni se olvida una migración. Si la migración falla, sigue en pie la versión anterior; por eso una migración no puede romper el código que ya está publicado. Las otras ramas no se publican, porque usarían la misma base. Alternativas: correr las migraciones a mano, o una base por rama, que se justifica con más gente en el proyecto. · RNF-06
+- **D-54 — La API decide si un pedido se puede entregar, y dice por qué no.** Una función recibe el pedido y la hora, y la usan la búsqueda y la entrega, así no pueden contradecirse. Al entregar se bloquea el pedido y se vuelve a controlar: el mismo código no sirve dos veces, ni a la vez (probado). Alternativa: que lo decida la pantalla, que depende de la hora de esa computadora y se puede saltear. · RF-40, RF-41, RN-14, RN-15
+- **D-55 — El mostrador ve qué lleva el pedido, pero no de quién es.** Para retirar alcanza con el código (RN-13), y así `orders` no depende de `identity`. Alternativa: mostrar el nombre, que ayuda a detectar un código ajeno pero expone un dato que ninguna regla pide. · RF-40, RNF-03
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica con la aplicación terminada, en la fase 7, con la base en Neon. Publicar al terminar la fase 3 habría detectado antes los problemas de Vercel, pero mostraría una aplicación a medias; para bajar ese riesgo, la publicación ya está preparada y se probó compilarla. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3

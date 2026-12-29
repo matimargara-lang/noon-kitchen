@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Route, Routes, ScrollRestoration } from "react-router";
+import { CounterPage } from "./counter/CounterPage.js";
 import { ConcurrencyPage } from "./demo/ConcurrencyPage.js";
 import { DemoBanner } from "./demo/DemoBanner.js";
 import { DemoPage } from "./demo/DemoPage.js";
@@ -69,6 +70,14 @@ export function App() {
               element={
                 <RequireRole role="customer">
                   <SimulatedPaymentPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/mostrador"
+              element={
+                <RequireRole role="counter">
+                  <CounterPage />
                 </RequireRole>
               }
             />

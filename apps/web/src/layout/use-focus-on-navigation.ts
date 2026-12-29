@@ -12,6 +12,8 @@ export function useFocusOnNavigation(mainRef: RefObject<HTMLElement | null>): vo
   useEffect(() => {
     if (lastPathname.current === pathname) return;
     lastPathname.current = pathname;
+    // Una pantalla con un campo principal, como la del mostrador, ya puso el foco ahí.
+    if (mainRef.current?.contains(document.activeElement)) return;
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname, mainRef]);
 }

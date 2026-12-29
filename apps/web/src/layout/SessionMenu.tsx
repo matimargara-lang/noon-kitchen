@@ -37,7 +37,7 @@ export function SessionMenu() {
           Mis pedidos
         </NavLink>
       )}
-      <span className="max-w-full truncate px-3 py-2 text-page/80 xl:max-w-40">
+      <span className="max-w-full truncate px-3 py-2 text-page/80 xl:max-w-48">
         {session.user.name}
       </span>
       <button type="button" onClick={() => void handleSignOut()} className={BAR_ITEM_STYLE}>

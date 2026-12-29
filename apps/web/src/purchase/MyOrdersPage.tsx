@@ -64,7 +64,10 @@ function OrderGroups({ orders }: { orders: CustomerOrder[] }) {
                 <span className="font-semibold first-letter:uppercase">
                   {formatLongDate(order.date)}
                 </span>
-                <span className="text-muted">{describeMeals(countMeals(order.meals))}</span>
+                <span className="text-muted">
+                  {describeMeals(countMeals(order.meals))}
+                  {order.status === "delivered" && ", entregado"}
+                </span>
               </li>
             ))}
           </ul>

@@ -17,7 +17,7 @@ export class UserError extends Error {
 }
 
 interface SendOptions {
-  method: "POST" | "PUT" | "DELETE";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
   body?: object;
   /** Mensajes propios de este pedido, según el código de la respuesta. */
@@ -29,7 +29,7 @@ export async function sendJson(options: SendOptions): Promise<void> {
   await send(options);
 }
 
-/** Como `sendJson`, para los cambios que devuelven algo. */
+/** Como `sendJson`, para lo que devuelve algo: un cambio, o una búsqueda que puede no encontrar nada. */
 export async function sendAndRead<Data>(
   options: SendOptions,
   schema: z.ZodType<Data>,
@@ -44,7 +44,8 @@ async function send({ method, path, body, messages }: SendOptions): Promise<Resp
     response = await fetch(`/api/${path}`, {
       method,
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body ?? {}),
+      // `fetch` no admite que un GET lleve datos.
+      body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
     });
   } catch (error: unknown) {
     throw new UserError(CONNECTION_PROBLEM, { cause: error });
