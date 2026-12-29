@@ -11,7 +11,7 @@ export function Footer() {
         <Logo />
         <div>
           <h2 className={TITLE_STYLE}>El local</h2>
-          <p className={TEXT_STYLE}>San Nicolás, Buenos Aires</p>
+          <p className={TEXT_STYLE}>Córdoba, Argentina</p>
         </div>
         <div>
           <h2 className={TITLE_STYLE}>Retiros</h2>
@@ -19,7 +19,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className={TITLE_STYLE}>Contacto</h2>
-          <p className={TEXT_STYLE}>hola@noon.example</p>
+          <p className={TEXT_STYLE}>martin@noonkitchen.example</p>
         </div>
       </div>
     </footer>
