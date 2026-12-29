@@ -13,6 +13,8 @@ interface DeliverableOrder {
   /** Hasta qué hora se retira ese día. */
   closesAt: string;
   deliveredAt: Date | null;
+  /** Si le falta un plato y el cliente todavía no eligió qué hacer. */
+  isMissingMeals: boolean;
 }
 
 interface DeliveryMoment {
@@ -26,7 +28,7 @@ export function checkDelivery(
   order: DeliverableOrder,
   { now, ignoresHours }: DeliveryMoment,
 ): Delivery {
-  const { status, date, pickupTime, closesAt, deliveredAt } = order;
+  const { status, date, pickupTime, closesAt, deliveredAt, isMissingMeals } = order;
   const today = getShopDate(now);
   const time = getShopTime(now);
 
@@ -34,7 +36,8 @@ export function checkDelivery(
     const day = formatLongDate(getShopDate(deliveredAt));
     return blocked(`Ya se entregó el ${day} a las ${getShopTime(deliveredAt)}.`);
   }
-  if (status === "pending_payment" || status === "cancelled") {
+  if (status === "cancelled") return blocked("Este pedido se canceló.");
+  if (status === "pending_payment") {
     return blocked("Este pedido no está confirmado.");
   }
 
@@ -45,6 +48,12 @@ export function checkDelivery(
     if (isOver || status === "not_picked_up") {
       return blocked(`Se podía retirar hasta el ${formatLongDate(date)} a las ${closesAt}.`);
     }
+  }
+
+  if (isMissingMeals) {
+    return blocked(
+      "Falta un plato y el cliente no eligió qué hacer. Puede elegirlo ahora en «Mis pedidos».",
+    );
   }
 
   const isEarly = date > today || (date === today && time < pickupTime);

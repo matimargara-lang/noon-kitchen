@@ -49,6 +49,17 @@ export class DemoAccessService {
     return this.guestAccounts.signIn(userId);
   }
 
+  /** Todas las cuentas de quien usa la demo. Si se registró en vez de elegir un rol, solo la suya. */
+  async findAccountsOf(userId: string): Promise<string[]> {
+    const visitorId = await this.findVisitorId(userId);
+    if (visitorId === null) return [userId];
+    const accounts = await this.database
+      .select({ userId: demoAccounts.userId })
+      .from(demoAccounts)
+      .where(eq(demoAccounts.visitorId, visitorId));
+    return accounts.map((account) => account.userId);
+  }
+
   private async findVisitorId(userId: string | null): Promise<string | null> {
     if (userId === null) return null;
     const [account] = await this.database

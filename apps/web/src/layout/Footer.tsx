@@ -10,7 +10,7 @@ export function Footer() {
   const { hours } = useShopHours();
 
   return (
-    <footer id="local" className="bg-ink text-page">
+    <footer className="bg-ink text-page">
       <div className="mx-auto flex w-[min(72.5rem,91%)] flex-wrap items-start justify-between gap-x-12 gap-y-8 py-14">
         <Logo />
         <div>

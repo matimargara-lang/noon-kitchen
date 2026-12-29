@@ -1,6 +1,6 @@
 import { getMondayOf, getServiceDays, type MenuDay } from "@noon-kitchen/contracts";
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, gte, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { DATABASE, type Database } from "../../../shared/database/index.js";
 import { ClosedDaysService } from "../closed-days/closed-days.service.js";
 import { DishesService } from "../dishes/dishes.service.js";
@@ -30,7 +30,10 @@ export class PublicMenuService {
 
     const menuIds = menus.map((menu) => menu.id);
     const [items, dishes, closedDays, settings] = await Promise.all([
-      this.database.select().from(dailyDishes).where(inArray(dailyDishes.menuId, menuIds)),
+      this.database
+        .select()
+        .from(dailyDishes)
+        .where(and(inArray(dailyDishes.menuId, menuIds), eq(dailyDishes.isAvailable, true))),
       this.dishesService.list(),
       this.closedDaysService.findAll(),
       this.stockSettingsService.find(),

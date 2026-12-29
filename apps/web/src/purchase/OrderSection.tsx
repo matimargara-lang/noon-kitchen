@@ -46,13 +46,15 @@ export function OrderSection(props: OrderSectionProps) {
           </li>
         ))}
       </ul>
-      <SlotPicker
-        date={order.date}
-        pickupDay={pickupDay}
-        name={slotName}
-        hasError={hasSlotError}
-        onChange={onSlotChange}
-      />
+      <div className="mt-6">
+        <SlotPicker
+          date={order.date}
+          pickupDay={pickupDay}
+          name={slotName}
+          hasError={hasSlotError}
+          onChange={onSlotChange}
+        />
+      </div>
     </section>
   );
 }

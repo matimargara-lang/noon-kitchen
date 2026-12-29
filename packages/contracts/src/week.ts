@@ -4,7 +4,8 @@ const SERVICE_DAYS = 5;
 const MONDAY = 1;
 const FRIDAY = 5;
 const DAYS_IN_WEEK = 7;
-const SHOP_TIME_ZONE = "America/Argentina/Buenos_Aires";
+/** Dónde está el local: sus fechas y sus horas son siempre las de ahí. */
+export const SHOP_TIME_ZONE = "America/Argentina/Buenos_Aires";
 
 /** Lunes que identifica a una semana, como `2027-01-04`. */
 export const mondaySchema = z.iso

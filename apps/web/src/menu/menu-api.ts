@@ -1,5 +1,6 @@
 import {
   addDays,
+  affectedOrdersSchema,
   weeklyMenuSchema,
   type ClosedDay,
   type MenuInput,
@@ -30,6 +31,17 @@ export async function fetchWeek(monday: string, signal?: AbortSignal): Promise<W
 
 export async function saveMenu(monday: string, input: MenuInput): Promise<void> {
   await sendJson({ method: "PUT", path: `menus/${monday}`, body: input });
+}
+
+/** Cuántos pedidos sin terminar llevan un plato de un día. */
+export async function countOrdersWith(dailyDishId: string, signal?: AbortSignal): Promise<number> {
+  const path = `unavailable-dishes/${dailyDishId}/affected-orders`;
+  return (await fetchJson(path, affectedOrdersSchema, signal)).orderCount;
+}
+
+/** Avisa que un plato no se va a poder preparar ese día. No se puede deshacer. */
+export async function markUnavailable(dailyDishId: string): Promise<void> {
+  await sendJson({ method: "PUT", path: `unavailable-dishes/${dailyDishId}` });
 }
 
 export async function publishMenu(monday: string): Promise<void> {

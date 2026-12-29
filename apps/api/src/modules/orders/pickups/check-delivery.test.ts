@@ -7,6 +7,7 @@ const ORDER = {
   pickupTime: "13:00",
   closesAt: "15:00",
   deliveredAt: null,
+  isMissingMeals: false,
 } as const;
 
 /** Ese lunes, a esa hora del local. */
@@ -70,8 +71,15 @@ it("dice cuándo se entregó uno que ya se llevaron, también en la demo", () =>
 it("no se entrega un pedido cancelado", () => {
   expect(checkDelivery({ ...ORDER, status: "cancelled" }, inDemo("13:00"))).toEqual({
     status: "blocked",
-    reason: "Este pedido no está confirmado.",
+    reason: "Este pedido se canceló.",
   });
+});
+
+it("no se entrega si falta un plato y el cliente no eligió, tampoco en la demo", () => {
+  const incomplete = { ...ORDER, isMissingMeals: true };
+
+  expect(checkDelivery(incomplete, inShop("13:00"))).toMatchObject({ status: "blocked" });
+  expect(checkDelivery(incomplete, inDemo("22:00"))).toMatchObject({ status: "blocked" });
 });
 
 it("en la demo se entrega fuera de hora y cualquier día", () => {

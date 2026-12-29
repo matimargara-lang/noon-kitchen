@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   index,
@@ -33,6 +34,8 @@ export const dailyDishes = pgTable(
     date: date("date").notNull(),
     price: numeric("price", { precision: 10, scale: 2 }).notNull(),
     stock: integer("stock").notNull(),
+    /** `false` si el local avisó que ese día no lo puede preparar: ya no se ofrece (RF-34). */
+    isAvailable: boolean("is_available").notNull().default(true),
   },
   (table) => [
     unique("daily_dishes_date_dish_unique").on(table.date, table.dishId),

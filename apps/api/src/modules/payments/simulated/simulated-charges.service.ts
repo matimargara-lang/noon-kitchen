@@ -24,8 +24,15 @@ export class SimulatedChargesService {
 
   /** Aprueba el cobro de esa dirección, como si alguien tocara el botón. Lo usa la demo. */
   async approve(checkoutUrl: string, now: Date): Promise<void> {
-    const id = new URL(checkoutUrl).pathname.split("/").at(-1) ?? "";
-    await this.decide(id, { status: "approved" }, now);
+    await this.decide(toChargeId(checkoutUrl), { status: "approved" }, now);
+  }
+
+  /** El próximo reembolso de ese cobro va a fallar, y el siguiente no. Lo usa la demo. */
+  async rejectNextRefund(checkoutUrl: string): Promise<void> {
+    await this.database
+      .update(simulatedCharges)
+      .set({ rejectsNextRefund: true })
+      .where(eq(simulatedCharges.id, toChargeId(checkoutUrl)));
   }
 
   async decide(id: string, { status }: SimulatedDecision, now: Date): Promise<void> {
@@ -36,4 +43,8 @@ export class SimulatedChargesService {
       .returning({ id: simulatedCharges.id });
     if (decided.length === 0) throw new ConflictException("Este pago ya se resolvió.");
   }
+}
+
+function toChargeId(checkoutUrl: string): string {
+  return new URL(checkoutUrl).pathname.split("/").at(-1) ?? "";
 }

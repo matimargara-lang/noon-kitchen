@@ -6,6 +6,9 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.43 | 29/12/2026 | Termina la fase 5: reembolsos fallidos, recordatorios, platos no disponibles, días con pedidos que el local no abre y la bandeja de emails de la demo (RF-31, RF-34 a RF-38, RF-60 a RF-62 y RF-83). Se suman D-63 a D-70. `orders` pasa a usar `identity`, y `notifications` tiene su primera tabla. La línea de pedido ya no guarda a cuál reemplaza: no hacía falta. `/mis-pedidos/:id` no se hace, porque todo se resuelve en la lista. |
+| 1.42 | 29/12/2026 | El cliente cambia el turno de un pedido hasta las 11:00 del mismo día (RF-33). Se suma D-62. El cambio va en la lista de pedidos y no en el detalle. |
+| 1.41 | 29/12/2026 | Empieza la fase 5: el cliente cancela un pedido hasta las 11:00 del mismo día y se le devuelve solo ese (RF-30, RF-32 y parte de RF-31). Se suma D-61. La cancelación va en la lista de pedidos y no en el detalle. |
 | 1.40 | 29/12/2026 | Termina la fase 4: la cocina ve qué preparar y marca los pedidos listos, los que nadie retira se marcan solos y el mostrador registra ventas con el mismo stock que la web (RF-42 a RF-44 y RF-50 a RF-52). La demo suma la cocina y entrega a cualquier hora. Se agregan D-56 a D-60 y P-18; D-39 pasa a contar también lo vendido. |
 | 1.39 | 29/12/2026 | Empieza la fase 4: el mostrador busca un pedido por su código y lo entrega (RF-40 y RF-41, sin el control de «listo»). La demo suma ese rol. Se agregan D-54 y D-55. |
 | 1.38 | 29/12/2026 | Se publica con la aplicación terminada, en la fase 7, y no al cerrar la fase 3 (D-17). La fase 3 queda hecha. D-27 pasa al historial: la había reemplazado D-39. |

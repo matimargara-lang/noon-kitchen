@@ -10,10 +10,13 @@ interface DraftItemCardProps {
   errors: DraftItemErrors;
   onChange: (item: DraftItem) => void;
   onRemove: () => void;
+  /** Avisa que no se va a poder preparar. `null` si todavía no lo pudo reservar nadie. */
+  onMarkUnavailable: (() => void) | null;
 }
 
 /** Un plato de un día, con su precio y su stock. En una columna angosta los campos van abajo. */
-export function DraftItemCard({ item, dish, errors, onChange, onRemove }: DraftItemCardProps) {
+export function DraftItemCard(props: DraftItemCardProps) {
+  const { item, dish, errors, onChange, onRemove, onMarkUnavailable } = props;
   const name = dish?.name ?? "Plato desconocido";
 
   return (
@@ -44,6 +47,17 @@ export function DraftItemCard({ item, dish, errors, onChange, onRemove }: DraftI
           onChange={(stock) => onChange({ ...item, stock })}
         />
       </div>
+      {onMarkUnavailable && (
+        <div className="col-span-full text-sm">
+          <Button
+            variant="text"
+            onClick={onMarkUnavailable}
+            aria-label={`Marcar ${name} como no disponible`}
+          >
+            Marcar no disponible
+          </Button>
+        </div>
+      )}
       <div className="col-start-2 row-start-1 -mr-2 @md:col-start-3 @md:pt-6">
         <Button variant="icon" onClick={onRemove} aria-label={`Sacar ${name}`}>
           <svg

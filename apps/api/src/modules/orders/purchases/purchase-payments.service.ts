@@ -3,7 +3,7 @@ import { ConflictException, Inject, Injectable, Logger, NotFoundException } from
 import { and, eq, lte, or, type SQL } from "drizzle-orm";
 import { readEnv } from "../../../shared/config/env.js";
 import { DATABASE, type Database, type Transaction } from "../../../shared/database/index.js";
-import { PaymentsService, type PaymentOutcome } from "../../payments/index.js";
+import { PaymentsService, RefundsService, type PaymentOutcome } from "../../payments/index.js";
 import { createPickupCode } from "./pickup-code.js";
 import { orders, purchases } from "./purchases.schema.js";
 
@@ -21,6 +21,7 @@ export class PurchasePaymentsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly paymentsService: PaymentsService,
+    private readonly refundsService: RefundsService,
   ) {}
 
   /** Devuelve dónde se paga una compra propia que no venció (RF-23). */
@@ -76,7 +77,7 @@ export class PurchasePaymentsService {
       }
       return decision === "refunded";
     });
-    if (hasRefund) await this.paymentsService.sendRefunds();
+    if (hasRefund) await this.refundsService.sendPending();
   }
 
   /**
@@ -114,7 +115,7 @@ export class PurchasePaymentsService {
         this.logger.error(`No se pudo poner al día la compra ${id}.`, error);
       }
     }
-    await this.paymentsService.sendRefunds();
+    await this.refundsService.sendPending();
   }
 
   private async settleUnpaid(condition: SQL | undefined, now: Date): Promise<void> {
@@ -139,7 +140,7 @@ export class PurchasePaymentsService {
       await this.confirm(transaction, purchase.id);
       return "confirmed";
     }
-    await this.paymentsService.requestRefund(transaction, outcome.paymentId);
+    await this.refundsService.requestForPayment(transaction, outcome.paymentId);
     return "refunded";
   }
 

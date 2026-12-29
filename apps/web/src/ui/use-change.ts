@@ -9,6 +9,8 @@ interface Change {
   isBusy: boolean;
   /** Hace un cambio y avisa cómo salió. Devuelve si salió bien. */
   apply: (change: () => Promise<void>, doneNotice: string) => Promise<boolean>;
+  /** Olvida cómo salió el último cambio, por ejemplo al empezar otro. */
+  clear: () => void;
 }
 
 /** Hace cambios de a uno y cuenta el resultado. */
@@ -17,9 +19,13 @@ export function useChange(): Change {
   const [problem, setProblem] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
-  async function apply(change: () => Promise<void>, doneNotice: string): Promise<boolean> {
+  function clear(): void {
     setNotice(null);
     setProblem(null);
+  }
+
+  async function apply(change: () => Promise<void>, doneNotice: string): Promise<boolean> {
+    clear();
     setIsBusy(true);
     try {
       await change();
@@ -34,5 +40,5 @@ export function useChange(): Change {
     }
   }
 
-  return { notice, problem, isBusy, apply };
+  return { notice, problem, isBusy, apply, clear };
 }

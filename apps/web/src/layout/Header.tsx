@@ -1,7 +1,8 @@
-import { useId, type MouseEvent } from "react";
+import { useId } from "react";
 import { Link } from "react-router";
 import { CartLink } from "../purchase/CartLink.js";
 import { useSession } from "../session/session-context.js";
+import { closeAfterNavigating } from "./close-after-navigating.js";
 import { Logo } from "./Logo.js";
 import { SectionLinks } from "./SectionLinks.js";
 import { SessionMenu } from "./SessionMenu.js";
@@ -26,14 +27,14 @@ export function Header() {
         <Link to="/" viewTransition className="shrink-0 rounded-xl">
           <Logo />
         </Link>
-        <div className="ml-auto xl:order-last xl:ml-0">
+        <div className="ml-auto lg:order-last lg:ml-0">
           <CartLink />
         </div>
         <button
           type="button"
           popoverTarget={panelId}
           aria-label="Más opciones"
-          className="grid size-11 place-items-center rounded-2xl hover:bg-tray-light xl:hidden"
+          className="grid size-11 place-items-center rounded-2xl hover:bg-tray-light lg:hidden"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 stroke-current stroke-2">
             <path d="M4 8h16M4 16h16" strokeLinecap="round" />
@@ -44,20 +45,17 @@ export function Header() {
           id={panelId}
           popover="auto"
           onClick={closeAfterNavigating}
-          className="fixed inset-x-[4.5%] top-22 w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex xl:static xl:flex xl:flex-1 xl:flex-row xl:items-center xl:overflow-visible xl:p-0 xl:shadow-none"
+          className="below-button fixed inset-x-[4.5%] w-auto flex-col rounded-3xl bg-tray p-3 text-page shadow-xl open:flex lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:overflow-visible lg:p-0 lg:shadow-none"
         >
-          <nav aria-label="Principal" className="flex flex-col xl:mx-auto xl:flex-row">
+          <nav aria-label="Principal" className="flex flex-col lg:mx-auto lg:flex-row">
             {staffLinks ? <StaffLinks links={staffLinks} /> : <SectionLinks />}
           </nav>
-          <SessionMenu />
+          {/* La línea separa la cuenta de las secciones cuando están una debajo de la otra. */}
+          <div className="mt-2 flex flex-col border-t border-page/20 pt-2 empty:hidden lg:mt-0 lg:border-0 lg:pt-0">
+            <SessionMenu />
+          </div>
         </div>
       </div>
     </header>
   );
-}
-
-function closeAfterNavigating(event: MouseEvent<HTMLElement>): void {
-  if (event.target instanceof Element && event.target.closest("a")) {
-    event.currentTarget.hidePopover();
-  }
 }

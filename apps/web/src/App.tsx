@@ -5,6 +5,7 @@ import { SalePage } from "./counter/SalePage.js";
 import { ConcurrencyPage } from "./demo/ConcurrencyPage.js";
 import { DemoBanner } from "./demo/DemoBanner.js";
 import { DemoPage } from "./demo/DemoPage.js";
+import { EmailsPage } from "./demo/EmailsPage.js";
 import { IS_DEMO } from "./demo/is-demo.js";
 import { HomePage } from "./home/HomePage.js";
 import { KitchenPage } from "./kitchen/KitchenPage.js";
@@ -20,6 +21,7 @@ import { NewPasswordPage } from "./session/NewPasswordPage.js";
 import { MyOrdersPage } from "./purchase/MyOrdersPage.js";
 import { PurchasePage } from "./purchase/PurchasePage.js";
 import { PurchaseStatusPage } from "./purchase/PurchaseStatusPage.js";
+import { RefundsPage } from "./refunds/RefundsPage.js";
 import { SimulatedPaymentPage } from "./simulated-payment/SimulatedPaymentPage.js";
 import { RequireRole } from "./session/RequireRole.js";
 import { SignInPage } from "./session/SignInPage.js";
@@ -47,6 +49,7 @@ export function App() {
           <Route element={<PageLayout />}>
             {IS_DEMO && <Route path="/demo" element={<DemoPage />} />}
             {IS_DEMO && <Route path="/demo/concurrencia" element={<ConcurrencyPage />} />}
+            {IS_DEMO && <Route path="/demo/emails" element={<EmailsPage />} />}
             <Route path="/ingresar" element={<SignInPage />} />
             <Route path="/crear-cuenta" element={<SignUpPage />} />
             <Route path="/recuperar" element={<ForgotPasswordPage />} />
@@ -80,6 +83,14 @@ export function App() {
               element={
                 <RequireRole role="counter">
                   <CounterPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/admin/reembolsos"
+              element={
+                <RequireRole role="admin">
+                  <RefundsPage />
                 </RequireRole>
               }
             />

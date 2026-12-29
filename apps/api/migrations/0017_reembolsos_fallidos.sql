@@ -1,0 +1,1 @@
+ALTER TABLE "simulated_charges" ADD COLUMN "rejects_next_refund" boolean DEFAULT false NOT NULL;

@@ -36,7 +36,7 @@ export interface TestApp {
   runTask: (path: string) => Promise<Response>;
   /** Un servicio de la aplicación, para probarlo sin pasar por la red. */
   get: <Service>(token: Type<Service> | symbol) => Service;
-  /** Los emails que se habrían enviado. */
+  /** Los emails que se habrían enviado. En la demo queda vacío: van a su bandeja. */
   sentEmails: Email[];
   cookieOf: (response: Response) => string;
   adminCookie: string;
@@ -62,9 +62,8 @@ export async function startTestApp(
   };
   const builder = Test.createTestingModule({
     imports: [AppModule.register({ DEMO_MODE: isDemo })],
-  })
-    .overrideProvider(EMAIL_SENDER)
-    .useValue(emailSender);
+  });
+  if (!isDemo) builder.overrideProvider(EMAIL_SENDER).useValue(emailSender);
   if (keepsPickupHours) builder.overrideProvider(IGNORES_PICKUP_HOURS).useValue(false);
   const testingModule = await builder.compile();
   const app = testingModule.createNestApplication<NestExpressApplication>();

@@ -1,3 +1,4 @@
+import { getTotal } from "@noon-kitchen/contracts";
 import { Inject, Injectable } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
 import { readEnv } from "../../../shared/config/env.js";
@@ -8,7 +9,7 @@ import type {
   PaymentGateway,
   RefundRequest,
 } from "../gateway/payment-gateway.js";
-import { simulatedCharges } from "./simulated-charges.schema.js";
+import { simulatedCharges, simulatedRefunds } from "./simulated-charges.schema.js";
 
 /** Adapter que cobra de mentira: quien paga elige en una pantalla cómo sale (D-14). */
 @Injectable()
@@ -38,12 +39,41 @@ export class SimulatedPaymentGateway implements PaymentGateway {
     return null;
   }
 
-  async refund({ externalId }: RefundRequest): Promise<void> {
-    const refunded = await this.database
+  /** Como un proveedor real, no devuelve dos veces el mismo pedido ni más de lo que cobró. */
+  async refund({ reference, externalId, amount }: RefundRequest): Promise<void> {
+    if (await this.takeRejection(externalId)) throw new Error("No hay saldo para devolver.");
+    await this.database.transaction(async (transaction) => {
+      const [charge] = await transaction
+        .select({ amount: simulatedCharges.amount })
+        .from(simulatedCharges)
+        .where(and(eq(simulatedCharges.id, externalId), eq(simulatedCharges.status, "approved")))
+        .for("update");
+      if (!charge) throw new Error("No hay un cobro aprobado para devolver.");
+
+      const previous = await transaction
+        .select()
+        .from(simulatedRefunds)
+        .where(eq(simulatedRefunds.chargeId, externalId));
+      if (previous.some((refund) => refund.reference === reference)) return;
+
+      const amounts = [...previous.map((refund) => refund.amount), amount];
+      const refunded = getTotal(amounts.map((price) => ({ price, quantity: 1 })));
+      if (Number(refunded) > Number(charge.amount)) {
+        throw new Error("No se puede devolver más de lo que se cobró.");
+      }
+      await transaction
+        .insert(simulatedRefunds)
+        .values({ reference, chargeId: externalId, amount });
+    });
+  }
+
+  /** Si este reembolso tiene que fallar. Gasta la marca: el próximo intento sale bien. */
+  private async takeRejection(chargeId: string): Promise<boolean> {
+    const marked = await this.database
       .update(simulatedCharges)
-      .set({ refundedAt: new Date() })
-      .where(and(eq(simulatedCharges.id, externalId), eq(simulatedCharges.status, "approved")))
+      .set({ rejectsNextRefund: false })
+      .where(and(eq(simulatedCharges.id, chargeId), eq(simulatedCharges.rejectsNextRefund, true)))
       .returning({ id: simulatedCharges.id });
-    if (refunded.length === 0) throw new Error("No hay un cobro aprobado para devolver.");
+    return marked.length > 0;
   }
 }

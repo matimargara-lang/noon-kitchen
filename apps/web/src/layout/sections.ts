@@ -2,7 +2,6 @@
 export const SECTIONS = [
   { id: "menu", label: "Menú semanal" },
   { id: "como-funciona", label: "Cómo funciona" },
-  { id: "local", label: "El local" },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]["id"];

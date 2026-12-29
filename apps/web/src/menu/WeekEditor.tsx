@@ -8,6 +8,7 @@ import { UnsavedChangesWarning } from "../ui/UnsavedChangesWarning.js";
 import { DayColumn } from "./DayColumn.js";
 import { DayTabs } from "./DayTabs.js";
 import { DishPicker } from "./DishPicker.js";
+import { UnavailableDishDialog, type UnavailableDish } from "./UnavailableDishDialog.js";
 import { publishMenu, saveMenu, type WeekData } from "./menu-api.js";
 import { describeMissingDays, getStartingDate, toWeekDays } from "./week-days.js";
 import {
@@ -36,6 +37,7 @@ interface WeekEditorProps {
 export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   const { menu, previousMenu, closedDays } = week;
   const formRef = useRef<HTMLFormElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState(() => toDraft(menu));
   const [hasChanges, setHasChanges] = useState(false);
   /** Los errores se muestran después de intentar guardar, y se van a medida que se corrigen. */
@@ -45,6 +47,8 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   const [sending, setSending] = useState<"save" | "publish" | null>(null);
   /** Día para el que se están eligiendo platos, o `null` si la ventana está cerrada. */
   const [pickingDate, setPickingDate] = useState<string | null>(null);
+  /** Plato que se está por marcar como no disponible. */
+  const [unavailableDish, setUnavailableDish] = useState<UnavailableDish | null>(null);
 
   const today = getShopDate(new Date());
   const editableItems = draft.filter((item) => item.date >= today);
@@ -55,6 +59,7 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
   const [selectedDate, setSelectedDate] = useState(() => getStartingDate(days));
 
   const isPublished = menu.publishedAt !== null;
+  const publishedItems = new Map(isPublished ? menu.items.map((item) => [keyOf(item), item]) : []);
   const isOver = getDaysLeft(menu.monday, today).length === 0;
   const isSending = sending !== null;
 
@@ -182,6 +187,7 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
                 day={day}
                 dishes={dishes}
                 errors={errors}
+                publishedItems={publishedItems}
                 onAdd={findDishesToAdd(day.date).length > 0 ? () => setPickingDate(day.date) : null}
                 onChange={(changed) =>
                   changeDraft(
@@ -191,13 +197,14 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
                 onRemove={(removed) =>
                   changeDraft(draft.filter((item) => keyOf(item) !== keyOf(removed)))
                 }
+                onMarkUnavailable={setUnavailableDish}
               />
             </div>
           ))}
         </div>
         {!isOver && (
           <div className="sticky bottom-0 mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-rule bg-page py-3">
-            <div className="font-semibold">
+            <div ref={messagesRef} tabIndex={-1} className="font-semibold">
               <p role="alert" className="text-danger empty:hidden">
                 {problem}
               </p>
@@ -236,6 +243,20 @@ export function WeekEditor({ week, dishes, onSaved }: WeekEditorProps) {
           dishes={findDishesToAdd(pickingDate)}
           onAdd={(dishIds) => handleAdd(pickingDate, dishIds)}
           onCancel={() => setPickingDate(null)}
+        />
+      )}
+      {unavailableDish && (
+        <UnavailableDishDialog
+          dish={unavailableDish}
+          onMarked={async (doneNotice) => {
+            setUnavailableDish(null);
+            setProblem(null);
+            setNotice(doneNotice);
+            await onSaved();
+            // El botón que abrió la ventana ya no está: el foco pasa al aviso.
+            messagesRef.current?.focus();
+          }}
+          onClose={() => setUnavailableDish(null)}
         />
       )}
     </>

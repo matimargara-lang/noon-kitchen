@@ -35,6 +35,7 @@ export class MenusService {
         dishId: dailyDishes.dishId,
         price: dailyDishes.price,
         stock: dailyDishes.stock,
+        isAvailable: dailyDishes.isAvailable,
       })
       .from(dailyDishes)
       .innerJoin(dishes, eq(dishes.id, dailyDishes.dishId))

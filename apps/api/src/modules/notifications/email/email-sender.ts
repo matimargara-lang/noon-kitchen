@@ -11,3 +11,9 @@ export interface EmailSender {
 
 /** Token para pedirle a NestJS el que envía los emails. */
 export const EMAIL_SENDER = Symbol("EMAIL_SENDER");
+
+/**
+ * Token para poner otro en su lugar. En el local nadie lo define; la demo pone el suyo, que guarda
+ * los emails en una bandeja en vez de enviarlos (RF-83).
+ */
+export const EMAIL_SENDER_REPLACEMENT = Symbol("EMAIL_SENDER_REPLACEMENT");

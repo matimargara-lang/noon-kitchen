@@ -1,4 +1,5 @@
 export { newAccountSchema, type NewAccount } from "./account.js";
+export { affectedOrdersSchema, type AffectedOrders } from "./affected-orders.js";
 export {
   closedDayInputSchema,
   closedDaySchema,
@@ -8,9 +9,11 @@ export {
 export {
   concurrencyResultSchema,
   DEMO_ROLES,
+  demoEmailSchema,
   demoEntrySchema,
   type ConcurrencyAttempt,
   type ConcurrencyResult,
+  type DemoEmail,
   type DemoEntry,
   type DemoRole,
 } from "./demo.js";
@@ -25,6 +28,7 @@ export {
   type Tag,
 } from "./dish.js";
 export { dishPhotoSchema, MAX_PHOTO_KB } from "./dish-photo.js";
+export { formatPrice } from "./format-price.js";
 export { healthStatusSchema, type HealthStatus } from "./health.js";
 export {
   counterMenuSchema,
@@ -37,6 +41,7 @@ export {
   type CounterSaleInput,
   type PaymentMethod,
 } from "./counter-sale.js";
+export { failedRefundSchema, type FailedRefund } from "./failed-refund.js";
 export {
   kitchenDaySchema,
   kitchenOrderSchema,
@@ -59,9 +64,11 @@ export {
   ORDER_CUTOFF_TIME,
   pickupSettingsSchema,
   pickupDaySchema,
+  pickupTimeInputSchema,
   shopHoursSchema,
   type PickupSettings,
   type PickupDay,
+  type PickupTimeInput,
   type ShopHours,
 } from "./pickup.js";
 export { PICKUP_CODE_CHARACTERS, PICKUP_CODE_LENGTH, pickupCodeSchema } from "./pickup-code.js";
@@ -80,12 +87,16 @@ export {
   pendingPurchaseSchema,
   purchaseDetailSchema,
   purchaseInputSchema,
+  replacementInputSchema,
   type CustomerOrder,
+  type MissingMeal,
   type OrderInput,
   type OrderMeal,
+  type OrderRefund,
   type PendingPurchase,
   type PurchaseDetail,
   type PurchaseInput,
+  type ReplacementInput,
 } from "./purchase.js";
 export { ROLES, roleSchema, type Role } from "./role.js";
 export {
@@ -107,8 +118,10 @@ export {
   getShopTime,
   mondaySchema,
   serviceDateSchema,
+  SHOP_TIME_ZONE,
 } from "./week.js";
 export { menuDaySchema, offeredDishSchema, type MenuDay, type OfferedDish } from "./public-menu.js";
+export { settleReplacement } from "./settle-replacement.js";
 export { getCounterStock, stockSettingsSchema, type StockSettings } from "./stock.js";
 export {
   newPasswordSchema,

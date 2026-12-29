@@ -73,13 +73,13 @@ function KitchenDayView({ date }: { date: string }) {
 
 function DayWork({ day, onReload }: { day: KitchenDay; onReload: () => Promise<void> }) {
   const { date, dishes, orders } = day;
-  if (dishes.length === 0) {
+  if (dishes.length === 0 && orders.length === 0) {
     return <p>Ese día no hay platos: el local no abre o falta publicar el menú.</p>;
   }
 
   return (
     <>
-      <DishTotals dishes={dishes} />
+      {dishes.length > 0 && <DishTotals dishes={dishes} />}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
         <p className="text-sm text-muted">
           {isOpenForOrders(date, new Date())

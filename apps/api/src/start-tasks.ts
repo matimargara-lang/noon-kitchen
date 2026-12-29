@@ -1,5 +1,10 @@
 import { Logger, type INestApplicationContext } from "@nestjs/common";
-import { PickupsService, PurchasePaymentsService } from "./modules/orders/index.js";
+import {
+  PickupsService,
+  PurchasePaymentsService,
+  RemindersService,
+  ShopFailuresService,
+} from "./modules/orders/index.js";
 
 const TASK_INTERVAL_MS = 60_000;
 
@@ -11,6 +16,8 @@ export function startTasks(app: INestApplicationContext): void {
   const logger = new Logger("Tareas");
   const purchasePaymentsService = app.get(PurchasePaymentsService);
   const pickupsService = app.get(PickupsService);
+  const remindersService = app.get(RemindersService);
+  const shopFailuresService = app.get(ShopFailuresService);
   let isRunning = false;
 
   async function runTasks(): Promise<void> {
@@ -18,10 +25,12 @@ export function startTasks(app: INestApplicationContext): void {
     if (isRunning) return;
     isRunning = true;
     const now = new Date();
-    // Una que falla no frena a la otra.
+    // Una que falla no frena a las otras.
     const results = await Promise.allSettled([
       purchasePaymentsService.settlePending(now),
       pickupsService.markNotPickedUp(now),
+      remindersService.sendDue(now),
+      shopFailuresService.settle(now),
     ]);
     for (const result of results) {
       if (result.status === "rejected") {

@@ -1,4 +1,4 @@
-import type { PurchaseDetail } from "@noon-kitchen/contracts";
+import type { OrderMeal, PurchaseDetail } from "@noon-kitchen/contracts";
 import { useEffect, useEffectEvent } from "react";
 import { useParams } from "react-router";
 import { useLoaded } from "../api/use-loaded.js";
@@ -56,19 +56,23 @@ function PurchaseStatus({ purchaseId }: { purchaseId: string }) {
 }
 
 function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
-  const isSingle = purchase.orders.length === 1;
+  const activeCount = purchase.orders.filter((order) => order.status !== "cancelled").length;
+  const { title, text } = describePaidPurchase(activeCount);
 
   return (
-    <MessagePage title={isSingle ? "Tu pedido está confirmado" : "Tus pedidos están confirmados"}>
-      <p>
-        {isSingle
-          ? "Mostrá este código en el sector de retiros, sin hacer la fila."
-          : "Cada día tiene su código. Mostralo en el sector de retiros, sin hacer la fila."}
-      </p>
+    <MessagePage title={title}>
+      <p>{text}</p>
       <ul className="mt-6 grid w-full gap-5">
         {purchase.orders.map((order) => (
           <li key={order.id}>
-            <OrderTicket order={order} />
+            <OrderTicket order={order}>
+              {order.missingMeals.length > 0 && (
+                <p className="mt-4 font-semibold">
+                  No vamos a poder preparar {listMeals(order.missingMeals)}. Elegí qué hacer en «Mis
+                  pedidos».
+                </p>
+              )}
+            </OrderTicket>
           </li>
         ))}
       </ul>
@@ -77,6 +81,31 @@ function PaidPurchase({ purchase }: { purchase: PurchaseDetail }) {
       </div>
     </MessagePage>
   );
+}
+
+const LIST = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** «1 × Tarta de verdura y 2 × Bowl». */
+function listMeals(meals: OrderMeal[]): string {
+  return LIST.format(meals.map(({ name, quantity }) => `${quantity} × ${name}`));
+}
+
+/** `activeCount`: cuántos de sus pedidos siguen en pie. */
+function describePaidPurchase(activeCount: number): { title: string; text: string } {
+  switch (activeCount) {
+    case 0:
+      return { title: "Tu compra se canceló", text: "Ya no hay nada para retirar." };
+    case 1:
+      return {
+        title: "Tu pedido está confirmado",
+        text: "Mostrá este código en el sector de retiros, sin hacer la fila.",
+      };
+    default:
+      return {
+        title: "Tus pedidos están confirmados",
+        text: "Cada día tiene su código. Mostralo en el sector de retiros, sin hacer la fila.",
+      };
+  }
 }
 
 function ExpiredPurchase({ refund }: { refund: PurchaseDetail["refund"] }) {
