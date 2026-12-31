@@ -2,6 +2,8 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  /** Si se repite un envío con la misma clave, el email sale una sola vez. */
+  idempotencyKey?: string;
 }
 
 /** Envía emails. Quien lo usa no sabe qué proveedor hay detrás (D-10). */

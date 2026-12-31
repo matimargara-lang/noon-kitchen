@@ -1,8 +1,9 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { createServer, type IncomingMessage } from "node:http";
+import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import { MercadoPagoClient } from "../src/modules/payments/mercado-pago/mercado-pago-client.js";
 import { MercadoPagoGateway } from "../src/modules/payments/mercado-pago/mercado-pago-gateway.js";
+import { startFakeServer, type Answer } from "./fake-server.js";
 import type { TestApp } from "./test-app.js";
 
 const ACCESS_TOKEN = "clave-de-prueba";
@@ -50,11 +51,6 @@ interface Payment {
 interface Refund {
   paymentId: string;
   amount: number;
-}
-
-interface Answer {
-  status: number;
-  content: object;
 }
 
 /** Un Mercado Pago de mentira, que responde como dice la documentación del 31/12/2026. */
@@ -107,27 +103,13 @@ export async function startFakeMercadoPago(): Promise<FakeMercadoPago> {
       : { status: 200, content: payment };
   }
 
-  const server = createServer((request, response) => {
-    void readJson(request).then((body) => {
-      let result: Answer;
-      try {
-        result = answer(request, new URL(request.url ?? "/", "http://localhost"), body);
-      } catch (error: unknown) {
-        result = fail(400, String(error));
-      }
-      response.writeHead(result.status, { "content-type": "application/json" });
-      response.end(JSON.stringify(result.content));
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  const address = server.address();
-  if (address === null || typeof address === "string") throw new Error("El servidor no abrió.");
+  const server = await startFakeServer(answer);
 
   return {
     gateway: new MercadoPagoGateway({
       client: new MercadoPagoClient({
         accessToken: ACCESS_TOKEN,
-        apiUrl: `http://localhost:${address.port}`,
+        apiUrl: server.url,
       }),
       webhookSecret: WEBHOOK_SECRET,
     }),
@@ -148,17 +130,12 @@ export async function startFakeMercadoPago(): Promise<FakeMercadoPago> {
       });
       return String(id);
     },
-    close: () => server.close(),
+    close: server.close,
   };
 }
 
 function fail(status: number, message: string): Answer {
   return { status, content: { message } };
-}
-
-async function readJson(request: IncomingMessage): Promise<unknown> {
-  const text = (await request.toArray()).join("");
-  return text === "" ? undefined : JSON.parse(text);
 }
 
 /** Avisa de un pago como lo hace Mercado Pago. */

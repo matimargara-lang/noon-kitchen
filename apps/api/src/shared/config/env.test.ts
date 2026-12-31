@@ -20,6 +20,7 @@ it("deja el modo demo apagado si no se lo prende", () => {
 
 it("en Vercel usa la dirección pública del proyecto", () => {
   const env = {
+    DEMO_MODE: "true",
     DATABASE_URL,
     BETTER_AUTH_SECRET,
     CRON_SECRET: "clave-de-las-tareas",
@@ -45,6 +46,22 @@ it("Mercado Pago necesita sus dos claves, una dirección https y la demo apagada
   expect(() => readEnv({ ...env, MERCADO_PAGO_WEBHOOK_SECRET: undefined })).toThrow("van juntas");
   expect(() => readEnv({ ...env, WEB_URL: "http://localhost:5173" })).toThrow("https");
   expect(() => readEnv({ ...env, DEMO_MODE: "true" })).toThrow("DEMO_MODE");
+});
+
+it("Resend necesita su clave y un remitente con nombre", () => {
+  const keys = { RESEND_API_KEY: "enviar", EMAIL_FROM: "Noon Kitchen <avisos@ejemplo.com>" };
+  const env = { DATABASE_URL, BETTER_AUTH_SECRET, ...keys };
+
+  expect(readEnv(env)).toMatchObject(keys);
+  expect(() => readEnv({ ...env, EMAIL_FROM: undefined })).toThrow("van juntas");
+  expect(() => readEnv({ ...env, EMAIL_FROM: "avisos" })).toThrow("EMAIL_FROM");
+});
+
+it("publicada con cuentas reales, no arranca sin Resend", () => {
+  const env = { DATABASE_URL, BETTER_AUTH_SECRET, VERCEL: "1", CRON_SECRET: "x".repeat(16) };
+
+  expect(() => readEnv(env)).toThrow("RESEND_API_KEY");
+  expect(readEnv({ ...env, DEMO_MODE: "true" }).DEMO_MODE).toBe(true);
 });
 
 it("no arranca con una clave de sesión corta", () => {

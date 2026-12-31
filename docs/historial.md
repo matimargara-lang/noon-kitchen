@@ -6,6 +6,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 
 | Versión | Fecha | Cambios |
 | --- | --- | --- |
+| 1.45 | 31/12/2026 | Termina la fase 6: adapter de Resend, probado contra un servidor falso (D-74). Un email reintentado ya no puede llegar dos veces (D-64). Se cierra P-17 y se suma R-12. |
 | 1.44 | 31/12/2026 | Empieza la fase 6: adapter de Mercado Pago y recepción de sus avisos, probados contra un servidor falso (D-71 a D-73). No se crea una cuenta de desarrollador, así que RF-82 no se hace y cambia D-14. Se suma R-11. |
 | 1.43 | 29/12/2026 | Termina la fase 5: reembolsos fallidos, recordatorios, platos no disponibles, días con pedidos que el local no abre y la bandeja de emails de la demo (RF-31, RF-34 a RF-38, RF-60 a RF-62 y RF-83). Se suman D-63 a D-70. `orders` pasa a usar `identity`, y `notifications` tiene su primera tabla. La línea de pedido ya no guarda a cuál reemplaza: no hacía falta. `/mis-pedidos/:id` no se hace, porque todo se resuelve en la lista. |
 | 1.42 | 29/12/2026 | El cliente cambia el turno de un pedido hasta las 11:00 del mismo día (RF-33). Se suma D-62. El cambio va en la lista de pedidos y no en el detalle. |
@@ -77,6 +78,7 @@ Versiones de la ERS y lo que dejó de estar vigente. No hace falta leerlo para p
 | P-14 | En Vercel, ¿el frontend lo entrega NestJS o se publica como archivos estáticos aparte? | Aparte, en el mismo proyecto y con la misma dirección. | D-50 |
 | P-15 | ¿Dónde se cuentan los intentos de inicio de sesión? | En PostgreSQL. | D-51 |
 | P-16 | ¿Qué se puede cambiar de un menú ya publicado? | Todo, sin tocar lo que ya se reservó. | RN-33, RN-34, RN-35 |
+| P-17 | En Vercel, ¿cómo se asegura que salga un email que se envía después de responder? | Pidiéndole a Vercel que la función siga encendida hasta que salga. | D-31 |
 
 ## Requerimientos que no se hacen
 

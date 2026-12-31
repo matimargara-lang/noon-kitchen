@@ -84,13 +84,15 @@ flowchart LR
 - **Rutas cerradas por defecto.** Si alguien olvida indicar quién puede usar una ruta de la API, no entra nadie. Un olvido se nota enseguida en lugar de abrir un hueco de seguridad.
 - **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que evitan vender dos veces la misma vianda. En <http://localhost:5173/demo/concurrencia> se puede ver en vivo: 20 compras a la vez por la última.
 
-- **Un proveedor de pagos que se puede cambiar.** Las reservas no saben quién cobra: hablan con una interfaz, y detrás hay pagos simulados o Mercado Pago.
+- **Un proveedor de pagos que se puede cambiar.** Las reservas no saben quién cobra: hablan con una interfaz, y detrás hay pagos simulados o Mercado Pago. Con los emails es igual.
 
 Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.md#8-decisiones).
 
-## Mercado Pago
+## Mercado Pago y Resend
 
-La API incluye la integración con Mercado Pago: prepara el cobro, valida la firma de los avisos, consulta el resultado y reembolsa. **Nunca se usó con el servicio real**, porque el proyecto no tiene una cuenta. Está escrita con su documentación y probada contra un [servidor falso](apps/api/test/fake-mercado-pago.ts) que la imita. Antes de cobrar de verdad habría que probarla con una cuenta de prueba; la [ERS](docs/ers.md#10-riesgos-y-preguntas-abiertas) dice qué mirar primero (R-11).
+La API incluye las dos integraciones. Con Mercado Pago prepara el cobro, valida la firma de los avisos, consulta el resultado y reembolsa; con Resend envía los emails. Se activan con las claves que explica [.env.example](.env.example).
+
+**Nunca se usaron con los servicios reales**, porque el proyecto no tiene cuentas. Están escritas con su documentación y probadas contra servidores falsos que los imitan ([Mercado Pago](apps/api/test/fake-mercado-pago.ts) y [Resend](apps/api/test/fake-resend.ts)). Antes de usarlas en un local habría que probarlas con cuentas de prueba; la [ERS](docs/ers.md#10-riesgos-y-preguntas-abiertas) dice qué mirar primero (R-11 y R-12).
 
 ## Publicarlo
 

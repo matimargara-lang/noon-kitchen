@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
-import { ConsoleEmailSender } from "./email/console-email-sender.js";
+import { readEnv } from "../../shared/config/env.js";
+import { createEmailSender } from "./email/create-email-sender.js";
 import { EMAIL_SENDER, EMAIL_SENDER_REPLACEMENT, type EmailSender } from "./email/email-sender.js";
 import { EmailOutbox } from "./outbox/email-outbox.js";
 
@@ -9,7 +10,7 @@ import { EmailOutbox } from "./outbox/email-outbox.js";
     EmailOutbox,
     {
       provide: EMAIL_SENDER,
-      useFactory: (replacement?: EmailSender) => replacement ?? new ConsoleEmailSender(),
+      useFactory: (replacement?: EmailSender) => replacement ?? createEmailSender(readEnv()),
       inject: [{ token: EMAIL_SENDER_REPLACEMENT, optional: true }],
     },
   ],

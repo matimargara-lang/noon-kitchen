@@ -25,6 +25,12 @@ const envSchema = z
      */
     MERCADO_PAGO_ACCESS_TOKEN: z.string().min(1).optional(),
     MERCADO_PAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
+    /** Clave de Resend y remitente de los emails. Sin ellos, los emails se muestran en la terminal. */
+    RESEND_API_KEY: z.string().min(1).optional(),
+    EMAIL_FROM: z
+      .string()
+      .regex(/^[^<>\r\n]+ <[^\s<>@]+@[^\s<>@]+>$/)
+      .optional(),
     /** Vercel la pone en `1`: ahí la función se duerme entre pedidos y no puede llevar un reloj propio. */
     VERCEL: z
       .string()
@@ -33,6 +39,13 @@ const envSchema = z
   })
   // Sin la clave, la demo publicada nunca se renovaría y nadie se daría cuenta.
   .refine((env) => !env.VERCEL || env.CRON_SECRET !== undefined, { path: ["CRON_SECRET"] })
+  .refine((env) => (env.RESEND_API_KEY === undefined) === (env.EMAIL_FROM === undefined), {
+    path: ["RESEND_API_KEY y EMAIL_FROM, que van juntas"],
+  })
+  // Sin Resend, los enlaces para elegir una contraseña quedarían escritos en los registros de Vercel.
+  .refine((env) => !env.VERCEL || env.DEMO_MODE || env.RESEND_API_KEY !== undefined, {
+    path: ["RESEND_API_KEY"],
+  })
   // Con una sola, se cobraría sin poder comprobar los avisos.
   .refine(
     (env) =>

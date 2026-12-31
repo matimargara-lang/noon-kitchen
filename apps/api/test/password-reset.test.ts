@@ -1,8 +1,15 @@
+import { waitUntil } from "@vercel/functions";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { startTestApp, type TestApp } from "./test-app.js";
 
 const OLD_PASSWORD = "contraseña-anterior";
 const NEW_PASSWORD = "contraseña-nueva";
+
+// Afuera de Vercel no hace nada: se reemplaza para ver qué se le pide.
+vi.mock("@vercel/functions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  waitUntil: vi.fn(),
+}));
 
 let app: TestApp;
 
@@ -72,6 +79,18 @@ it("responde lo mismo si el email no tiene cuenta, y no manda nada", async () =>
   expect(await unknown.text()).toBe(await known.text());
   await tokensSentTo(email, 1);
   await tokensSentTo("no.existe@ejemplo.com", 0);
+});
+
+it("en Vercel, pide que la función siga encendida hasta que salga el email", async () => {
+  const email = "vercel@ejemplo.com";
+  await signUp(email);
+  vi.mocked(waitUntil).mockClear();
+
+  await requestReset(email);
+
+  expect(waitUntil).toHaveBeenCalledOnce();
+  await vi.mocked(waitUntil).mock.calls[0]?.[0];
+  expect(app.sentEmails.filter((item) => item.to === email)).toHaveLength(1);
 });
 
 it("al usar un enlace, los otros de esa persona dejan de servir", async () => {

@@ -1,5 +1,6 @@
 import { newAccountSchema, ROLES } from "@noon-kitchen/contracts";
 import { Logger } from "@nestjs/common";
+import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -68,9 +69,11 @@ export function createAuth(database: Database, env: Env, emailSender: EmailSende
       // Una respuesta que tarda más delataría que la cuenta existe: el email sale sin esperarlo.
       sendResetPassword: ({ user, token }) => {
         const link = buildPasswordLink(env.WEB_URL, token);
-        sendPasswordReset(database, emailSender, { userId: user.id, link }).catch(
+        const sending = sendPasswordReset(database, emailSender, { userId: user.id, link }).catch(
           (error: unknown) => logger.error("No se pudo enviar el enlace de contraseña.", error),
         );
+        // Vercel duerme la función al responder: esto le pide que antes termine. Afuera de Vercel no hace nada.
+        waitUntil(sending);
         return Promise.resolve();
       },
       revokeSessionsOnPasswordReset: true,

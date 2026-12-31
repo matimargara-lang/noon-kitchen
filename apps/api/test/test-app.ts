@@ -35,6 +35,8 @@ interface TestAppOptions {
   keepsPickupHours?: boolean;
   /** Quién cobra. Si no se indica, los pagos simulados. */
   paymentGateway?: PaymentGateway;
+  /** Quién envía los emails. Si no se indica, quedan en `sentEmails`. */
+  emailSender?: EmailSender;
   /** Dirección de la web. */
   webUrl?: string;
 }
@@ -61,15 +63,10 @@ export interface TestApp {
 export async function startTestApp(name: string, options: TestAppOptions = {}): Promise<TestApp> {
   const { isDemo = false, keepsPickupHours = false, paymentGateway } = options;
   const { webUrl = DEFAULT_WEB_URL } = options;
+  const sentEmails: Email[] = [];
+  const { emailSender = createEmailRecorder(sentEmails) } = options;
   process.env.WEB_URL = webUrl;
   process.env.DATABASE_URL = await copyDatabase(name);
-  const sentEmails: Email[] = [];
-  const emailSender: EmailSender = {
-    send: (email) => {
-      sentEmails.push(email);
-      return Promise.resolve();
-    },
-  };
   const builder = Test.createTestingModule({
     imports: [AppModule.register({ DEMO_MODE: isDemo })],
   });
@@ -124,6 +121,16 @@ export async function startTestApp(name: string, options: TestAppOptions = {}): 
     adminCookie: cookieOf(signIn),
     customerCookie: cookieOf(signUp),
     close: () => app.close(),
+  };
+}
+
+/** Anota cada email en `sentEmails` en lugar de enviarlo. */
+function createEmailRecorder(sentEmails: Email[]): EmailSender {
+  return {
+    send: (email) => {
+      sentEmails.push(email);
+      return Promise.resolve();
+    },
   };
 }
 
