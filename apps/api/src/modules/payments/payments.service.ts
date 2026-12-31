@@ -1,10 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { and, eq, gte } from "drizzle-orm";
+import { z } from "zod";
 import { DATABASE, type Database, type Transaction } from "../../shared/database/index.js";
 import {
   PAYMENT_GATEWAY,
   type GatewayResult,
   type PaymentGateway,
+  type PaymentNotice,
 } from "./gateway/payment-gateway.js";
 import { payments } from "./payments.schema.js";
 
@@ -12,6 +14,7 @@ interface PaymentRequest {
   purchaseId: string;
   amount: string;
   returnUrl: string;
+  expiresAt: Date;
 }
 
 /** Cómo salió el pago de una compra, según el proveedor. Todavía no está guardado. */
@@ -29,10 +32,11 @@ export class PaymentsService {
   ) {}
 
   /** Devuelve la dirección donde se paga. Si ya hay un intento abierto, es la misma. */
-  async start({ purchaseId, amount, returnUrl }: PaymentRequest, now: Date): Promise<string> {
+  async start(request: PaymentRequest, now: Date): Promise<string> {
+    const { purchaseId, amount, returnUrl, expiresAt } = request;
     await this.database
       .insert(payments)
-      .values({ purchaseId, amount, createdAt: now })
+      .values({ purchaseId, amount, createdAt: now, provider: this.gateway.provider })
       .onConflictDoNothing();
     const payment = await this.findPending(purchaseId);
     if (!payment) throw new Error("El pago se resolvió mientras se abría.");
@@ -42,6 +46,7 @@ export class PaymentsService {
       reference: payment.id,
       amount: payment.amount,
       returnUrl,
+      expiresAt,
     });
     await this.database.update(payments).set({ checkoutUrl }).where(eq(payments.id, payment.id));
     return checkoutUrl;
@@ -53,6 +58,21 @@ export class PaymentsService {
     if (!payment) return null;
     const result = await this.gateway.findResult(payment.id);
     return result && { ...result, paymentId: payment.id };
+  }
+
+  /**
+   * De qué compra habla un aviso del proveedor, o `null` si no es de una nuestra. Falla con
+   * `InvalidNoticeError` si no se puede comprobar quién lo mandó.
+   */
+  async findNoticedPurchase(notice: PaymentNotice): Promise<string | null> {
+    // En esa cuenta puede haber cobros hechos por fuera de la aplicación, con otra referencia.
+    const { data: paymentId } = z.uuid().safeParse(await this.gateway.readNotice(notice));
+    if (paymentId === undefined) return null;
+    const [payment] = await this.database
+      .select({ purchaseId: payments.purchaseId })
+      .from(payments)
+      .where(eq(payments.id, paymentId));
+    return payment?.purchaseId ?? null;
   }
 
   /**

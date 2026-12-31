@@ -19,6 +19,12 @@ const envSchema = z
       .transform((value) => value === "true"),
     /** Clave con la que Vercel llama a las tareas programadas. El nombre lo fija Vercel. */
     CRON_SECRET: z.string().min(16).optional(),
+    /**
+     * Claves de Mercado Pago: la que permite cobrar y la que firma sus avisos. Sin ellas, los pagos
+     * son simulados.
+     */
+    MERCADO_PAGO_ACCESS_TOKEN: z.string().min(1).optional(),
+    MERCADO_PAGO_WEBHOOK_SECRET: z.string().min(1).optional(),
     /** Vercel la pone en `1`: ahí la función se duerme entre pedidos y no puede llevar un reloj propio. */
     VERCEL: z
       .string()
@@ -26,7 +32,23 @@ const envSchema = z
       .transform((value) => value === "1"),
   })
   // Sin la clave, la demo publicada nunca se renovaría y nadie se daría cuenta.
-  .refine((env) => !env.VERCEL || env.CRON_SECRET !== undefined, { path: ["CRON_SECRET"] });
+  .refine((env) => !env.VERCEL || env.CRON_SECRET !== undefined, { path: ["CRON_SECRET"] })
+  // Con una sola, se cobraría sin poder comprobar los avisos.
+  .refine(
+    (env) =>
+      (env.MERCADO_PAGO_ACCESS_TOKEN === undefined) ===
+      (env.MERCADO_PAGO_WEBHOOK_SECRET === undefined),
+    { path: ["MERCADO_PAGO_ACCESS_TOKEN y MERCADO_PAGO_WEBHOOK_SECRET, que van juntas"] },
+  )
+  // En la demo, cualquiera entra como administrador: no puede haber plata de verdad detrás.
+  .refine((env) => !env.DEMO_MODE || env.MERCADO_PAGO_ACCESS_TOKEN === undefined, {
+    path: ["MERCADO_PAGO_ACCESS_TOKEN, que no va con DEMO_MODE"],
+  })
+  // Mercado Pago no vuelve a una dirección sin https: el cliente pagaría y vería un error.
+  .refine(
+    (env) => env.MERCADO_PAGO_ACCESS_TOKEN === undefined || env.WEB_URL.startsWith("https://"),
+    { path: ["WEB_URL, que con Mercado Pago tiene que ser https"] },
+  );
 
 /** Configuración de la aplicación, ya validada. */
 export type Env = z.infer<typeof envSchema>;

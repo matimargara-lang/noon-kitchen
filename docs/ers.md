@@ -2,7 +2,7 @@
 
 Documento base del proyecto: qué tiene que hacer la aplicación, para quién y con qué reglas. Sale de las entrevistas con el dueño del local y de las propuestas aprobadas después.
 
-**Versión:** 1.43 (29/12/2026) · **App:** — · **Sigue:** fase 6 (Servicios reales).
+**Versión:** 1.44 (31/12/2026) · **App:** — · **Sigue:** fase 6 (Servicios reales).
 
 Reglas del documento:
 
@@ -239,7 +239,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | RF-20 | Armar una compra con platos para uno o varios días. | RN-01, RN-02, RN-03, RN-08, RN-26, RN-28 | Hecho | `purchases`, `purchase` |
 | RF-21 | Elegir un turno con cupo para cada día. | RN-04 | Hecho | `pickup-slots`, `SlotPicker` |
 | RF-22 | Mostrar las condiciones de cancelación y retiro antes de pagar. | RN-16 | Hecho | `PurchaseForm` |
-| RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Hecho con pagos simulados. Mercado Pago, en la fase 6 | `payments`, `simulated-payment` |
+| RF-23 | Pagar online la compra completa. | RN-06, RN-08 | Hecho con pagos simulados. Con Mercado Pago, sin usar el servicio real (D-71) | `payments`, `mercado-pago`, `simulated-payment` |
 | RF-24 | Confirmar la reserva automáticamente al acreditarse el pago. | RN-05, RN-06 | Hecho | `purchase-payments` |
 | RF-25 | Dar un código de retiro por cada pedido confirmado. | RN-13 | Hecho | `pickup-code`, `OrderTicket` |
 | RF-26 | Ver los pedidos propios con su estado. | RN-31 | Hecho | `customer-orders`, `MyOrdersPage` |
@@ -250,7 +250,7 @@ Las versiones se fijan al crear el proyecto. Cambiar o sumar una pieza es una de
 | Id | Requerimiento | Reglas | Estado | Tests |
 | --- | --- | --- | --- | --- |
 | RF-30 | Cancelar un pedido desde la web hasta la hora de cierre. | RN-09, RN-10, RN-11 | Hecho | `cancellations`, `find-change-problem` |
-| RF-31 | Reembolsar automáticamente por el mismo medio de pago. | RN-09, RN-12, RN-29, RN-30, RN-32 | Hecho con pagos simulados. Mercado Pago, en la fase 6 | `cancellations`, `payments`, `shop-failures` |
+| RF-31 | Reembolsar automáticamente por el mismo medio de pago. | RN-09, RN-12, RN-29, RN-30, RN-32 | Hecho con pagos simulados. Con Mercado Pago, sin usar el servicio real (D-71) | `cancellations`, `payments`, `mercado-pago`, `shop-failures` |
 | RF-32 | Devolver al stock las viandas canceladas en término. | RN-25 | Hecho | `cancellations` |
 | RF-33 | Cambiar el turno de un pedido. | RN-20 | Hecho | `pickup-time`, `find-change-problem` |
 | RF-34 | El administrador marca un plato reservado como no disponible. | RN-12 | Hecho | `shop-failures` |
@@ -302,7 +302,6 @@ Solo con el modo demo activado (D-18).
 | --- | --- | --- | --- | --- |
 | RF-80 | Entrar como cliente, mostrador, cocina o administrador con un botón, sin registrarse. | — | Hecho | `demo/access`, `DemoPage` |
 | RF-81 | Volver los datos a su estado inicial una vez por día, siempre con un menú publicado, días para reservar y pedidos en todos los estados. Se borra todo lo que cargaron los visitantes. | — | En curso: en localhost se renueva con un comando. La renovación diaria está lista y empieza al publicar (fase 7). | `demo-data`, `scheduled-tasks` |
-| RF-82 | Elegir entre un pago simulado y Mercado Pago de prueba, con los datos de la tarjeta a la vista. | RN-06 | Pendiente (fase 6) | — |
 | RF-83 | Mostrar en una bandeja dentro de la aplicación los emails que se habrían enviado. Cada visitante ve solo los de sus cuentas. | RN-23 | Hecho | `demo-emails`, `split-links` |
 | RF-84 | Simular 20 personas que compran a la vez la última vianda y mostrar que solo una lo logra. | RN-05 | Hecho | `demo-concurrency`, `one-sale-stock`, `describe-result` |
 | RF-85 | Avisar en todas las pantallas que es una demo y que no hay que cargar datos reales. | — | Hecho | `DemoBanner` |
@@ -684,7 +683,7 @@ erDiagram
 - El horario de un día se guarda con su primer pedido y no cambia mientras tenga alguno; sus turnos se calculan a partir de él. El cupo se lee siempre de la configuración (RN-38).
 - Cada compra tiene un solo pago abierto a la vez. Un pago se devuelve entero una sola vez, un pedido se cancela una sola vez y cada línea se devuelve una sola vez.
 - Al cancelar un pedido se devuelven solo sus líneas vigentes: lo que ya se devolvió de un plato no se cuenta de nuevo.
-- Cada aviso de Mercado Pago se identifica por su `id_externo`: si llega dos veces, se procesa una (RNF-02).
+- Un aviso de Mercado Pago no se guarda: solo hace que se consulte el pago. Si llega dos veces, la segunda no cambia nada (D-72, RNF-02).
 - Los montos son decimales exactos, y las fechas y horas se interpretan en la zona horaria del local.
 - Better Auth agrega sus propias tablas de sesiones, credenciales e intentos, que no se detallan acá.
 
@@ -728,7 +727,6 @@ Las del cliente se diseñan primero para celular; las del local, para la computa
 | `/admin/reembolsos` | Reembolsos fallidos | Administrador | RF-38 | Hecho |
 | `/admin/reportes` | Ventas, más vendidos, sobrantes y no retirados | Administrador | RF-70, RF-71, RF-72, RF-73 | Pendiente |
 | `/demo` | Entrada de la demo: qué es y un botón por rol | Visitante | RF-80, RF-85 | Hecho |
-| `/demo/pago/:id` | Elegir el pago simulado o Mercado Pago de prueba | Cliente | RF-82 | Pendiente |
 | `/demo/emails` | Bandeja de emails | Todos | RF-83 | Hecho |
 | `/demo/concurrencia` | Prueba de compras simultáneas | Visitante | RF-84 | Hecho |
 
@@ -736,7 +734,7 @@ Sin pantalla propia: los permisos por rol (RF-03), los procesos automáticos (RF
 
 ### 6.2 Servicios externos
 
-Mercado Pago y Resend se usan desde el servidor, detrás de un adapter (D-10). Datos consultados el 26/12/2026.
+Mercado Pago y Resend se usan desde el servidor, detrás de un adapter (D-10). Datos consultados el 26/12/2026; los de Mercado Pago, el 31/12/2026. **El adapter de Mercado Pago nunca se usó con el servicio real** (D-71).
 
 | Servicio | Para qué se usa | Autenticación | Límite | Si falla o falta | Requerimientos |
 | --- | --- | --- | --- | --- | --- |
@@ -746,7 +744,7 @@ Mercado Pago y Resend se usan desde el servidor, detrás de un adapter (D-10). D
 | Neon | La base publicada. | Dirección con usuario, solo en el servidor. | Plan gratis: [100 horas de cómputo por mes, 1 GB y 5 GB de tráfico](https://neon.com/docs/introduction/plans). Se suspende a los 5 minutos sin uso. | Si se agota el cómputo, la web no funciona hasta el mes siguiente. | RNF-06 |
 | GitHub Actions | CI. | — | [Gratis en repositorios públicos](https://docs.github.com/en/billing/concepts/product-billing/github-actions). | No se controla el cambio; la versión publicada no se afecta. | — |
 
-**Avisos de pago:** Mercado Pago espera la respuesta [22 segundos](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/additional-content/your-integrations/notifications/webhooks) y, si no la recibe, reintenta cada 15 minutos. Eso es más que los 10 minutos que dura la compra (RN-29), así que la app no depende solo del aviso: consulta el pago cuando el cliente vuelve a la web y antes de dar por vencida una compra. En localhost los avisos no llegan, salvo con un túnel, así que esa consulta es la que confirma el pago.
+**Avisos de pago:** Mercado Pago espera la respuesta [22 segundos](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/additional-content/your-integrations/notifications/webhooks) y, si no la recibe, reintenta cada 15 minutos. Eso es más que los 10 minutos que dura la compra (RN-29), así que la app no depende solo del aviso: consulta el pago cuando el cliente vuelve a la web y antes de dar por vencida una compra. En localhost los avisos no llegan, salvo con un túnel, así que esa consulta es la que confirma el pago. Los avisos llegan a `/api/payment-notices`; si la firma no es válida, se rechazan (D-72).
 
 **Medios de pago:** se excluyen los que se pagan en efectivo fuera de la web, porque no se acreditan en el momento (RN-06).
 
@@ -774,7 +772,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | 3 | **Reservas:** compra, turnos, códigos y pagos simulados, con modo demo. (RF-13, RF-15, RF-20, RF-21, RF-22, RF-23, RF-24, RF-25, RF-26, RF-27, RF-80, RF-81, RF-84, RF-85) | Dos clientes no pueden quedarse con la misma última vianda, probado con tests de concurrencia. | Hecho |
 | 4 | **Operación del local:** mostrador, retiro y cocina. (RF-40, RF-41, RF-42, RF-43, RF-44, RF-50, RF-51, RF-52) | Un pedido se recorre completo, de la reserva a la entrega. | Hecho |
 | 5 | **Cancelaciones, cambios y avisos:** reembolsos simulados y emails en la bandeja de la demo. (RF-30, RF-31, RF-32, RF-33, RF-34, RF-35, RF-36, RF-37, RF-38, RF-60, RF-61, RF-62, RF-83) | Pasan todos los criterios de aceptación de cancelación y de falla del local. | Hecho |
-| 6 | **Servicios reales:** adapters de Mercado Pago, con credenciales de prueba, y de Resend, probado con el email propio. (RF-82) | Se paga y se reembolsa en el entorno de prueba sin cambiar código de `orders`. | Pendiente |
+| 6 | **Servicios reales:** adapters de Mercado Pago, probado contra un servidor falso (D-71), y de Resend. | Pasar de los pagos simulados a Mercado Pago es solo configuración, sin cambiar las reglas de `orders`, y pasan los tests contra un servidor que responde como su documentación. | En curso: falta Resend |
 | 7 | **Reportes, cierre y publicación:** reportes, revisión de los RNF, publicación en Vercel y Neon, y README con el problema, la arquitectura, las decisiones y capturas. (RF-70, RF-71, RF-72, RF-73) | Se cumplen los ocho RNF y la demo se recorre completa con los cuatro roles en una dirección pública. | Pendiente |
 
 ---
@@ -797,7 +795,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 - **D-09 — Monolito modular.** Un repositorio, un despliegue y una base, con módulos de límites claros. Alternativa: microservicios. Motivo: lo desarrolla una persona, el volumen es chico, y stock, cupo y pedido se guardan en una misma transacción. · Sección 2.1
 - **D-10 — Adapters para los servicios externos.** Cada proveedor va detrás de una interfaz propia (`PaymentGateway`, `EmailSender`), con un adapter real y otro simulado para desarrollo y tests. La base de datos no lleva adapter. Alternativa: llamar al proveedor directo desde los módulos. Motivo: sumar, cambiar o sacar un servicio sin tocar las reglas de negocio. · Sección 6.2
 - **D-11 — NestJS con React.** Alternativa: Next.js. Motivo: hay mucho trabajo de backend (tareas programadas, avisos de pago y concurrencia), y los módulos y la inyección de dependencias de NestJS encajan con D-09 y D-10. · Sección 2.4
-- **D-14 — Demo con pagos de prueba.** La aplicación usa credenciales de prueba de Mercado Pago y datos ficticios, y lo aclara a la vista. Alternativa: cobrar de verdad. Motivo: es un proyecto de portafolio y el negocio no existe. · RF-23
+- **D-14 — Demo con pagos simulados.** La aplicación publicada no cobra: usa pagos simulados y datos ficticios, y lo aclara a la vista. Alternativas: cobrar de verdad, que no tiene sentido porque el negocio no existe, o usar Mercado Pago de prueba, que obliga a tener una cuenta de desarrollador (D-71). · RF-23
 - **D-16 — Tareas repetibles.** Cada tarea busca en la base lo que está pendiente y lo procesa. En localhost la dispara un reloj de Node cada minuto: es una sola tarea y no justifica sumar `@nestjs/schedule`; publicada, llega como un pedido a una ruta protegida con una clave (D-52). Alternativa: pg-boss, que necesita un servidor siempre encendido. Motivo: el mismo código sirve en los dos entornos. · RF-27, RF-36, RF-42, RF-60
 - **D-20 — Un repositorio con varios paquetes.** `apps/api` (NestJS), `apps/web` (React) y `packages/contracts` (lo que usan los dos: validaciones y límites), con los workspaces de pnpm. Alternativas: un solo paquete, que mezcla las dependencias del servidor y del navegador; o dos repositorios, que obligan a publicar lo compartido y a coordinar versiones. Motivo: cada regla compartida se cambia en un solo lugar y en el mismo commit. · D-09, RN-28
 - **D-21 — Rutas cerradas por defecto.** Un control único revisa todas las rutas de la API: la que no dice quién puede usarla queda cerrada, incluso para el administrador. El control vive en `identity`; las marcas (`@Public`, `@AllowRoles`), en `shared`, para que ningún módulo dependa de `identity`. Alternativa: proteger cada ruta a mano. Motivo: si alguien se olvida, la ruta falla cerrada y se nota, en lugar de quedar abierta sin que nadie lo sepa. · RF-03, RNF-03
@@ -819,9 +817,9 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 - **D-38 — Reservar bloquea filas de la base.** La compra bloquea sus platos y sus días de retiro, siempre en el mismo orden, cuenta lo ocupado y recién ahí guarda. Quien llega al mismo tiempo espera unos milisegundos. Alternativas: controlar sin bloquear, que vende de más (probado); o reintentar cuando dos compras chocan, que rinde mejor con mucho volumen pero es más difícil de seguir. · RNF-01, RF-20, RF-21, RF-27
 - **D-39 — El catálogo pregunta por los pedidos sin conocerlos.** Para descontar lo reservado define una interfaz (`TakenMeals`), que `orders` implementa: responde cuántas viandas se reservaron y cuántas se vendieron. Así la dependencia sigue en un solo sentido. Alternativas: que `catalog` use a `orders`, que crea un círculo; o un contador de reservas en cada plato, que puede quedar distinto de los pedidos. · Sección 2.1, RN-18, RN-34, RN-35
 - **D-40 — Lo elegido se guarda en el navegador hasta comprar.** Se puede armar el pedido sin cuenta, y sigue ahí al recargar. Solo guarda qué plato y cuántos: el precio y lo disponible salen siempre del menú. Elegir no aparta viandas; eso pasa al tocar «Ir a pagar». Alternativa: guardarlo en la base, que permite seguir en otro dispositivo pero obliga a tener cuenta para empezar. · RF-20, RF-27, RN-29
-- **D-41 — `orders` pregunta por el pago, y lo confirma en una sola transacción.** Al volver el cliente, antes de vender y una vez por minuto, `orders` le pregunta a `payments` cómo salió. En la misma transacción se guarda el resultado y se confirma el pedido o se anota el reembolso, así que un corte no deja un cobro sin pedido. Un aviso de Mercado Pago (fase 6) solo va a disparar esa misma consulta. Alternativa: que `payments` avise con un evento, que se pierde si la aplicación se corta justo después de cobrar. · RF-24, RF-27, RNF-02
+- **D-41 — `orders` pregunta por el pago, y lo confirma en una sola transacción.** Al volver el cliente, antes de vender y una vez por minuto, `orders` le pregunta a `payments` cómo salió. En la misma transacción se guarda el resultado y se confirma el pedido o se anota el reembolso, así que un corte no deja un cobro sin pedido. Un aviso de Mercado Pago solo dispara esa misma consulta (D-72). Alternativa: que `payments` avise con un evento, que se pierde si la aplicación se corta justo después de cobrar. · RF-24, RF-27, RNF-02
 - **D-42 — Una vianda vencida no se vende sin preguntar antes si se pagó.** Al empezar una compra se ponen al día las vencidas. Si el proveedor no responde, no se vende. Lo que se acredita después de vencer, o de una compra ya reemplazada, se devuelve entero. Alternativa: soltar las viandas por fecha y arreglar los choques con reembolsos, que deja sin comida a quien pagó a tiempo. · RN-29, RN-39, RF-27
-- **D-43 — El pago simulado imita a un proveedor real.** Tiene su pantalla, su tabla y su propia dirección, y el resto de la aplicación lo usa por la misma interfaz que va a usar Mercado Pago. No pide datos de tarjeta, para que nadie escriba los suyos. Alternativa: marcar la compra como pagada con un botón, que no prueba rechazos, demoras ni reembolsos. · D-10, D-14, RF-23
+- **D-43 — El pago simulado imita a un proveedor real.** Tiene su pantalla, su tabla y su propia dirección, y el resto de la aplicación lo usa por la misma interfaz que Mercado Pago. No pide datos de tarjeta, para que nadie escriba los suyos. Alternativa: marcar la compra como pagada con un botón, que no prueba rechazos, demoras ni reembolsos. · D-10, D-14, RF-23
 - **D-44 — Un porcentaje nuevo vale enseguida para todos los días.** Lo ya reservado no cambia: si la web vendió más de lo que ahora le toca, deja de vender ese plato. Alternativa: guardar el porcentaje en cada día al publicar, que obliga a corregir semana por semana cuando hace falta más o menos comida en el mostrador. · RN-18, RF-13
 - **D-45 — En la demo, cada visitante tiene sus propias cuentas, una por rol.** Se crean al tocar el botón, y al cambiar de rol se vuelve a la misma. Alternativa: una cuenta compartida por rol, más simple, pero cada visitante vería y pisaría los pedidos de los demás. · RF-80, RNF-08
 - **D-46 — La demo se prende con `DEMO_MODE`, y apagada no existe.** Sin esa variable, sus rutas no se cargan. La web lee la misma variable al compilarse. Alternativa: cargar siempre las rutas y rechazar los pedidos; un error en ese control dejaría entrar a cualquiera como administrador. · RF-80, RF-85, RNF-03
@@ -849,6 +847,9 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 - **D-68 — Antes de cerrar un día se dice a cuántos pedidos afecta.** Si hay alguno pagado, la pantalla lo cuenta y pide confirmar; si no hay, cierra directo. Volver a abrir el día no recupera los pedidos: la plata ya se devolvió. Alternativa: no dejar cerrar un día con pedidos, que obligaría a cancelarlos de a uno justo cuando algo salió mal. · RF-37, RN-32
 - **D-69 — `orders` le pide a `identity` a quién escribirle.** Un servicio devuelve solo el nombre y el email. El mostrador sigue sin ver de quién es un pedido (D-55). Alternativa: copiar el email en cada compra, que queda viejo si la persona lo cambia. · RF-60, RF-61, RF-62
 - **D-70 — En la demo, los emails quedan en una bandeja.** `demo` reemplaza al que envía, sin que `notifications` sepa que existe. Cada visitante ve los de sus cuentas, con cualquier rol; los enviados a otras direcciones, como la invitación a un empleado, no se muestran a nadie. Alternativa: una bandeja común, que mostraría los datos de los demás. · RF-83, D-18, RNF-08
+- **D-71 — El adapter de Mercado Pago se escribe sin probarlo con el servicio real.** Probarlo exige una cuenta de desarrollador, y se decidió no crearla. Se escribió con la documentación y el código del SDK oficial, y se prueba contra un servidor falso que rechaza lo que la documentación no admite. Eso comprueba nuestra parte, no que Mercado Pago responda así (R-11). Se activa con dos claves, y la aplicación no arranca si falta una, si `WEB_URL` no es https o si la demo está prendida. Usa `fetch` y no el SDK, porque son cuatro llamadas. Alternativas: dejar solo los pagos simulados, que no muestra cómo se integra un proveedor; o probar con Stripe, que también pide una cuenta y no es lo que usaría el local. · D-08, D-10, RF-23, RF-31
+- **D-72 — Un aviso de pago se comprueba, pero no se le cree.** La firma dice que lo mandó Mercado Pago; cómo salió el pago se le pregunta después. Así, un aviso repetido, viejo o desordenado no hace daño, y no hace falta guardar cuáles llegaron. Si la consulta falla, se responde con un error para que vuelvan a avisar. El aviso lo recibe `orders`, que sabe qué hacer con la compra; `payments` controla la firma y dice de qué compra es. Alternativa: usar el estado que trae el aviso, que puede estar viejo. · D-41, RNF-02
+- **D-73 — Con Mercado Pago, un rechazo no cierra el cobro.** En el mismo enlace se puede probar con otra tarjeta. Si se cerrara con el primer rechazo, el segundo intento quedaría cobrado y sin pedido. El enlace vence junto con la compra. Alternativa: abrir otro cobro tras cada rechazo, como en los pagos simulados, que dejaría el enlace anterior todavía activo. · RF-25, RN-29, RNF-02
 - **D-17 — Publicada en Vercel, con planes gratis.** Se desarrolla en localhost y se publica con la aplicación terminada, en la fase 7, con la base en Neon. Publicar al terminar la fase 3 habría detectado antes los problemas de Vercel, pero mostraría una aplicación a medias; para bajar ese riesgo, la publicación ya está preparada y se probó compilarla. Vercel [ejecuta NestJS como una función](https://vercel.com/docs/frameworks/backend/nestjs). Lo que cambia entre entornos va en variables de entorno. Alternativas: solo localhost, que nadie probaría, o Railway y Render, con costo fijo. Motivo: un link que se puede probar es más útil en un portafolio. · RNF-06, Sección 6.3
 - **D-18 — Modo demo.** La versión pública permite entrar con cualquier rol, paga de mentira y no envía emails. Alternativa: pedir registro como en un local real. Motivo: quien evalúa un portafolio le dedica pocos minutos. Los adapters de D-10 lo permiten sin tocar las reglas de negocio. · RF-80 a RF-85
 - **D-19 — Volumen chico.** El caso se dimensiona en 60 viandas por día y 4 pedidos por turno. Alternativa: 120 viandas y 12 pedidos, como en el caso inicial. Motivo: entra con margen en los planes gratis. Stock, cupos y concurrencia se resuelven igual con cualquier volumen. · RN-04, Sección 6.3
@@ -890,7 +891,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | Id | Riesgo | Probabilidad | Impacto | Mitigación |
 | --- | --- | --- | --- | --- |
 | R-01 | Se vende dos veces la última vianda o el último lugar de un turno. | Media | Alto | Bloqueo en la base y tests de concurrencia (RNF-01). |
-| R-02 | El aviso de un pago llega tarde, repetido o no llega. | Media | Alto | Consultar el pago antes de vencer la compra y procesar cada aviso una sola vez (6.2, RNF-02). |
+| R-02 | El aviso de un pago llega tarde, repetido o no llega. | Media | Alto | Consultar el pago antes de vencer la compra. Un aviso repetido no cambia nada (D-72). |
 | R-03 | Se superan los 100 emails por día del plan gratis, por ejemplo si se cierran varios días juntos con reservas. | Baja | Medio | Los que no salen quedan anotados y se reintentan solos hasta que vencen (D-64). El estado del pedido siempre se ve en la web. |
 | R-04 | No hay saldo en Mercado Pago para reembolsar. | Baja | Alto | El reembolso queda como fallido y el administrador lo reintenta (RF-38). |
 | R-05 | Las etiquetas de alérgenos se cargan mal y alguien se enferma. | Baja | Alto | Etiquetas obligatorias al crear un plato (aunque sea «sin alérgenos») y aviso de consultar en el local ante una alergia. |
@@ -898,6 +899,7 @@ Cada fase deja algo que funciona en localhost. Se publica una sola vez, con la a
 | R-08 | Vercel demora las tareas, o cambia Services o Schedules, que están en beta. | Media | Bajo | Los vencimientos se controlan por fecha (D-16). Lo que depende de Vercel está en `vercel.json`, y las tareas son pedidos comunes que puede hacer cualquier otro servicio. |
 | R-09 | Un visitante desordena la demo o carga algo ofensivo que ven los demás. | Media | Medio | Renovación diaria (RF-81), límites de uso y de largo de texto, y datos de otros ocultos (RNF-08). |
 | R-10 | Se agota el plan gratis de Neon o la primera visita tarda por la base suspendida. | Media | Medio | Tareas solo en horario del local, consultas acotadas y un indicador de carga. |
+| R-11 | El adapter de Mercado Pago falla con el servicio real, porque nunca se usó (D-71). | Media | Alto si el local lo activa; nulo en la demo | Antes de cobrar de verdad hay que probarlo con una cuenta de prueba. Sobre todo: cuánto tarda la búsqueda en mostrar un pago recién hecho; si un reembolso rechazado se puede repetir con la misma clave; y si se puede pagar dos veces el mismo enlace, porque el segundo pago hoy no se detecta. |
 
 ### Preguntas abiertas
 

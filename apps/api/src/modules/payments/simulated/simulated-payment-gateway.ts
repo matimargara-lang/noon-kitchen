@@ -1,20 +1,21 @@
 import { getTotal } from "@noon-kitchen/contracts";
-import { Inject, Injectable } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
 import { readEnv } from "../../../shared/config/env.js";
-import { DATABASE, type Database } from "../../../shared/database/index.js";
-import type {
-  CheckoutRequest,
-  GatewayResult,
-  PaymentGateway,
-  RefundRequest,
+import type { Database } from "../../../shared/database/index.js";
+import {
+  InvalidNoticeError,
+  type CheckoutRequest,
+  type GatewayResult,
+  type PaymentGateway,
+  type RefundRequest,
 } from "../gateway/payment-gateway.js";
 import { simulatedCharges, simulatedRefunds } from "./simulated-charges.schema.js";
 
 /** Adapter que cobra de mentira: quien paga elige en una pantalla cómo sale (D-14). */
-@Injectable()
 export class SimulatedPaymentGateway implements PaymentGateway {
-  constructor(@Inject(DATABASE) private readonly database: Database) {}
+  readonly provider = "simulated";
+
+  constructor(private readonly database: Database) {}
 
   async createCheckout({ reference, amount, returnUrl }: CheckoutRequest): Promise<string> {
     const [charge] = await this.database
@@ -65,6 +66,11 @@ export class SimulatedPaymentGateway implements PaymentGateway {
         .insert(simulatedRefunds)
         .values({ reference, chargeId: externalId, amount });
     });
+  }
+
+  /** Los pagos simulados no avisan: cualquiera que diga hacerlo miente. */
+  readNotice(): Promise<never> {
+    return Promise.reject(new InvalidNoticeError());
   }
 
   /** Si este reembolso tiene que fallar. Gasta la marca: el próximo intento sale bien. */

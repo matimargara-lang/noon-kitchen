@@ -23,6 +23,7 @@ import { PickupsController } from "./pickups/pickups.controller.js";
 import { PickupsService } from "./pickups/pickups.service.js";
 import { CustomerOrdersService } from "./purchases/customer-orders.service.js";
 import { OrderMealsService } from "./purchases/order-meals.service.js";
+import { PaymentNoticesController } from "./purchases/payment-notices.controller.js";
 import { PurchasePaymentsService } from "./purchases/purchase-payments.service.js";
 import { PurchasesController } from "./purchases/purchases.controller.js";
 import { PurchasesService } from "./purchases/purchases.service.js";
@@ -51,6 +52,7 @@ import { TakenMealsModule } from "./taken-meals/taken-meals.module.js";
     KitchenController,
     MealChoicesController,
     OrderChangesController,
+    PaymentNoticesController,
     PickupSettingsController,
     PickupSlotsController,
     PickupsController,

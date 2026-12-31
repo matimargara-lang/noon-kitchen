@@ -14,7 +14,7 @@ La aplicación permite elegir los platos y un turno de retiro, y pagar por adela
 
 ## Estado
 
-En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar, recibir un código por cada pedido y, hasta las 11:00 del día del retiro, cambiar su horario o cancelarlo con reembolso. Si el local cierra un día o se queda sin un plato, la aplicación avisa por email y devuelve la plata, o deja elegir otro plato sin pagar de más. La cocina ve cuánto preparar y marca los pedidos listos; el mostrador los busca por su código, los entrega y registra las ventas sin reserva, con el mismo stock que la web. **Los pagos y los emails son simulados**: Mercado Pago y Resend llegan en la próxima fase, y la demo muestra los emails en una bandeja propia.
+En desarrollo. El local ya puede cargar sus platos, armar y publicar el menú de la semana, marcar los días cerrados e invitar a su equipo. Los clientes pueden crear su cuenta, filtrar el menú por alérgenos y dieta, reservar viandas con su horario de retiro, pagar, recibir un código por cada pedido y, hasta las 11:00 del día del retiro, cambiar su horario o cancelarlo con reembolso. Si el local cierra un día o se queda sin un plato, la aplicación avisa por email y devuelve la plata, o deja elegir otro plato sin pagar de más. La cocina ve cuánto preparar y marca los pedidos listos; el mostrador los busca por su código, los entrega y registra las ventas sin reserva, con el mismo stock que la web. **Los pagos y los emails son simulados**: la demo no cobra nada y muestra los emails en una bandeja propia.
 
 El plan completo está en las [fases de la ERS](docs/ers.md#7-fases).
 
@@ -84,7 +84,13 @@ flowchart LR
 - **Rutas cerradas por defecto.** Si alguien olvida indicar quién puede usar una ruta de la API, no entra nadie. Un olvido se nota enseguida en lugar de abrir un hueco de seguridad.
 - **Tests contra PostgreSQL real.** Una base simulada no reproduce los bloqueos, que son los que evitan vender dos veces la misma vianda. En <http://localhost:5173/demo/concurrencia> se puede ver en vivo: 20 compras a la vez por la última.
 
+- **Un proveedor de pagos que se puede cambiar.** Las reservas no saben quién cobra: hablan con una interfaz, y detrás hay pagos simulados o Mercado Pago.
+
 Las demás, con sus alternativas, están en las [decisiones de la ERS](docs/ers.md#8-decisiones).
+
+## Mercado Pago
+
+La API incluye la integración con Mercado Pago: prepara el cobro, valida la firma de los avisos, consulta el resultado y reembolsa. **Nunca se usó con el servicio real**, porque el proyecto no tiene una cuenta. Está escrita con su documentación y probada contra un [servidor falso](apps/api/test/fake-mercado-pago.ts) que la imita. Antes de cobrar de verdad habría que probarla con una cuenta de prueba; la [ERS](docs/ers.md#10-riesgos-y-preguntas-abiertas) dice qué mirar primero (R-11).
 
 ## Publicarlo
 

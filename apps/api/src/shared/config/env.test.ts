@@ -37,6 +37,16 @@ it("en Vercel no arranca sin la clave de las tareas", () => {
   expect(() => readEnv({ DATABASE_URL, BETTER_AUTH_SECRET, VERCEL: "1" })).toThrow("CRON_SECRET");
 });
 
+it("Mercado Pago necesita sus dos claves, una dirección https y la demo apagada", () => {
+  const keys = { MERCADO_PAGO_ACCESS_TOKEN: "cobrar", MERCADO_PAGO_WEBHOOK_SECRET: "firmar" };
+  const env = { DATABASE_URL, BETTER_AUTH_SECRET, WEB_URL: "https://viandas.example", ...keys };
+
+  expect(readEnv(env)).toMatchObject(keys);
+  expect(() => readEnv({ ...env, MERCADO_PAGO_WEBHOOK_SECRET: undefined })).toThrow("van juntas");
+  expect(() => readEnv({ ...env, WEB_URL: "http://localhost:5173" })).toThrow("https");
+  expect(() => readEnv({ ...env, DEMO_MODE: "true" })).toThrow("DEMO_MODE");
+});
+
 it("no arranca con una clave de sesión corta", () => {
   expect(() => readEnv({ DATABASE_URL, BETTER_AUTH_SECRET: "corta" })).toThrow(
     "BETTER_AUTH_SECRET",
