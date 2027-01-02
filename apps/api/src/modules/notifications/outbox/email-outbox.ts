@@ -5,7 +5,7 @@ import { EMAIL_SENDER, type Email, type EmailSender } from "../email/email-sende
 import { pendingEmails } from "./pending-emails.schema.js";
 
 /** Un email para enviar después, y hasta cuándo sirve. */
-export interface ScheduledEmail extends Email {
+export interface ScheduledEmail extends Omit<Email, "idempotencyKey"> {
   expiresAt: Date;
 }
 
@@ -69,7 +69,8 @@ export class EmailOutbox {
       await transaction.delete(pendingEmails).where(eq(pendingEmails.id, id));
       // Si falla, la transacción se deshace y el email vuelve a quedar anotado.
       const { recipient, subject, body } = email;
-      await this.emailSender.send({ to: recipient, subject, text: body });
+      // El reintento lleva la misma clave: si ya había salido, el proveedor no lo manda otra vez.
+      await this.emailSender.send({ to: recipient, subject, text: body, idempotencyKey: id });
     });
   }
 }

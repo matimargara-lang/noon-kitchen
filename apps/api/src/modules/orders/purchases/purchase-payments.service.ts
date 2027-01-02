@@ -37,6 +37,7 @@ export class PurchasePaymentsService {
         purchaseId,
         amount: purchase.total,
         returnUrl: new URL(`/compra/${purchaseId}`, readEnv().WEB_URL).href,
+        expiresAt: purchase.expiresAt,
       },
       now,
     );

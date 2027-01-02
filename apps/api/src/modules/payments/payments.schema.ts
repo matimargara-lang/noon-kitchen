@@ -19,7 +19,7 @@ export const payments = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     purchaseId: uuid("purchase_id").notNull(),
-    provider: text("provider", { enum: ["simulated"] })
+    provider: text("provider", { enum: ["simulated", "mercado_pago"] })
       .notNull()
       .default("simulated"),
     status: text("status", { enum: ["pending", "approved", "rejected"] })

@@ -7,10 +7,14 @@ import { configureApp } from "../src/configure-app.js";
 import { createAdmin } from "../src/modules/identity/accounts/create-admin.js";
 import { EMAIL_SENDER, type Email, type EmailSender } from "../src/modules/notifications/index.js";
 import { IGNORES_PICKUP_HOURS } from "../src/modules/orders/index.js";
+import {
+  PAYMENT_GATEWAY,
+  type PaymentGateway,
+} from "../src/modules/payments/gateway/payment-gateway.js";
 import { DATABASE, type Database } from "../src/shared/database/index.js";
 import { copyDatabase } from "./copy-database.js";
 
-const WEB_URL = "http://localhost:5173";
+const DEFAULT_WEB_URL = "http://localhost:5173";
 const PASSWORD = "contraseña-de-prueba";
 
 interface RequestOptions {
@@ -21,12 +25,20 @@ interface RequestOptions {
   /** Dirección de internet de quien hace el pedido. Si no se indica, es siempre una distinta. */
   address?: string;
   authorization?: string;
+  /** Otras cabeceras, como las que firma un proveedor. */
+  headers?: Record<string, string>;
 }
 
 interface TestAppOptions {
   isDemo?: boolean;
   /** Con los datos de la demo, pero respetando el horario de retiro como en el local. */
   keepsPickupHours?: boolean;
+  /** Quién cobra. Si no se indica, los pagos simulados. */
+  paymentGateway?: PaymentGateway;
+  /** Quién envía los emails. Si no se indica, quedan en `sentEmails`. */
+  emailSender?: EmailSender;
+  /** Dirección de la web. */
+  webUrl?: string;
 }
 
 /** La aplicación completa, encendida para un archivo de tests. */
@@ -48,23 +60,19 @@ export interface TestApp {
  * Enciende la aplicación con un administrador y un cliente, en una base propia que se llama `name`:
  * los archivos corren a la vez, y lo que configura uno no puede cambiarles el resultado a los demás.
  */
-export async function startTestApp(
-  name: string,
-  { isDemo = false, keepsPickupHours = false }: TestAppOptions = {},
-): Promise<TestApp> {
-  process.env.DATABASE_URL = await copyDatabase(name);
+export async function startTestApp(name: string, options: TestAppOptions = {}): Promise<TestApp> {
+  const { isDemo = false, keepsPickupHours = false, paymentGateway } = options;
+  const { webUrl = DEFAULT_WEB_URL } = options;
   const sentEmails: Email[] = [];
-  const emailSender: EmailSender = {
-    send: (email) => {
-      sentEmails.push(email);
-      return Promise.resolve();
-    },
-  };
+  const { emailSender = createEmailRecorder(sentEmails) } = options;
+  process.env.WEB_URL = webUrl;
+  process.env.DATABASE_URL = await copyDatabase(name);
   const builder = Test.createTestingModule({
     imports: [AppModule.register({ DEMO_MODE: isDemo })],
   });
   if (!isDemo) builder.overrideProvider(EMAIL_SENDER).useValue(emailSender);
   if (keepsPickupHours) builder.overrideProvider(IGNORES_PICKUP_HOURS).useValue(false);
+  if (paymentGateway) builder.overrideProvider(PAYMENT_GATEWAY).useValue(paymentGateway);
   const testingModule = await builder.compile();
   const app = testingModule.createNestApplication<NestExpressApplication>();
   configureApp(app);
@@ -72,7 +80,7 @@ export async function startTestApp(
   const url = `${await app.getUrl()}/api`;
 
   function request(path: string, options: RequestOptions = {}): Promise<Response> {
-    const { method = "GET", body, cookie = "", origin = WEB_URL, authorization = "" } = options;
+    const { method = "GET", body, cookie = "", origin = webUrl, authorization = "" } = options;
     const { address = createAddress() } = options;
     return fetch(`${url}/${path}`, {
       method,
@@ -82,6 +90,7 @@ export async function startTestApp(
         origin,
         cookie,
         authorization,
+        ...options.headers,
       },
       body: body && JSON.stringify(body),
     });
@@ -112,6 +121,16 @@ export async function startTestApp(
     adminCookie: cookieOf(signIn),
     customerCookie: cookieOf(signUp),
     close: () => app.close(),
+  };
+}
+
+/** Anota cada email en `sentEmails` en lugar de enviarlo. */
+function createEmailRecorder(sentEmails: Email[]): EmailSender {
+  return {
+    send: (email) => {
+      sentEmails.push(email);
+      return Promise.resolve();
+    },
   };
 }
 
